@@ -303,7 +303,6 @@ function addManualLearner(){
   learners.push({id:Date.now().toString(), name:n, contact:'', approved:true});
   saveAll(); renderLearners();
 }
-  function removeLearner(id){learners=learners.filter(x=>x.id!==id);saveAll();renderLearners();}
 function renderPdfs(){document.getElementById('pdfList').innerHTML=pdfs.map((p,i)=>`<div class="card">📕 <b>${p.title}</b> <button class="secondary" onclick="deletePdf(${i})">حذف</button></div>`).join('')||'لا PDF';}
 function deletePdf(i){pdfs.splice(i,1);saveAll();renderPdfs();}
 function printNote(){
