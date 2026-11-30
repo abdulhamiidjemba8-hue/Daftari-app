@@ -31,7 +31,11 @@ jobs:
       - name: Install Capacitor
         run: |
           npm install
-          rm -rf android
+          rm -rf android www
+          mkdir -p www
+          cp index.html www/index.html
+          cp logo.png www/logo.png || true
+          cp manifest.json www/manifest.json || true
           npx cap add android
           npx cap sync android
 
