@@ -178,7 +178,48 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.re
 function go(id){historyStack.push(id);show(id);}function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
 function goFromDrawer(id){closeDrawer();go(id);}
 setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();if(user.role==='learner')checkApproval(true);else show('home');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
-async function doLogin(){if(role==='admin'){let n=document.getElementById('aName').value.trim(),p=document.getElementById('aPin').value.trim();if(n==='IhsaanTech'&&p==='2026_Dev'){user={name:n,role:'admin'};}else if(p==='119955'||p===localStorage.getItem('daftar_admin_pin')){user={name:n||'المعلم',role:'admin'};localStorage.setItem('daftar_admin_pin',p);}else return alert('مرفوض');}else{let n=document.getElementById('lName').value.trim(),c=document.getElementById('lContact').value.trim();if(!n||!c)return alert('أدخل الاسم');let ex=learners.find(l=>l.name===n);if(!ex){ex={id:Date.now().toString(),name:n,contact:c,approved:false};learners.push(ex);saveAll();}user={name:n,role:'learner',id:ex.id};}localStorage.setItem('daftar_user',JSON.stringify(user));document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';document.getElementById('loginScreen').classList.remove('on');startFirebaseListeners();if(user.role==='learner')checkApproval(true);else show('home');}
+function makeTeacherId(name, contact){
+  let s = name + contact + '119955'; let h=0;
+  for(let i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))>>>0 }
+  return 'T-' + String(100000 + (h % 900000));
+}
+function getStorageKey(base){
+  let tid = localStorage.getItem('daftar_teacherId') || 'none';
+  return base + '_' + tid;
+}
+async function doLogin(){
+  if(role==='admin'){
+    let n=document.getElementById('aName').value.trim(), p=document.getElementById('aPin').value.trim(), c=prompt('رقم التواصل / Contact')||'';
+    if(n==='IhsaanTech' && p==='2026_Dev'){ user={name:n,role:'admin'}; }
+    else if(p==='119955' || p===localStorage.getItem('daftar_admin_pin')){
+      user={name:n||'المعلم', role:'admin', contact:c};
+      let tid = makeTeacherId(n, c);
+      localStorage.setItem('daftar_teacherId', tid);
+      localStorage.setItem('daftar_teacherInfo', JSON.stringify({name:n, contact:c, teacherId:tid}));
+      notes = JSON.parse(localStorage.getItem(getStorageKey('daftar_notes'))||'[]');
+      learners = JSON.parse(localStorage.getItem(getStorageKey('daftar_learners'))||'[]');
+      alert('أهلا '+n+'\nYour Teacher ID is: '+tid+'\nأعطه لمتعلميك - Give it to your learners');
+    } else return alert('مرفوض');
+  } else {
+    let n=document.getElementById('lName').value.trim(), c=document.getElementById('lContact').value.trim();
+    if(!n||!c) return alert('أدخل الاسم');
+    let tid = prompt('أدخل ID المعلم / Enter Teacher ID'); if(!tid) return alert('ID مطلوب');
+    localStorage.setItem('daftar_teacherId', tid.toUpperCase());
+    let ex=learners.find(l=>l.name===n);
+    if(!ex){ ex={id:Date.now().toString(), name:n, contact:c, approved:false}; learners.push(ex); saveAll(); }
+    user={name:n, role:'learner', id:ex.id, contact:c};
+  }
+  localStorage.setItem('daftar_user', JSON.stringify(user));
+  document.getElementById('topbar').style.display='block';
+  document.getElementById('userName').textContent=user.name;
+  document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';
+  document.getElementById('loginScreen').classList.remove('on');
+  startFirebaseListeners();
+  if(user.role==='admin'){
+    if(!localStorage.getItem(getStorageKey('daftar_group'))){ show('groupScreen'); }
+    else show('home');
+  } else checkApproval(true);
+}
 function doLogout(){if(confirm('خروج؟')){localStorage.removeItem('daftar_user');location.reload();}}
 function checkApproval(silent){let me=learners.find(l=>l.id===user.id);if(!me||!me.approved){document.getElementById('waitName').textContent='أهلا '+user.name;show('waiting');if(!silent)alert('لم يوافق بعد');return;}show('home');}
 function openDrawer(from){let n=notes.find(x=>x.id===editingId);if(n){document.getElementById('drawerPublished').checked=n.published;document.getElementById('drawerPinned').checked=n.pinned;}document.getElementById('drawer').classList.add('on');document.getElementById('drawerOverlay').classList.add('on');}
