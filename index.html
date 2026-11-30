@@ -317,9 +317,6 @@ function printNote(){
 }
 function shareNote(){let n=notes.find(x=>x.id===editingId||x.id===viewingId);if(!n)return;let txt=`${n.title}\n\n${n.content}`;if(navigator.share)navigator.share({text:txt});else{navigator.clipboard.writeText(txt);alert('تم النسخ');}}
 let maleVoices=[];
-function loadMaleVoices(){let all=speechSynthesis.getVoices();maleVoices=all.filter(v=>{let n=v.name.toLowerCase();let isFemale=n.includes('female')||n.includes('zira')||n.includes('sana');return v.lang.includes('ar')&&!isFemale;});if(maleVoices.length===0)maleVoices=all.filter(v=>v.lang.includes('ar'));}
-if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=loadMaleVoices;
-let maleVoices=[];
 function loadMaleVoices(){
   let all=speechSynthesis.getVoices();
   maleVoices=all.filter(v=>{
@@ -431,9 +428,6 @@ function startFirebaseListeners(){}
 function openDeveloper(){
   closeDrawer();
   document.getElementById('developerModal').style.display = 'flex';
-}
-function closeDeveloper(){
-  document.getElementById('developerModal').style.display = 'none';
 }
 function closeDeveloper(){
   document.getElementById('developerModal').style.display = 'none';
