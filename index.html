@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daftari - دفتري | دفتر أبوبكر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#f8fafc}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.top{position:sticky;top:0;background:#0D5C3F;color:#fff;padding:8px;display:flex;gap:6px;align-items:center;z-index:40}
+.top button{background:rgba(255,255,255,.2);border:0;color:#fff;padding:6px 10px;border-radius:10px}
+.screen{display:none;padding:10px;max-width:900px;margin:auto;padding-bottom:340px}.screen.on{display:block}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin:8px 0}
+input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin:4px 0;background:#fff}
+.primary{width:100%;background:#0D5C3F;color:#fff;border:0;padding:11px;border-radius:12px;font-weight:800}
+.secondary{background:#dcfce7;border:0;padding:7px 11px;border-radius:10px;color:#166534;font-weight:700;margin:2px;font-size:13px}
+.logo{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #0D5C3F;background:#fff;display:block;margin:auto}
+.titleBar{display:flex;gap:6px;align-items:center;background:#fff;padding:8px;border-radius:12px;border:1px solid #e2e8f0;position:sticky;top:48px;z-index:30}
+.titleBar input{flex:1;border:0;font-weight:800;font-size:18px;color:#0D5C3F;text-align:center;padding:6px;outline:none}
+.menuBtn{width:38px;height:38px;min-width:38px;border-radius:10px;border:0;background:#0D5C3F;color:#fff;font-size:20px}
+.drawerOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none}
+.drawerOverlay.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:280px;max-width:85%;background:#fff;z-index:51;padding:16px;box-shadow:-4px 0 20px rgba(0,0,0,.2);transform:translateX(100%);transition:.25s;overflow-y:auto}
+.drawer.on{transform:translateX(0)}
+.drawer h3{margin:0 0 12px;color:#0D5C3F;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
+.drawer .section{font-size:12px;color:#888;margin:12px 0 4px;font-weight:800}
+.drawer button{width:100%;text-align:right;padding:12px;border:0;background:#f1f5f9;border-radius:12px;margin:4px 0;font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.drawer button.active{background:#dcfce7;color:#166534}
+.drawer label{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f1f5f9;border-radius:12px;margin:4px 0;font-weight:700}
+.drawer label input{width:auto}
+.drawer .closeBtn{background:#0D5C3F;color:#fff;text-align:center;justify-content:center;margin-top:10px}
+.a4{background:#fff;border:1px solid #d1d5db;box-shadow:0 4px 10px rgba(0,0,0,.08);border-radius:4px;padding:14px;min-height:520px;margin:10px 0}
+.a4 textarea{border:0;min-height:470px;line-height:1.8;font-size:17px;width:100%;resize:none;outline:none}
+.noteRow{display:flex;align-items:center;gap:6px;padding:11px 8px;border-bottom:1px solid #eef2f7}
+.noteRow b{flex:1;font-size:15px;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.noteRow .dots{font-size:20px;border:0;background:transparent;padding:4px 8px;cursor:pointer}
+.noteMenu{position:absolute;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:100;padding:4px;display:none;min-width:140px}
+.noteMenu.on{display:block}
+.noteMenu button{width:100%;border:0;background:transparent;text-align:right;padding:10px;border-radius:8px;font-size:14px}
+.noteMenu button:hover{background:#f1f5f9}
+.chatFixed{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;z-index:25;max-width:900px;margin:auto}
+.chatHead{display:flex;justify-content:space-between;padding:5px 10px;background:#0D5C3F;color:#fff;font-weight:800;font-size:13px}
+.chatHead button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px}
+.chatMsgs{height:220px;overflow-y:auto;padding:8px;background:#f1f5f9;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:85%;padding:7px 10px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;font-size:13px}
+.msg.mine{background:#dcfce7;margin-right:auto}
+.msg.teacher{background:#fff;margin-left:auto}
+.chatInput{display:flex;gap:5px;padding:6px}
+.chatInput input{flex:1;padding:8px}.chatInput button{width:40px;height:40px;border-radius:50%;border:0;font-size:18px}
+@keyframes blink{0%{opacity:1}50%{opacity:0.2}100%{opacity:1}}
+</style>
+</head>
+<body>
+
+<div id="splash" class="screen on" style="text-align:center;padding-top:80px"><img src="logo.png" class="logo" onerror="this.style.display='none'"><h1>Daftari - دفتري</h1><p>دفتر أبوبكر</p><p>Loading...</p></div>
+
+<div id="loginScreen" class="screen"><div style="text-align:center"><img src="logo.png" class="logo" onerror="this.style.display='none'"><h2>Daftari - دفتري</h2></div>
+<div class="card"><div style="display:flex;gap:8px"><button class="chip on" id="btnLearner" onclick="setRole('learner')">متعلم</button><button class="chip" id="btnAdmin" onclick="setRole('admin')">المعلم</button></div>
+<div id="learnerFields"><input id="lName" placeholder="الاسم الكامل"><input id="lContact" placeholder="رقم التواصل"></div>
+<div id="adminFields" style="display:none"><input id="aName" placeholder="اسم المعلم"><input id="aPin" type="password" placeholder="كلمة المرور"></div>
+<button class="primary" onclick="doLogin()">دخول</button></div></div>
+
+<div id="topbar" style="display:none"><div class="top"><button onclick="goBack()">←</button><b id="pageName">Daftari</b><span id="userName" style="margin-right:auto"></span><button onclick="doLogout()">خروج</button></div></div>
+
+<div id="home" class="screen">
+<div class="card" id="pendingBox" style="background:#FFF7ED;display:none" onclick="openDrawer('home')"></div>
+<div class="card"><h3>دفاتري</h3><input id="searchNote" placeholder="ابحث..." oninput="renderNotes()"><div id="notesList" style="position:relative"></div><button class="primary" id="newNoteBtn" onclick="newNote()">+ ملاحظة جديدة</button></div></div>
+
+<div id="teachScreen" class="screen"><div class="card"><h3 id="teachTitle">تعليم</h3><div id="teachStudents"></div><button class="primary" onclick="startTeaching()">ابدأ التعليم ▶️</button></div></div>
+
+<div id="editor" class="screen">
+<div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><input type="text" id="eTitle" placeholder="اسم الدرس" oninput="autoSave()"></div>
+<span id="voiceStatus" style="font-size:11px"></span><div id="pagesBox"></div></div>
+
+<div id="viewNote" class="screen">
+<div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><b id="vTitle" style="flex:1;text-align:center;color:#0D5C3F"></b></div>
+<div class="card"><div id="vContent" style="white-space:pre-wrap;line-height:1.9;font-size:18px"></div></div></div>
+
+<div id="waiting" class="screen"><div class="card" style="text-align:center;padding:30px"><div style="font-size:55px">⏳</div><h2 id="waitName">أهلا</h2><p>انتظر موافقة المعلم</p><button class="secondary" onclick="checkApproval()">تحديث</button></div></div>
+
+<div id="drawerOverlay" class="drawerOverlay" onclick="closeDrawer()"></div>
+<div id="drawer" class="drawer">
+<h3>☰ القائمة</h3>
+<div class="section">التنقل</div>
+<button onclick="goFromDrawer('home')">📓 دفاتري</button>
+<button onclick="goFromDrawer('pdfs')">📕 PDF</button>
+<button id="drawerLearnersBtn" onclick="goFromDrawer('learners')">👥 المتعلمون</button>
+<button onclick="goFromDrawer('settings')">⚙️ الإعدادات</button>
+<div class="section" id="drawerNoteSection">الدرس الحالي</div>
+<button onclick="doDrawerAction('save')">💾 حفظ</button>
+<button onclick="doDrawerAction('read')">🔊 اقرأ بصوت رجل</button>
+<button onclick="doDrawerAction('voice')">🎤 تحدث وسيكتب لك</button>
+<button onclick="doDrawerAction('teach')">👨‍🏫 تعليم المتعلمين</button>
+<button onclick="doDrawerAction('pdf')">📕 حفظ PDF</button>
+<button onclick="doDrawerAction('share')">🔗 مشاركة</button>
+<label>👁️ نشر للمتعلم <input type="checkbox" id="drawerPublished" onchange="syncDrawerToEditor()"></label>
+<label>📌 تثبيت في الأعلى <input type="checkbox" id="drawerPinned" onchange="syncDrawerToEditor()"></label>
+<div class="section">الإعدادات</div>
+<label>حجم الخط <input type="range" id="drawerFont" min="12" max="32" value="18" oninput="changeFont(this.value)" style="width:120px"></label>
+<label>PIN <input id="drawerPin" placeholder="PIN جديد" style="width:80px"></label>
+<button onclick="changePin()">تغيير PIN</button>
+<button class="closeBtn" onclick="closeDrawer()">✕ إغلاق</button>
+</div>
+
+<div id="noteMenu" class="noteMenu"></div>
+
+<!-- CHAT - WHATSAPP STYLE -->
+<div id="chatFixed" class="chatFixed" style="display:none">
+<div class="chatHead"><span>💬 <span id="chatLessonName">الدرس</span> - <span id="chatCount">0</span></span><button onclick="toggleChat()">_ تصغير / تكبير</button></div>
+<div id="chatBody"><div class="chatMsgs" id="chatMsgs"></div>
+<div id="recBar" style="display:none;padding:8px;background:#fee2e2;align-items:center;gap:8px">
+<span style="width:12px;height:12px;background:red;border-radius:50%;animation:blink 0.8s infinite"></span>
+<b id="recTimer" style="color:#991b1b">00:00</b>
+<span style="flex:1;text-align:center;font-size:12px;color:#991b1b">🔴 يسجل... اسحب للإلغاء ←</span>
+<button onclick="cancelVoice()" style="background:#fff;border:1px solid red;color:red;padding:6px 12px;border-radius:20px">✕ إلغاء</button>
+</div>
+<div class="chatInput"><input id="chatText" placeholder="اكتب..." oninput="autoDir(this)"><button onclick="sendTextMsg()" style="background:#0D5C3F;color:#fff">➤</button><button id="recBtn" onclick="toggleChatVoice()" style="background:#dc2626;color:#fff">🎙️</button></div>
+<div id="recStatus" style="padding:2px;text-align:center;font-size:11px;color:#166534"></div></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {apiKey: "AIzaSyA7GfN9G6FAnlz-ygZXTjexnddxEiIYNg8",authDomain: "daftar-abubakar.firebaseapp.com",projectId: "daftar-abubakar",storageBucket: "daftar-abubakar.firebasestorage.app",messagingSenderId: "843986289649",appId: "1:843986289649:web:693c6f1c9ccc9990263a50"};
+try{ const app=initializeApp(firebaseConfig); const db=getFirestore(app); window._db=db; window._useFirebase=true; window._fb={doc,setDoc,onSnapshot,collection,addDoc,query,orderBy,serverTimestamp}; }catch(e){}
+</script>
+
+<script>
+let user=JSON.parse(localStorage.getItem('daftar_user')||'null');
+let notes=JSON.parse(localStorage.getItem('daftar_notes')||'[]');
+let learners=JSON.parse(localStorage.getItem('daftar_learners')||'[]');
+let pdfs=JSON.parse(localStorage.getItem('daftar_pdfs')||'[]');
+let chats=JSON.parse(localStorage.getItem('daftar_chats')||'{}');
+let role='learner',editingId=null,viewingId=null,pages=[''],historyStack=['home'],selectedStudents=[],unsubChat=null;
+function saveAll(){localStorage.setItem('daftar_notes',JSON.stringify(notes));localStorage.setItem('daftar_learners',JSON.stringify(learners));localStorage.setItem('daftar_pdfs',JSON.stringify(pdfs));localStorage.setItem('daftar_chats',JSON.stringify(chats));}
+function setRole(r){role=r;document.getElementById('btnLearner').classList.toggle('on',r==='learner');document.getElementById('btnAdmin').classList.toggle('on',r==='admin');document.getElementById('learnerFields').style.display=r==='learner'?'block':'none';document.getElementById('adminFields').style.display=r==='admin'?'block':'none';}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';document.getElementById('drawerNoteSection').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();}
+function go(id){historyStack.push(id);show(id);}function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
+function goFromDrawer(id){closeDrawer();go(id);}
+setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();if(user.role==='learner')checkApproval(true);else show('home');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
+async function doLogin(){if(role==='admin'){let n=document.getElementById('aName').value.trim(),p=document.getElementById('aPin').value.trim();if(n==='IhsaanTech'&&p==='2026_Dev'){user={name:n,role:'admin'};}else if(p==='119955'||p===localStorage.getItem('daftar_admin_pin')){user={name:n||'المعلم',role:'admin'};localStorage.setItem('daftar_admin_pin',p);}else return alert('مرفوض');}else{let n=document.getElementById('lName').value.trim(),c=document.getElementById('lContact').value.trim();if(!n||!c)return alert('أدخل الاسم');let ex=learners.find(l=>l.name===n);if(!ex){ex={id:Date.now().toString(),name:n,contact:c,approved:false};learners.push(ex);saveAll();}user={name:n,role:'learner',id:ex.id};}localStorage.setItem('daftar_user',JSON.stringify(user));document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';document.getElementById('loginScreen').classList.remove('on');startFirebaseListeners();if(user.role==='learner')checkApproval(true);else show('home');}
+function doLogout(){if(confirm('خروج؟')){localStorage.removeItem('daftar_user');location.reload();}}
+function checkApproval(silent){let me=learners.find(l=>l.id===user.id);if(!me||!me.approved){document.getElementById('waitName').textContent='أهلا '+user.name;show('waiting');if(!silent)alert('لم يوافق بعد');return;}show('home');}
+function openDrawer(from){let n=notes.find(x=>x.id===editingId);if(n){document.getElementById('drawerPublished').checked=n.published;document.getElementById('drawerPinned').checked=n.pinned;}document.getElementById('drawer').classList.add('on');document.getElementById('drawerOverlay').classList.add('on');}
+function closeDrawer(){document.getElementById('drawer').classList.remove('on');document.getElementById('drawerOverlay').classList.remove('on');}
+function syncDrawerToEditor(){let n=notes.find(x=>x.id===editingId);if(!n)return;n.published=document.getElementById('drawerPublished').checked;n.pinned=document.getElementById('drawerPinned').checked;saveAll();syncNoteToFirebase();}
+function doDrawerAction(a){closeDrawer();if(a==='save')saveNote();if(a==='read')readAloudMale();if(a==='voice')startVoice();if(a==='teach')openTeach();if(a==='pdf')printNote();if(a==='share')shareNote();}
+// AUTO DIRECTION
+function autoDir(el){let v=el.value.trim();if(!v)return;let first=v[0];let isArabic=/[\u0600-\u06FF]/.test(first);el.style.direction=isArabic?'rtl':'ltr';el.style.textAlign=isArabic?'right':'left';}
+function getDir(text){if(!text)return 'rtl';let first=text.trim()[0]||'';return /[\u0600-\u06FF]/.test(first)?'rtl':'ltr';}
+function renderNotes(){let isAdmin=user?.role==='admin';document.getElementById('newNoteBtn').style.display=isAdmin?'block':'none';let pending=learners.filter(l=>!l.approved).length;let pb=document.getElementById('pendingBox');if(isAdmin&&pending>0){pb.style.display='block';pb.textContent=`⏳ ${pending} بانتظار موافقتك`;}else pb.style.display='none';let q=(document.getElementById('searchNote').value||'').toLowerCase();let list=[...notes];if(!isAdmin)list=list.filter(n=>n.published&&(n.visibleTo.length===0||n.visibleTo.includes(user.id)));if(q)list=list.filter(n=>n.title.toLowerCase().includes(q)||n.content.toLowerCase().includes(q));list.sort((a,b)=>{if(a.pinned!==b.pinned)return a.pinned?-1:1;return new Date(b.createdAt)-new Date(a.createdAt);});document.getElementById('notesList').innerHTML=list.map(n=>`<div class="noteRow"><button class="dots" onclick="openNoteMenu(event,'${n.id}')">⋯</button><b onclick="viewNote('${n.id}')">${n.pinned?'📌 ':''}${n.title}</b></div>`).join('')||'لا توجد ملاحظات';}
+function openNoteMenu(e,id){e.stopPropagation();let menu=document.getElementById('noteMenu');let n=notes.find(x=>x.id===id);let isAdmin=user?.role==='admin';menu.innerHTML=`<button onclick="viewNote('${id}');closeNoteMenu()">فتح</button>${isAdmin?`<button onclick="openEditor('${id}');closeNoteMenu()">تحرير</button><button onclick="openTeach('${id}');closeNoteMenu()">👨‍🏫 تعليم</button><button onclick="togglePublish('${id}');closeNoteMenu()">${n.published?'إخفاء':'نشر'}</button><button onclick="deleteNote('${id}');closeNoteMenu()">حذف</button>`:''}`;menu.style.left=e.clientX-140+'px';menu.style.top=e.clientY+10+'px';menu.classList.add('on');}
+function closeNoteMenu(){document.getElementById('noteMenu').classList.remove('on');}
+document.addEventListener('click',closeNoteMenu);
+function newNote(){let t=prompt('اسم الدرس');if(!t)return;editingId=Date.now().toString();notes.unshift({id:editingId,title:t,content:'',pinned:false,published:false,visibleTo:[],createdAt:new Date().toISOString()});saveAll();syncNoteToFirebase();openEditor(editingId);}
+function openEditor(id){editingId=id;let n=notes.find(x=>x.id===id);document.getElementById('eTitle').value=n.title;pages=n.content?splitPages(n.content):[''];renderPages();document.getElementById('chatLessonName').textContent=n.title;show('editor');startChatListener();}
+function splitPages(txt){let a=[];for(let i=0;i<txt.length;i+=500)a.push(txt.substring(i,i+500));return a.length?a:[''];}
+function renderPages(){document.getElementById('pagesBox').innerHTML=pages.map((p,i)=>`<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${i+1} - A4</b><span>${p.length} / 500</span>${i>0?`<button onclick="deletePage(${i})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr><textarea oninput="onPageInput(${i},this)" onkeyup="autoDir(this)" dir="auto" style="text-align:start">${p.replace(/</g,'&lt;')}</textarea></div>`).join('');}
+function onPageInput(i,el){pages[i]=el.value;if(el.value.length>=500){let overflow=el.value.substring(500);pages[i]=el.value.substring(0,500);if(i+1>=pages.length)pages.push(overflow);else pages[i+1]=overflow+pages[i+1];renderPages();setTimeout(()=>{let tas=document.querySelectorAll('#pagesBox textarea');if(tas[i+1]){tas[i+1].focus();tas[i+1].scrollIntoView({behavior:'smooth',block:'center'});}},60);}autoSave();}
+function deletePage(i){pages.splice(i,1);renderPages();}
+function autoSave(){let n=notes.find(x=>x.id===editingId);if(!n)return;n.content=pages.join('');n.title=document.getElementById('eTitle').value;saveAll();syncNoteToFirebase();}
+function saveNote(){autoSave();show('home');}
+function togglePublish(id){let n=notes.find(x=>x.id===id);n.published=!n.published;saveAll();syncNoteToFirebase();renderNotes();}
+function deleteNote(id){if(confirm('حذف؟')){notes=notes.filter(x=>x.id!==id);saveAll();renderNotes();}}
+function viewNote(id){viewingId=id;editingId=id;let n=notes.find(x=>x.id===id);document.getElementById('vTitle').textContent=n.title;document.getElementById('vContent').textContent=n.content;document.getElementById('chatLessonName').textContent=n.title;show('viewNote');startChatListener();}
+function openTeach(id){if(id)editingId=id;let n=notes.find(x=>x.id===editingId);document.getElementById('teachTitle').textContent='تعليم: '+n.title;selectedStudents=[...(n.visibleTo||[])];renderTeachStudents();show('teachScreen');}
+function renderTeachStudents(){document.getElementById('teachStudents').innerHTML=learners.map(l=>`<label style="display:flex;gap:8px;align-items:center;padding:10px;border:1px solid #e2e8f0;border-radius:10px;margin:5px 0"><input type="checkbox" style="width:auto" ${selectedStudents.includes(l.id)?'checked':''} onchange="toggleStudent('${l.id}',this.checked)"> <b>${l.name}</b></label>`).join('')||'لا متعلمون';}
+function toggleStudent(id,checked){if(checked){if(!selectedStudents.includes(id))selectedStudents.push(id);}else selectedStudents=selectedStudents.filter(x=>x!==id);}
+function startTeaching(){let n=notes.find(x=>x.id===editingId);n.visibleTo=[...selectedStudents];n.published=true;saveAll();syncNoteToFirebase();pushChat({type:'text',text:'📖 بدأ المعلم الدرس: '+n.title});openEditor(editingId);}
+function renderLearners(){document.getElementById('learnersList').innerHTML=learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'} <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button> <button class="secondary" onclick="removeLearner('${l.id}')">حذف</button></div>`).join('')||'لا متعلمون';}
+async function approveLearner(id){let l=learners.find(x=>x.id===id);l.approved=!l.approved;saveAll();renderLearners();}
+function removeLearner(id){learners=learners.filter(x=>x.id!==id);saveAll();renderLearners();}
+function renderPdfs(){document.getElementById('pdfList').innerHTML=pdfs.map((p,i)=>`<div class="card">📕 <b>${p.title}</b> <button class="secondary" onclick="deletePdf(${i})">حذف</button></div>`).join('')||'لا PDF';}
+function deletePdf(i){pdfs.splice(i,1);saveAll();renderPdfs();}
+function printNote(){autoSave();let n=notes.find(x=>x.id===editingId||x.id===viewingId);if(!n)return;pdfs.unshift({title:n.title,content:n.content,createdAt:new Date().toISOString()});saveAll();let w=window.open('');w.document.write(`<h1 style="text-align:center">${n.title}</h1><p style="white-space:pre-wrap;line-height:1.9;font-size:18px" dir="rtl">${n.content}</p>`);w.print();}
+function shareNote(){let n=notes.find(x=>x.id===editingId||x.id===viewingId);if(!n)return;let txt=`${n.title}\n\n${n.content}`;if(navigator.share)navigator.share({text:txt});else{navigator.clipboard.writeText(txt);alert('تم النسخ');}}
+let maleVoices=[];
+function loadMaleVoices(){let all=speechSynthesis.getVoices();maleVoices=all.filter(v=>{let n=v.name.toLowerCase();let isFemale=n.includes('female')||n.includes('zira')||n.includes('sana');return v.lang.includes('ar')&&!isFemale;});if(maleVoices.length===0)maleVoices=all.filter(v=>v.lang.includes('ar'));}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=loadMaleVoices;
+function readAloudMale(){let n=notes.find(x=>x.id===viewingId||x.id===editingId);let txt=n?n.content:'';if(!txt)return alert('لا يوجد نص');speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(txt);u.lang='ar-SA';u.rate=0.85;u.pitch=0.7;if(maleVoices.length>0)u.voice=maleVoices[0];speechSynthesis.speak(u);}
+function startVoice(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert('لا يدعم');let r=new SR();r.lang='ar-SA';r.onresult=e=>{let txt=e.results[0][0].transcript;pages[pages.length-1]+= ' '+txt;renderPages();document.getElementById('voiceStatus').textContent='✅ '+txt;};r.start();document.getElementById('voiceStatus').textContent='🎤...';}
+function toggleChat(){let b=document.getElementById('chatBody');b.style.display=b.style.display==='none'?'block':'none';}
+// WHATSAPP VOICE
+let mediaRec=null, audioChunks=[], recTimerInt=null, recSeconds=0, isRecording=false;
+function formatTime(s){let m=Math.floor(s/60), sec=s%60; return (m<10?'0'+m:m)+':'+(sec<10?'0'+sec:sec);}
+async function toggleChatVoice(){ if(isRecording){ stopVoiceAndSend(); return; } try{ let stream = await navigator.mediaDevices.getUserMedia({audio:true}); mediaRec = new MediaRecorder(stream); audioChunks = []; mediaRec.ondataavailable = e => audioChunks.push(e.data); mediaRec.onstop = () => { stream.getTracks().forEach(t=>t.stop()); if(audioChunks.length===0) return; let blob = new Blob(audioChunks,{type:'audio/webm'}); let reader = new FileReader(); reader.onload = () => { pushChat({type:'voice', audio:reader.result}); document.getElementById('recStatus').textContent = '✅ تم إرسال الصوت'; setTimeout(()=>document.getElementById('recStatus').textContent='',3000); }; reader.readAsDataURL(blob); }; mediaRec.start(); isRecording = true; recSeconds = 0; document.getElementById('recBar').style.display='flex'; document.getElementById('recBtn').textContent='⏹️'; document.getElementById('recBtn').style.background='#991b1b'; document.getElementById('recBtn').style.animation='blink 0.8s infinite'; document.getElementById('recStatus').textContent='🔴 يسجل الآن - اضغط ⏹️ للإرسال'; recTimerInt = setInterval(()=>{ recSeconds++; document.getElementById('recTimer').textContent = formatTime(recSeconds); if(navigator.vibrate && recSeconds===1) navigator.vibrate(100); },1000); if(navigator.vibrate) navigator.vibrate(100); }catch(e){ alert('اسمح بالميكروفون - Allow Microphone'); } }
+function stopVoiceAndSend(){ if(!isRecording) return; clearInterval(recTimerInt); isRecording = false; document.getElementById('recBar').style.display='none'; document.getElementById('recBtn').textContent='🎙️'; document.getElementById('recBtn').style.background='#dc2626'; document.getElementById('recBtn').style.animation='none'; if(mediaRec && mediaRec.state==='recording') mediaRec.stop(); }
+function cancelVoice(){ if(!isRecording) return; clearInterval(recTimerInt); isRecording = false; document.getElementById('recBar').style.display='none'; document.getElementById('recBtn').textContent='🎙️'; document.getElementById('recBtn').style.background='#dc2626'; document.getElementById('recBtn').style.animation='none'; audioChunks = []; if(mediaRec && mediaRec.state==='recording'){ mediaRec.onstop = null; mediaRec.stop(); } document.getElementById('recStatus').textContent='❌ تم الإلغاء'; }
+function getChatId(){return editingId||viewingId||'general';}
+async function syncNoteToFirebase(){ if(!window._useFirebase||!window._db) return; try{ let n=notes.find(x=>x.id===editingId); if(!n) return; await window._fb.setDoc(window._fb.doc(window._db,"notes",n.id), {title:n.title,content:n.content,pinned:n.pinned,published:n.published,visibleTo:n.visibleTo,updatedAt:window._fb.serverTimestamp()}); }catch(e){} }
+function startChatListener(){ let id=getChatId(); if(unsubChat){try{unsubChat();}catch(e){} unsubChat=null;} if(window._useFirebase && window._db){ try{ let q=window._fb.query(window._fb.collection(window._db,"chats",id,"messages"), window._fb.orderBy("createdAt","asc")); unsubChat=window._fb.onSnapshot(q,(snap)=>{ let msgs=[]; snap.forEach(d=>{ let m=d.data(); msgs.push({id:d.id,sender:m.sender,type:m.type,text:m.text,audio:m.audio,time:m.time||''}); }); renderChatMsgs(msgs); }); return; }catch(e){} } renderChat(); }
+function renderChatMsgs(msgs){ document.getElementById('chatCount').textContent=msgs.length; document.getElementById('chatMsgs').innerHTML=msgs.map(m=>{let isMine=m.sender===user?.name; let dir = getDir(m.text||''); let align = dir==='rtl' ? 'right' : 'left'; if(m.type==='voice') return `<div class="msg ${isMine?'mine':'teacher'}" dir="rtl"><b>${m.sender}</b><br>🎙️ <button onclick="playChatVoiceData('${encodeURIComponent(m.audio||'')}')" style="background:#0D5C3F;color:#fff;border:0;padding:5px 10px;border-radius:20px">▶️ تشغيل</button><br><small>${m.time}</small></div>`; return `<div class="msg ${isMine?'mine':'teacher'}" dir="${dir}" style="text-align:${align}"><b>${m.sender}</b><br>${m.text}<br><small>${m.time}</small></div>`;}).join('')||'<p style="text-align:center;color:#888">ابدأ الدردشة</p>'; setTimeout(()=>{document.getElementById('chatMsgs').scrollTop=9999;},100); }
+function renderChat(){ let id=getChatId(); let msgs=chats[id]||[]; renderChatMsgs(msgs.map(m=>({...m}))); }
+async function pushChat(msg){ let id=getChatId(); if(window._useFirebase && window._db){ try{ await window._fb.addDoc(window._fb.collection(window._db,"chats",id,"messages"), {sender:user?.name||'ضيف',type:msg.type,text:msg.text||'',audio:msg.audio||'',time:new Date().toLocaleTimeString('ar'),createdAt:window._fb.serverTimestamp()}); return; }catch(e){} } if(!chats[id]) chats[id]=[]; chats[id].push({id:Date.now().toString(),sender:user?.name||'ضيف',time:new Date().toLocaleTimeString('ar'),...msg}); saveAll(); renderChat(); }
+function sendTextMsg(){let inp=document.getElementById('chatText');let txt=inp.value.trim();if(!txt)return;pushChat({type:'text',text:txt});inp.value='';}
+function playChatVoiceData(enc){ let a=new Audio(decodeURIComponent(enc)); a.play(); }
+function changeFont(v){document.getElementById('vContent').style.fontSize=v+'px';}
+function changePin(){let p=document.getElementById('drawerPin').value;if(p.length<4)return alert('PIN 4');localStorage.setItem('daftar_admin_pin',p);alert('تم');}
+function startFirebaseListeners(){}
+</script>
+</body>
+</html>
