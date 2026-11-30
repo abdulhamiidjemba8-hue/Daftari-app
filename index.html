@@ -292,7 +292,15 @@ async function approveLearner(id){let l=learners.find(x=>x.id===id);l.approved=!
 function removeLearner(id){learners=learners.filter(x=>x.id!==id);saveAll();renderLearners();}
 function renderPdfs(){document.getElementById('pdfList').innerHTML=pdfs.map((p,i)=>`<div class="card">📕 <b>${p.title}</b> <button class="secondary" onclick="deletePdf(${i})">حذف</button></div>`).join('')||'لا PDF';}
 function deletePdf(i){pdfs.splice(i,1);saveAll();renderPdfs();}
-function printNote(){autoSave();let n=notes.find(x=>x.id===editingId||x.id===viewingId);if(!n)return;pdfs.unshift({title:n.title,content:n.content,createdAt:new Date().toISOString()});saveAll();let w=window.open('');w.document.write(`<h1 style="text-align:center">${n.title}</h1><p style="white-space:pre-wrap;line-height:1.9;font-size:18px" dir="rtl">${n.content}</p>`);w.print();}
+function printNote(){
+  autoSave();
+  let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return;
+  pdfs.unshift({title:n.title, content:n.content, createdAt:new Date().toISOString()});
+  saveAll(); renderPdfs();
+  let w=window.open('');
+  w.document.write(`<html dir="rtl"><head><title>${n.title}</title></head><body style="font-family:system-ui;padding:30px;line-height:2"><h1 style="text-align:center">${n.title}</h1><p style="white-space:pre-wrap">${n.content}</p><script>window.print()<\/script></body></html>`);
+  w.document.close();
+}
 function shareNote(){let n=notes.find(x=>x.id===editingId||x.id===viewingId);if(!n)return;let txt=`${n.title}\n\n${n.content}`;if(navigator.share)navigator.share({text:txt});else{navigator.clipboard.writeText(txt);alert('تم النسخ');}}
 let maleVoices=[];
 function loadMaleVoices(){let all=speechSynthesis.getVoices();maleVoices=all.filter(v=>{let n=v.name.toLowerCase();let isFemale=n.includes('female')||n.includes('zira')||n.includes('sana');return v.lang.includes('ar')&&!isFemale;});if(maleVoices.length===0)maleVoices=all.filter(v=>v.lang.includes('ar'));}
