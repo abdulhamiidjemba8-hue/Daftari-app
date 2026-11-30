@@ -196,6 +196,43 @@ function playChatVoiceData(enc){ let a=new Audio(decodeURIComponent(enc)); a.pla
 function changeFont(v){document.getElementById('vContent').style.fontSize=v+'px';}
 function changePin(){let p=document.getElementById('drawerPin').value;if(p.length<4)return alert('PIN 4');localStorage.setItem('daftar_admin_pin',p);alert('تم');}
 function startFirebaseListeners(){}
+</script><!-- DEVELOPER MODAL - IhsaanTech -->
+<div id="developerModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:9999; align-items:center; justify-content:center; padding:15px;">
+  <div style="background:white; border-radius:20px; max-width:400px; width:100%; overflow:hidden; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.3);">
+    <div style="background:linear-gradient(135deg,#0F2027,#2C5364); padding:20px; color:white;">
+      <h2 style="margin:0; font-size:24px; letter-spacing:1px;">Ihsaan<span style="color:#00C9A7;">Tech</span></h2>
+      <p style="margin:5px 0 0; font-size:13px; opacity:0.9;">Web • Software • Mobile Apps</p>
+    </div>
+    <div style="padding:20px;">
+      <p style="font-size:14px; color:#333; line-height:1.6; margin:0 0 15px;">
+        Need a Website, Software or Mobile App for your School, Business or Mosque?<br><b>We Build It For You.</b>
+      </p>
+      <p style="font-size:13px; color:#555; margin:0 0 5px;">📞 0709157254</p>
+      <p style="font-size:13px; color:#555; margin:0 0 15px;">📞 0785831666</p>
+
+      <a href="tel:0709157254" style="display:block; background:#00C9A7; color:white; padding:13px; border-radius:12px; text-decoration:none; font-weight:bold; margin-bottom:10px;">📞 CALL NOW</a>
+      <a href="https://wa.me/256709157254?text=Assalamu Alaikum IhsaanTech, I need a Website / App" target="_blank" style="display:block; background:#25D366; color:white; padding:13px; border-radius:12px; text-decoration:none; font-weight:bold; margin-bottom:10px;">💬 WHATSAPP</a>
+      <a href="tel:0785831666" style="display:block; background:#0F2027; color:white; padding:13px; border-radius:12px; text-decoration:none; font-weight:bold; margin-bottom:15px;">📞 CALL 0785831666</a>
+
+      <button onclick="closeDeveloper()" style="background:none; border:none; color:#888; font-size:14px; cursor:pointer;">Close ✕</button>
+    </div>
+  </div>
+</div>
+  <script>
+function openDeveloper(){
+  document.getElementById('developerModal').style.display = 'flex';
+  // close drawer if you have one
+  if(typeof closeDrawer === 'function') closeDrawer();
+  var drawer = document.getElementById('drawer');
+  if(drawer) drawer.style.display = 'none';
+}
+function closeDeveloper(){
+  document.getElementById('developerModal').style.display = 'none';
+}
+// Close when clicking outside
+document.getElementById('developerModal').addEventListener('click', function(e){
+  if(e.target.id === 'developerModal') closeDeveloper();
+});
 </script>
 </body>
 </html>
