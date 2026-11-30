@@ -44,7 +44,7 @@ jobs:
           sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><\/manifest>|' android/app/src/main/AndroidManifest.xml
           cat android/app/src/main/AndroidManifest.xml
 
-            - name: Set App Icon from logo.png
+      - name: Set App Icon from logo.png
         run: |
           echo "Using logo.png only..."
           ls -lh logo.png
