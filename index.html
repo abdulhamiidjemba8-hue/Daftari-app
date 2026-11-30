@@ -79,7 +79,44 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <div class="card"><div id="vContent" style="white-space:pre-wrap;line-height:1.9;font-size:18px"></div></div></div>
 
 <div id="waiting" class="screen"><div class="card" style="text-align:center;padding:30px"><div style="font-size:55px">⏳</div><h2 id="waitName">أهلا</h2><p>انتظر موافقة المعلم</p><button class="secondary" onclick="checkApproval()">تحديث</button></div></div>
+<!-- GROUP SCREEN AFTER LOGIN -->
+<div id="groupScreen" class="screen"><div class="card" style="text-align:center">
+<h2>مجموعتك / Your Group</h2>
+<img id="groupPicPreview" src="logo.png" class="logo" style="width:140px;height:140px">
+<input type="file" accept="image/*" onchange="uploadGroupPic(event)">
+<input id="groupNameInput" placeholder="اسم المجموعة / Group Name">
+<textarea id="groupVirtuesInput" rows="3">فضائل العلم / Virtues of Learning:
+طلب العلم فريضة، وخيركم من تعلم العلم وعلمه.
+Seeking knowledge is a duty. The best of you learn and teach.</textarea>
+<button class="primary" onclick="saveGroupAndGo()">حفظ ومتابعة Save & Continue</button>
+</div></div>
 
+<!-- LEARNERS SCREEN -->
+<div id="learners" class="screen"><div class="card">
+<h3>👥 المتعلمون / Learners</h3>
+<input id="newLearnerName" placeholder="اسم المتعلم">
+<input id="newLearnerContact" placeholder="تواصل المتعلم">
+<button class="primary" onclick="addLearnerManually()">+ إضافة Add</button>
+<div id="learnersList"></div>
+</div></div>
+
+<!-- SETTINGS SCREEN -->
+<div id="settings" class="screen"><div class="card">
+<h3>⚙️ الإعدادات / Settings</h3>
+<p><b>الاسم:</b> <span id="setName"></span></p>
+<p><b>التواصل:</b> <span id="setContact"></span></p>
+<div style="background:#dcfce7;padding:14px;border-radius:12px;text-align:center">
+<p style="margin:0">Your Teacher ID - أعطه لمتعلميك</p>
+<h1 id="setTeacherId" style="color:#0D5C3F;margin:5px">T-000000</h1>
+<button class="secondary" onclick="copyTeacherId()">نسخ Copy ID</button>
+</div>
+<button class="primary" onclick="show('groupScreen')">تغيير صورة المجموعة Change Group Picture</button>
+<p>كل معلم له ID خاص. لا أحد يرى معلم آخر.<br>Each teacher has own ID. No one sees other teachers.</p>
+</div></div>
+
+<!-- PDFS SCREEN -->
+<div id="pdfs" class="screen"><div class="card"><h3>📕 PDFs المحفوظة</h3><div id="pdfList"></div></div></div>
+  
 <div id="drawerOverlay" class="drawerOverlay" onclick="closeDrawer()"></div>
 <div id="drawer" class="drawer">
 <h3>☰ القائمة</h3>
