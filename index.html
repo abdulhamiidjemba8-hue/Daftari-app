@@ -305,7 +305,30 @@ function shareNote(){let n=notes.find(x=>x.id===editingId||x.id===viewingId);if(
 let maleVoices=[];
 function loadMaleVoices(){let all=speechSynthesis.getVoices();maleVoices=all.filter(v=>{let n=v.name.toLowerCase();let isFemale=n.includes('female')||n.includes('zira')||n.includes('sana');return v.lang.includes('ar')&&!isFemale;});if(maleVoices.length===0)maleVoices=all.filter(v=>v.lang.includes('ar'));}
 if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=loadMaleVoices;
-function readAloudMale(){let n=notes.find(x=>x.id===viewingId||x.id===editingId);let txt=n?n.content:'';if(!txt)return alert('لا يوجد نص');speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(txt);u.lang='ar-SA';u.rate=0.85;u.pitch=0.7;if(maleVoices.length>0)u.voice=maleVoices[0];speechSynthesis.speak(u);}
+let maleVoices=[];
+function loadMaleVoices(){
+  let all=speechSynthesis.getVoices();
+  maleVoices=all.filter(v=>{
+    let n=v.name.toLowerCase();
+    let isFemale=n.includes('female')||n.includes('zira')||n.includes('sana')||n.includes('aria');
+    return v.lang.includes('ar') && !isFemale;
+  });
+  if(maleVoices.length===0) maleVoices=all.filter(v=>v.lang.includes('ar'));
+  if(maleVoices.length===0) maleVoices=all.filter(v=>v.lang.includes('en') && !v.name.toLowerCase().includes('female'));
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=loadMaleVoices;
+function readAloudMale(){
+  let n=notes.find(x=>x.id===viewingId||x.id===editingId);
+  let txt=n?n.content:'';
+  if(!txt) return alert('لا يوجد نص');
+  speechSynthesis.cancel();
+  loadMaleVoices();
+  let u=new SpeechSynthesisUtterance(txt);
+  u.lang=/[\u0600-\u06FF]/.test(txt)?'ar-SA':'en-US';
+  u.rate=0.85; u.pitch=0.6; u.volume=1;
+  if(maleVoices.length>0) u.voice=maleVoices[0];
+  speechSynthesis.speak(u);
+}
 function startVoice(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert('لا يدعم');let r=new SR();r.lang='ar-SA';r.onresult=e=>{let txt=e.results[0][0].transcript;pages[pages.length-1]+= ' '+txt;renderPages();document.getElementById('voiceStatus').textContent='✅ '+txt;};r.start();document.getElementById('voiceStatus').textContent='🎤...';}
 function toggleChat(){let b=document.getElementById('chatBody');b.style.display=b.style.display==='none'?'block':'none';}
 // WHATSAPP VOICE
