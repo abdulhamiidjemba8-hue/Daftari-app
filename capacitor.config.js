@@ -1,7 +1,7 @@
 const config = {
   appId: 'com.abdulhamiid.daftari',
   appName: 'Daftari',
-  webDir: '.',
+  webDir: 'www',
   server: {
     androidScheme: 'https'
   },
