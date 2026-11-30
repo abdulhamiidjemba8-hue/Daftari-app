@@ -44,13 +44,28 @@ jobs:
           sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><\/manifest>|' android/app/src/main/AndroidManifest.xml
           cat android/app/src/main/AndroidManifest.xml
 
-      - name: Build APK
+              - name: Set App Icon - logo.png
+      run: |
+        echo "Setting Daftari icon..."
+        cp icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+        cp icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+        cp icon.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+        cp icon.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+        cp icon.png android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+        cp icon.png android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+        cp icon.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+        cp icon.png android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+        cp icon.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+        cp icon.png android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+        ls -lh android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+
+        - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK
+        - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Daftari-APK
