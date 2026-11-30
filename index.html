@@ -172,7 +172,46 @@ let learners=JSON.parse(localStorage.getItem('daftar_learners')||'[]');
 let pdfs=JSON.parse(localStorage.getItem('daftar_pdfs')||'[]');
 let chats=JSON.parse(localStorage.getItem('daftar_chats')||'{}');
 let role='learner',editingId=null,viewingId=null,pages=[''],historyStack=['home'],selectedStudents=[],unsubChat=null;
-function saveAll(){localStorage.setItem('daftar_notes',JSON.stringify(notes));localStorage.setItem('daftar_learners',JSON.stringify(learners));localStorage.setItem('daftar_pdfs',JSON.stringify(pdfs));localStorage.setItem('daftar_chats',JSON.stringify(chats));}
+function saveAll(){
+  let tid = localStorage.getItem('daftar_teacherId')||'none';
+  localStorage.setItem('daftar_notes_'+tid, JSON.stringify(notes));
+  localStorage.setItem('daftar_learners_'+tid, JSON.stringify(learners));
+  localStorage.setItem('daftar_pdfs_'+tid, JSON.stringify(pdfs));
+  localStorage.setItem('daftar_chats', JSON.stringify(chats));
+  localStorage.setItem('daftar_notes', JSON.stringify(notes));
+}
+function uploadGroupPic(e){
+  let f=e.target.files[0]; if(!f) return;
+  let r=new FileReader(); r.onload=()=>{ document.getElementById('groupPicPreview').src=r.result; localStorage.setItem(getStorageKey('daftar_groupPic'), r.result); }; r.readAsDataURL(f);
+}
+function saveGroupAndGo(){
+  let g={name:document.getElementById('groupNameInput').value, virtues:document.getElementById('groupVirtuesInput').value};
+  localStorage.setItem(getStorageKey('daftar_group'), JSON.stringify(g));
+  show('home');
+}
+function copyTeacherId(){ let id=localStorage.getItem('daftar_teacherId'); navigator.clipboard.writeText(id); alert('Copied: '+id); }
+function addLearnerManually(){
+  let n=document.getElementById('newLearnerName').value.trim(), c=document.getElementById('newLearnerContact').value.trim();
+  if(!n) return alert('اسم المتعلم');
+  learners.push({id:Date.now().toString(), name:n, contact:c, approved:true}); saveAll(); renderLearners();
+}
+function renderLearners(){
+  document.getElementById('learnersList').innerHTML = learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact||''}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'} 
+  <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button>
+  <button class="secondary" onclick="joinLearner('${l.id}')">👁️ دخول / Join & Teach</button>
+  <button class="secondary" onclick="removeLearner('${l.id}')">حذف</button></div>`).join('')||'لا متعلمون';
+}
+function joinLearner(id){
+  let l=learners.find(x=>x.id===id);
+  alert('أنت الآن تعلم: '+l.name+'\nYou are now teaching: '+l.name+'\nافتح أي درس وعلّمه');
+  show('home');
+}
+function renderSettings(){
+  let info=JSON.parse(localStorage.getItem('daftar_teacherInfo')||'{}');
+  document.getElementById('setName').textContent=user?.name||'';
+  document.getElementById('setContact').textContent=user?.contact||info.contact||'';
+  document.getElementById('setTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';
+}
 function setRole(r){role=r;document.getElementById('btnLearner').classList.toggle('on',r==='learner');document.getElementById('btnAdmin').classList.toggle('on',r==='admin');document.getElementById('learnerFields').style.display=r==='learner'?'block':'none';document.getElementById('adminFields').style.display=r==='admin'?'block':'none';}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';document.getElementById('drawerNoteSection').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();}
 function go(id){historyStack.push(id);show(id);}function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
