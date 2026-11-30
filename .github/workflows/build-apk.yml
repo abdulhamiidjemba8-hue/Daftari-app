@@ -44,17 +44,15 @@ jobs:
           sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><\/manifest>|' android/app/src/main/AndroidManifest.xml
           cat android/app/src/main/AndroidManifest.xml
 
-      - name: Set App Icon - logo.png
+            - name: Set App Icon from logo.png
         run: |
-          echo "Setting Daftari icon..."
-          ICON_FILE="icon.png"
-          if [ ! -f "$ICON_FILE" ]; then ICON_FILE="logo.png"; fi
-          echo "Using $ICON_FILE"
+          echo "Using logo.png only..."
+          ls -lh logo.png
           for d in mipmap-xxxhdpi mipmap-xxhdpi mipmap-xhdpi mipmap-hdpi mipmap-mdpi; do
-            cp $ICON_FILE android/app/src/main/res/$d/ic_launcher.png
-            cp $ICON_FILE android/app/src/main/res/$d/ic_launcher_round.png
+            cp logo.png android/app/src/main/res/$d/ic_launcher.png
+            cp logo.png android/app/src/main/res/$d/ic_launcher_round.png
           done
-          ls -lh android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          echo "Icon set!"
 
       - name: Build APK
         run: |
