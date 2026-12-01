@@ -389,20 +389,28 @@ function renderPdfs(){document.getElementById('pdfList').innerHTML=pdfs.map((p,i
 function deletePdf(i){pdfs.splice(i,1);saveAll();renderPdfs();}
 function printNote(){
   autoSave();
-  let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return;
-  pdfs.unshift({title:n.title, content:n.content, createdAt:new Date().toISOString()});
-  saveAll(); renderPdfs();
+  let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('افتح درس أولا');
+  let pdf = {title:n.title, content:n.content, createdAt:new Date().toISOString()};
+  pdfs.unshift(pdf); saveAll(); renderPdfs();
+  // 1. Open print window
   let w=window.open('');
   w.document.write(`<html dir="rtl"><head><title>${n.title}</title></head><body style="font-family:system-ui;padding:30px;line-height:2"><h1 style="text-align:center">${n.title}</h1><p style="white-space:pre-wrap">${n.content}</p><script>window.print()<\/script></body></html>`);
-   w.document.close();
-  // Share PDF content
-  setTimeout(()=>{
-    if(confirm('مشاركة PDF؟ Share PDF?')){
-      let txt = n.title+'\n\n'+n.content;
-      if(navigator.share) navigator.share({title:n.title, text:txt});
-      else { navigator.clipboard.writeText(txt); alert('تم النسخ - Copied, paste in WhatsApp'); }
-    }
-  },800);
+  w.document.close();
+  // 2. Ask to share the saved PDF
+  setTimeout(()=>{ sharePdfContent(pdf); },800);
+}
+function sharePdfContent(pdf){
+  let txt = pdf.title+'\n\n'+pdf.content;
+  let html = `<html dir="rtl"><head><meta charset="utf-8"><title>${pdf.title}</title></head><body style="font-family:system-ui;padding:30px;line-height:2"><h1>${pdf.title}</h1><p style="white-space:pre-wrap">${pdf.content}</p></body></html>`;
+  let file = null;
+  try{ file = new File([html], pdf.title+'.html', {type:'text/html'}); }catch(e){}
+  if(navigator.share && file && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({title:pdf.title, text:txt, files:[file]}).catch(()=>{});
+  } else if(navigator.share){
+    navigator.share({title:pdf.title, text:txt}).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(txt); alert('تم حفظ PDF في التطبيق ✅\nوتم النسخ للمشاركة في واتساب');
+  }
 }
 function shareNote(){let n=notes.find(x=>x.id===editingId||x.id===viewingId);if(!n)return;let txt=`${n.title}\n\n${n.content}`;if(navigator.share)navigator.share({text:txt});else{navigator.clipboard.writeText(txt);alert('تم النسخ');}}
 let maleVoices=[];
