@@ -131,7 +131,10 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 <button onclick="goFromDrawer('pdfs')">📕 PDF</button>
 <button id="drawerLearnersBtn" onclick="goFromDrawer('learners')">👥 المتعلمون</button>
 <button onclick="goFromDrawer('settings')">⚙️ الإعدادات</button>
-<div class="section" id="drawerNoteSection">الدرس الحالي</div>
+
+<!-- TEACHER ONLY -->
+<div id="drawerTeacherSection">
+<div class="section">الدرس الحالي - المعلم</div>
 <button onclick="doDrawerAction('save')">💾 حفظ</button>
 <button onclick="doDrawerAction('read')">🔊 اقرأ بصوت رجل</button>
 <button onclick="doDrawerAction('voice')">🎤 تحدث وسيكتب لك</button>
@@ -144,6 +147,19 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 <label>حجم الخط <input type="range" id="drawerFont" min="12" max="32" value="18" oninput="changeFont(this.value)" style="width:120px"></label>
 <label>PIN <input id="drawerPin" placeholder="PIN جديد" style="width:80px"></label>
 <button onclick="changePin()">تغيير PIN</button>
+</div>
+
+<!-- LEARNER ONLY -->
+<div id="drawerLearnerSection" style="display:none">
+<div class="section">المتعلم</div>
+<button id="drawerLearnerSaveBtn" onclick="learnerSaveWork()">💾 حفظ عملي</button>
+<button onclick="doDrawerAction('read')">🔊 اقرأ بصوت رجل</button>
+<button onclick="doDrawerAction('pdf')">📕 حفظ PDF</button>
+<button onclick="doDrawerAction('share')">🔗 مشاركة</button>
+<button onclick="copyLesson()">📋 نسخ الدرس</button>
+</div>
+
+<button onclick="doLogout()" style="background:#fee2e2;color:#991b1b">🚪 خروج Logout</button>
 <button onclick="openDeveloper()" style="background:#0F2027;color:#fff;">💻 DEVELOPER - IhsaanTech</button>
 <button class="closeBtn" onclick="closeDrawer()">✕ إغلاق</button>
 </div>
