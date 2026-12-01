@@ -609,7 +609,8 @@ function changeContact(){
 }
 function changePIN(){
   let v=prompt('PIN جديد / New PIN'); if(!v) return;
-  localStorage.setItem('daftar_admin_pin', v);
+  let tid=localStorage.getItem('daftar_teacherId');
+  localStorage.setItem('daftar_pin_'+tid, v);
   alert('تم تغيير PIN - PIN Changed');
 }
 function changeFont(v){document.getElementById('vContent').style.fontSize=v+'px';}
