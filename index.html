@@ -374,10 +374,50 @@ function saveNote(){
 function togglePublish(id){let n=notes.find(x=>x.id===id);n.published=!n.published;saveAll();syncNoteToFirebase();renderNotes();}
 function deleteNote(id){if(confirm('حذف؟')){notes=notes.filter(x=>x.id!==id);saveAll();renderNotes();}}
 function viewNote(id){viewingId=id;editingId=id;let n=notes.find(x=>x.id===id);document.getElementById('vTitle').textContent=n.title;document.getElementById('vContent').textContent=n.content;document.getElementById('chatLessonName').textContent=n.title;show('viewNote');startChatListener();}
-function openTeach(id){if(id)editingId=id;let n=notes.find(x=>x.id===editingId);document.getElementById('teachTitle').textContent='تعليم: '+n.title;selectedStudents=[...(n.visibleTo||[])];renderTeachStudents();show('teachScreen');}
-function renderTeachStudents(){document.getElementById('teachStudents').innerHTML=learners.map(l=>`<label style="display:flex;gap:8px;align-items:center;padding:10px;border:1px solid #e2e8f0;border-radius:10px;margin:5px 0"><input type="checkbox" style="width:auto" ${selectedStudents.includes(l.id)?'checked':''} onchange="toggleStudent('${l.id}',this.checked)"> <b>${l.name}</b></label>`).join('')||'لا متعلمون';}
-function toggleStudent(id,checked){if(checked){if(!selectedStudents.includes(id))selectedStudents.push(id);}else selectedStudents=selectedStudents.filter(x=>x!==id);}
-function startTeaching(){let n=notes.find(x=>x.id===editingId);n.visibleTo=[...selectedStudents];n.published=true;saveAll();syncNoteToFirebase();pushChat({type:'text',text:'📖 بدأ المعلم الدرس: '+n.title});openEditor(editingId);}
+function openTeach(id){
+  if(id) editingId=id;
+  let n=notes.find(x=>x.id===editingId); if(!n) return;
+  document.getElementById('teachTitle').textContent='تعليم: '+n.title;
+  selectedStudents=[...(n.visibleTo||[])];
+  document.getElementById('teachSearch').value='';
+  renderTeachStudents();
+  show('teachScreen');
+}
+function renderTeachStudents(){
+  let q=(document.getElementById('teachSearch')?.value||'').toLowerCase();
+  // Only approved learners can be taught
+  let list = learners.filter(l=>l.approved);
+  if(q) list = list.filter(l=>l.name.toLowerCase().includes(q));
+  document.getElementById('teachCount').textContent = selectedStudents.length + ' متعلم مختار / Selected - ' + list.length + ' متعلم مقبول';
+  document.getElementById('teachStudents').innerHTML = list.map(l=>{
+    let checked = selectedStudents.includes(l.id) ? 'checked' : '';
+    let hasIt = notes.find(x=>x.id===editingId)?.visibleTo?.includes(l.id) ? ' 📖 لديه الدرس' : '';
+    return `<label style="display:flex;gap:8px;align-items:center;padding:12px;border:2px solid ${checked?'#0D5C3F':'#e2e8f0'};background:${checked?'#dcfce7':'#fff'};border-radius:12px;margin:5px 0"><input type="checkbox" style="width:22px;height:22px" ${checked} onchange="toggleStudent('${l.id}',this.checked)"> <b style="flex:1">${l.name}${hasIt}</b><span>${l.contact||''}</span></label>`;
+  }).join('') || '<p style="text-align:center">لا متعلمون مقبولون بعد<br>No approved learners yet. Approve them first in Learners.</p>';
+}
+function selectAllTeach(all){
+  let approved = learners.filter(l=>l.approved).map(l=>l.id);
+  selectedStudents = all ? [...approved] : [];
+  renderTeachStudents();
+}
+function toggleStudent(id,checked){
+  if(checked){ if(!selectedStudents.includes(id)) selectedStudents.push(id); }
+  else selectedStudents=selectedStudents.filter(x=>x!==id);
+  renderTeachStudents();
+}
+function startTeaching(){
+  if(selectedStudents.length===0) return alert('اختر متعلم واحد على الأقل\nSelect at least 1 learner');
+  let n=notes.find(x=>x.id===editingId); if(!n) return;
+  n.visibleTo=[...selectedStudents];
+  n.published=true;
+  n.assignedAt = new Date().toISOString();
+  saveAll(); syncNoteToFirebase();
+  let names = learners.filter(l=>selectedStudents.includes(l.id)).map(l=>l.name).join('، ');
+  // Message in lesson chat - so chosen learners see it
+  pushChat({type:'text', text:'📖 بدأ المعلم الدرس: '+n.title+'\nلـ: '+names});
+  alert('تم إرسال الدرس ✅\nLesson sent to:\n'+names+'\n\nفقط هؤلاء سيرون الدرس.\nOnly they will see this lesson.');
+  openEditor(editingId);
+}
 function approveLearner(id){
   let l=learners.find(x=>x.id===id); if(!l) return;
   l.approved=true; syncLearnerToFirebase(l); saveAll(); renderLearners();
