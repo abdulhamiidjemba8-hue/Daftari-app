@@ -239,6 +239,31 @@ function renderSettings(){
 }
 function setRole(r){role=r;document.getElementById('btnLearner').classList.toggle('on',r==='learner');document.getElementById('btnAdmin').classList.toggle('on',r==='admin');document.getElementById('learnerFields').style.display=r==='learner'?'block':'none';document.getElementById('adminFields').style.display=r==='admin'?'block':'none';}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();}function go(id){historyStack.push(id);show(id);}function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
+let currentScreen='home';
+function updateTopbarAndDrawer(){
+  let isAdmin = user?.role==='admin';
+  let inLesson = (currentScreen==='editor' || currentScreen==='viewNote');
+  let inEditor = (currentScreen==='editor');
+  let me = !isAdmin ? learners.find(l=>l.id===user.id) : null;
+  let canSave = me ? !!me.canSave : false;
+
+  // TOP BAR
+  let s=document.getElementById('topSaveBtn'), r=document.getElementById('topReadBtn'), v=document.getElementById('topVoiceBtn');
+  if(s) s.style.display = (inEditor && (isAdmin || canSave)) ? 'block' : 'none';
+  if(r) r.style.display = inLesson ? 'block' : 'none';
+  if(v) v.style.display = (inEditor && (isAdmin || canSave)) ? 'block' : 'none';
+
+  // DRAWER - lesson parts only in lesson
+  let tl=document.getElementById('drawerTeacherLesson');
+  let ts=document.getElementById('drawerTeacherSettings');
+  let ll=document.getElementById('drawerLearnerLesson');
+  if(tl) tl.style.display = (isAdmin && inLesson) ? 'block' : 'none';
+  if(ts) ts.style.display = isAdmin ? 'block' : 'none';
+  if(ll) ll.style.display = (!isAdmin && inLesson) ? 'block' : 'none';
+  // Learners button only teacher + not in lesson
+  let lb=document.getElementById('drawerLearnersBtn');
+  if(lb) lb.style.display = isAdmin ? 'flex' : 'none';
+}
 function goFromDrawer(id){ closeDrawer(); if(id==='settings') renderSettings(); if(id==='learners') renderLearners(); if(id==='pdfs') renderPdfs(); go(id); }
 setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();if(user.role==='learner')checkApproval(true);else show('home');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
 function makeTeacherId(name, contact){
