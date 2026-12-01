@@ -239,7 +239,7 @@ async function restoreFromCloud(){
   try{
     let q=window._fb.query(window._fb.collection(window._db,"notes"));
     let snap=await window._fb.getDocs(q);
-    let cloud=[]; snap.forEach(d=>{ let v=d.data(); cloud.push({id:d.id,title:v.title||'',content:v.content||'',pinned:!!v.pinned,published:!!v.published,visibleTo:v.visibleTo||[],createdAt:new Date().toISOString()}); });
+    let cloud=[]; snap.forEach(d=>{ let v=d.data(); if(v.teacherId && v.teacherId!==localStorage.getItem('daftar_teacherId')) return; if(!v.teacherId) return; cloud.push({id:d.id,title:v.title||'',content:v.content||'',pinned:!!v.pinned,published:!!v.published,visibleTo:v.visibleTo||[],assignedAt:v.assignedAt||'',createdAt:new Date().toISOString()}); });
     if(!cloud.length) return alert('لا ملاحظات في السحابة - No cloud notes');
     // Merge, keep cloud version if same id
     let map={}; notes.forEach(n=>map[n.id]=n); cloud.forEach(n=>map[n.id]=n); notes=Object.values(map);
@@ -314,26 +314,35 @@ async function doLogin(){
   if(role==='admin'){
     let n=document.getElementById('aName').value.trim(), p=document.getElementById('aPin').value.trim(), c=prompt('رقم التواصل / Contact')||'';
     if(n==='IhsaanTech' && p==='2026_Dev'){ user={name:n,role:'admin'}; }
-    else if(p==='119955' || p===localStorage.getItem('daftar_admin_pin')){
-      user={name:n||'المعلم', role:'admin', contact:c};
+    else {
+      if(!n||!c) return alert('أدخل الاسم والتواصل');
       let tid = makeTeacherId(n, c);
+      let savedPin = localStorage.getItem('daftar_pin_'+tid);
+      if(!savedPin){
+        if(!p) return alert('اختر PIN خاص بك أول مرة - Choose your own PIN first time');
+        localStorage.setItem('daftar_pin_'+tid, p);
+        savedPin = p;
+        alert('تم حفظ PIN الخاص بك: '+p+'\nلا تعطه لأحد - Keep it private');
+      }
+      if(p !== savedPin) return alert('PIN خطأ - Wrong PIN for this teacher');
+      user={name:n||'المعلم', role:'admin', contact:c};
       localStorage.setItem('daftar_teacherId', tid);
       localStorage.setItem('daftar_teacherInfo', JSON.stringify({name:n, contact:c, teacherId:tid}));
-      // Try load local first, cloud will sync after
-      let localNotes = JSON.parse(localStorage.getItem(getStorageKey('daftar_notes'))||'[]');
-      if(localNotes.length) notes=localNotes;
-      learners = JSON.parse(localStorage.getItem(getStorageKey('daftar_learners'))||'[]');
+      notes = JSON.parse(localStorage.getItem('daftar_notes_'+tid)||'[]');
+      learners = JSON.parse(localStorage.getItem('daftar_learners_'+tid)||'[]');
       alert('أهلا '+n+'\nYour Teacher ID is: '+tid+'\nأعطه لمتعلميك - Give it to your learners');
-    } else return alert('مرفوض');
+    }
   } else {
     let n=document.getElementById('lName').value.trim(), c=document.getElementById('lContact').value.trim();
     if(!n||!c) return alert('أدخل الاسم');
     let tid = prompt('أدخل ID المعلم / Enter Teacher ID'); if(!tid) return alert('ID مطلوب');
-    localStorage.setItem('daftar_teacherId', tid.toUpperCase());
-        let ex=learners.find(l=>l.name===n);
-    if(!ex){ ex={id:Date.now().toString(), name:n, contact:c, approved:false, teacherId:tid.toUpperCase()}; learners.push(ex); saveAll(); }
+    tid = tid.toUpperCase();
+    localStorage.setItem('daftar_teacherId', tid);
+    notes = [];
+    let ex=learners.find(l=>l.name===n);
+    if(!ex){ ex={id:Date.now().toString(), name:n, contact:c, approved:false, teacherId:tid}; learners.push(ex); saveAll(); }
     if(window._useFirebase && window._db){
-      try{ window._fb.setDoc(window._fb.doc(window._db,"teachers",tid.toUpperCase(),"learners",ex.id), {name:n, contact:c, approved:ex.approved, canSave:false, createdAt:window._fb.serverTimestamp()}); }catch(e){}
+      try{ window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",ex.id), {name:n, contact:c, approved:ex.approved, canSave:false, createdAt:window._fb.serverTimestamp()}); }catch(e){}
     }
     user={name:n, role:'learner', id:ex.id, contact:c};
   }
@@ -343,14 +352,18 @@ async function doLogin(){
   document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';
   document.getElementById('loginScreen').classList.remove('on');
   startFirebaseListeners();
-  // Auto-restore notes from cloud on new phone
   setTimeout(()=>{ restoreFromCloud(); },1500);
   if(user.role==='admin'){
     if(!localStorage.getItem(getStorageKey('daftar_group'))){ show('groupScreen'); }
     else show('home');
   } else checkApproval(true);
 }
-function doLogout(){if(confirm('خروج؟')){localStorage.removeItem('daftar_user');location.reload();}}
+function doLogout(){
+  if(!confirm('خروج؟ Logout?')) return;
+  localStorage.removeItem('daftar_user');
+  localStorage.removeItem('daftar_notes');
+  location.reload();
+}
 function checkApproval(silent){let me=learners.find(l=>l.id===user.id);if(!me||!me.approved){document.getElementById('waitName').textContent='أهلا '+user.name;show('waiting');if(!silent)alert('لم يوافق بعد');return;}show('home');}
 function openDrawer(from){
   updateTopbarAndDrawer();
@@ -568,7 +581,7 @@ async function toggleChatVoice(){ if(isRecording){ stopVoiceAndSend(); return; }
 function stopVoiceAndSend(){ if(!isRecording) return; clearInterval(recTimerInt); isRecording = false; document.getElementById('recBar').style.display='none'; document.getElementById('recBtn').textContent='🎙️'; document.getElementById('recBtn').style.background='#dc2626'; document.getElementById('recBtn').style.animation='none'; if(mediaRec && mediaRec.state==='recording') mediaRec.stop(); }
 function cancelVoice(){ if(!isRecording) return; clearInterval(recTimerInt); isRecording = false; document.getElementById('recBar').style.display='none'; document.getElementById('recBtn').textContent='🎙️'; document.getElementById('recBtn').style.background='#dc2626'; document.getElementById('recBtn').style.animation='none'; audioChunks = []; if(mediaRec && mediaRec.state==='recording'){ mediaRec.onstop = null; mediaRec.stop(); } document.getElementById('recStatus').textContent='❌ تم الإلغاء'; }
 function getChatId(){return editingId||viewingId||'general';}
-async function syncNoteToFirebase(){ if(!window._useFirebase||!window._db) return; try{ let n=notes.find(x=>x.id===editingId); if(!n) return; await window._fb.setDoc(window._fb.doc(window._db,"notes",n.id), {title:n.title,content:n.content,pinned:n.pinned,published:n.published,visibleTo:n.visibleTo,teacherId:localStorage.getItem('daftar_teacherId')||'',updatedAt:window._fb.serverTimestamp()}); }catch(e){} }
+async function syncNoteToFirebase(){ if(!window._useFirebase||!window._db) return; try{ let n=notes.find(x=>x.id===editingId); if(!n) return; await window._fb.setDoc(window._fb.doc(window._db,"notes",n.id), {title:n.title,content:n.content,pinned:n.pinned,published:n.published,visibleTo:n.visibleTo,assignedAt:n.assignedAt||'',teacherId:localStorage.getItem('daftar_teacherId')||'',updatedAt:window._fb.serverTimestamp()}); }catch(e){} }
 function startChatListener(){ let id=getChatId(); if(unsubChat){try{unsubChat();}catch(e){} unsubChat=null;} if(window._useFirebase && window._db){ try{ let q=window._fb.query(window._fb.collection(window._db,"chats",id,"messages"), window._fb.orderBy("createdAt","asc")); unsubChat=window._fb.onSnapshot(q,(snap)=>{ let msgs=[]; snap.forEach(d=>{ let m=d.data(); msgs.push({id:d.id,sender:m.sender,type:m.type,text:m.text,audio:m.audio,time:m.time||''}); }); renderChatMsgs(msgs); }); return; }catch(e){} } renderChat(); }
 function renderChatMsgs(msgs){ document.getElementById('chatCount').textContent=msgs.length; document.getElementById('chatMsgs').innerHTML=msgs.map(m=>{let isMine=m.sender===user?.name; let dir = getDir(m.text||''); let align = dir==='rtl' ? 'right' : 'left'; if(m.type==='voice') return `<div class="msg ${isMine?'mine':'teacher'}" dir="rtl"><b>${m.sender}</b><br>🎙️ <button onclick="playChatVoiceData('${encodeURIComponent(m.audio||'')}')" style="background:#0D5C3F;color:#fff;border:0;padding:5px 10px;border-radius:20px">▶️ تشغيل</button><br><small>${m.time}</small></div>`; return `<div class="msg ${isMine?'mine':'teacher'}" dir="${dir}" style="text-align:${align}"><b>${m.sender}</b><br>${m.text}<br><small>${m.time}</small></div>`;}).join('')||'<p style="text-align:center;color:#888">ابدأ الدردشة</p>'; setTimeout(()=>{document.getElementById('chatMsgs').scrollTop=9999;},100); }
 function renderChat(){ let id=getChatId(); let msgs=chats[id]||[]; renderChatMsgs(msgs.map(m=>({...m}))); }
