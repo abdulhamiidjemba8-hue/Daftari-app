@@ -529,50 +529,39 @@ async function readPdfAloud(){
   alert('يقرأ الآن 🔊 Reading... اضغط 🔊 مرة أخرى للإيقاف');
 }
 let voiceRec=null, voiceListening=false;
-function startVoice(){
-  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR) return alert('استخدم Google Chrome - Use Chrome browser\nSafari لا يدعم الكتابة بالصوت');
-  if(currentScreen!=='editor') return alert('افتح الدرس في التحرير أولا - Open lesson in Edit first');
-  // If already listening, stop
-   if(voiceListening && voiceRec){ voiceListening=false; voiceRec.stop(); document.getElementById('voiceStatus').textContent='✅ تم - Stopped'; let vb=document.getElementById('topVoiceBtn'); if(vb) vb.textContent='🎤 تكلم'; return; }
-  // Ask language once
-  let lang = confirm('عربي؟ اضغط OK للعربي، Cancel للإنجليزي\nArabic? OK=Arabic, Cancel=English') ? 'ar-SA' : 'en-US';
-  voiceRec=new SR();
-  voiceRec.lang=lang;
-  voiceRec.continuous=true; // KEEPS listening, not 1 sec
-  voiceRec.interimResults=true;
-  voiceListening=true;
-  document.getElementById('voiceStatus').textContent='🎤 يسمع الآن... تكلم - Listening... اضغط 🎤 مرة أخرى للإيقاف';
-  document.getElementById('voiceStatus').style.cssText='background:#fee2e2;padding:8px;border-radius:10px;display:block;color:#991b1b;font-weight:800';
-  let finalTxt='';
-  voiceRec.onresult=e=>{
-    let interim='';
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      if(e.results[i].isFinal) finalTxt += e.results[i][0].transcript + ' ';
-      else interim += e.results[i][0].transcript;
+let voiceListening=false;
+async function startVoice(){
+  if(currentScreen!=='editor') return alert('افتح الدرس في التحرير أولا');
+  // 1. APK - Capacitor SpeechRecognition - WORKS IN APK
+  try{
+    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition){
+      let SR = window.Capacitor.Plugins.SpeechRecognition;
+      let perm = await SR.requestPermissions();
+      if(perm.speechRecognition !== 'granted') return alert('اسمح للميكروفون - Allow Mic');
+      await SR.start({ language: 'ar-SA', partialResults: true, popup: false });
+      document.getElementById('voiceStatus').textContent='🎤 يسمع الآن... تكلم';
+      SR.addListener('partialResults', (data)=>{
+        if(data.matches && data.matches[0]){
+          pages[pages.length-1] += ' ' + data.matches[0];
+          renderPages(); autoSave();
+        }
+      });
+      return;
     }
-    if(finalTxt){
-      pages[pages.length-1] += (pages[pages.length-1]?' ':'') + finalTxt;
-      finalTxt='';
-      renderPages();
-      autoSave();
-      // Focus last textarea
-      setTimeout(()=>{ let tas=document.querySelectorAll('#pagesBox textarea'); let last=tas[tas.length-1]; if(last){ last.focus(); last.scrollIntoView({block:'center'}); } },100);
-    }
-    document.getElementById('voiceStatus').textContent='🎤 يسمع... '+(interim||'تكلم - Speak');
+  }catch(e){ console.log('Capacitor STT fail', e); }
+
+  // 2. Chrome fallback
+  let SR2=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR2) return alert('استخدم Google Chrome');
+  let lang = confirm('عربي؟ OK للعربي، Cancel للإنجليزي') ? 'ar-SA' : 'en-US';
+  let rec = new SR2(); rec.lang=lang; rec.continuous=true; rec.interimResults=true;
+  rec.onresult=e=>{
+    let txt='';
+    for(let i=e.resultIndex;i<e.results.length;i++){ if(e.results[i].isFinal) txt+=e.results[i][0].transcript+' '; }
+    if(txt){ pages[pages.length-1]+= ' '+txt; renderPages(); autoSave(); }
   };
-  voiceRec.onerror=e=>{
-    if(e.error==='not-allowed') { alert('اسمح للميكروفون ❌\nAllow Microphone in Chrome > Site Settings'); voiceListening=false; document.getElementById('voiceStatus').textContent=''; }
-    else if(e.error==='no-speech') { /* ignore, keep listening */ }
-    else document.getElementById('voiceStatus').textContent='❌ '+e.error+' - حاول مرة أخرى';
-  };
-  voiceRec.onend=()=>{
-    if(voiceListening){ try{ voiceRec.start(); }catch(err){} } // Auto-restart
-    else document.getElementById('voiceStatus').textContent='✅ تم - Done';
-  };
-  try{ voiceRec.start(); }catch(err){ alert('اضغط مرة أخرى - Press again'); voiceListening=false; }
-  // Change top voice button to Stop
-  let vb=document.getElementById('topVoiceBtn'); if(vb) vb.textContent='⏹️ إيقاف';
+  rec.start();
+  document.getElementById('voiceStatus').textContent='🎤 يسمع الآن... تكلم';
 }
 function toggleChat(){let b=document.getElementById('chatBody');b.style.display=b.style.display==='none'?'block':'none';}
 // WHATSAPP VOICE
