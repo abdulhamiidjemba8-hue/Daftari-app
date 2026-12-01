@@ -3,10 +3,18 @@ const config = {
   appName: 'Daftari',
   webDir: 'www',
   server: {
-    androidScheme: 'https'
+    androidScheme: 'https',
+    cleartext: true,
+    allowNavigation: ['*']
   },
   android: {
     allowMixedContent: true
+  },
+  plugins: {
+    TextToSpeech: {},
+    SpeechRecognition: {
+      language: 'ar-SA'
+    }
   }
 };
 
