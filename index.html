@@ -302,7 +302,7 @@ function openDrawer(from){
 function learnerSaveWork(){
   let me = learners.find(l=>l.id===user.id);
   if(!me || !me.canSave) return alert('المعلم لم يسمح لك بالحفظ بعد\nTeacher has not allowed you to save yet. Ask your teacher.');
-  saveNote(); alert('تم حفظ عملك ✅');
+  saveNote();
 }
 function copyLesson(){
   let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('افتح درس أولا');
@@ -339,7 +339,6 @@ function openTeach(id){if(id)editingId=id;let n=notes.find(x=>x.id===editingId);
 function renderTeachStudents(){document.getElementById('teachStudents').innerHTML=learners.map(l=>`<label style="display:flex;gap:8px;align-items:center;padding:10px;border:1px solid #e2e8f0;border-radius:10px;margin:5px 0"><input type="checkbox" style="width:auto" ${selectedStudents.includes(l.id)?'checked':''} onchange="toggleStudent('${l.id}',this.checked)"> <b>${l.name}</b></label>`).join('')||'لا متعلمون';}
 function toggleStudent(id,checked){if(checked){if(!selectedStudents.includes(id))selectedStudents.push(id);}else selectedStudents=selectedStudents.filter(x=>x!==id);}
 function startTeaching(){let n=notes.find(x=>x.id===editingId);n.visibleTo=[...selectedStudents];n.published=true;saveAll();syncNoteToFirebase();pushChat({type:'text',text:'📖 بدأ المعلم الدرس: '+n.title});openEditor(editingId);}
-function renderLearners(){document.getElementById('learnersList').innerHTML=learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'} <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button> <button class="secondary" onclick="removeLearner('${l.id}')">حذف</button></div>`).join('')||'لا متعلمون';}
 function approveLearner(id){
   let l=learners.find(x=>x.id===id); if(!l) return;
   l.approved=true; saveAll(); renderLearners();
