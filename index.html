@@ -266,6 +266,7 @@ function renderSettings(){
   document.getElementById('setContact').textContent=user?.contact||info.contact||'';
   document.getElementById('teacherSettingsOnly').style.display = isAdmin ? 'block' : 'none';
   document.getElementById('learnerSettingsOnly').style.display = isAdmin ? 'none' : 'block';
+  document.getElementById('backupSection').style.display = isAdmin ? 'block' : 'none';
   if(isAdmin) document.getElementById('setTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';
   else document.getElementById('setLearnerTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';
 }
