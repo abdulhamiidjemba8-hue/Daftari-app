@@ -83,15 +83,13 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <button class="primary" onclick="startTeaching()">ابدأ التعليم ▶️ Start Teaching</button>
 <button class="secondary" onclick="goBack()" style="width:100%;margin-top:6px">⬅️ رجوع Back</button>
 </div></div>
-
 <div id="editor" class="screen">
 <div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><input type="text" id="eTitle" placeholder="اسم الدرس" oninput="autoSave()"></div>
 <span id="voiceStatus" style="font-size:11px"></span><div id="pagesBox"></div></div>
-
 <div id="viewNote" class="screen">
 <div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><b id="vTitle" style="flex:1;text-align:center;color:#0D5C3F"></b></div>
+<div style="display:flex;gap:6px"><button class="secondary" onclick="readAloudMale()" style="flex:1">🔊 اقرأ بصوت رجل</button><button class="secondary" onclick="stopReading()" style="flex:1">⏹️ إيقاف Stop</button></div>
 <div class="card"><div id="vContent" style="white-space:pre-wrap;line-height:1.9;font-size:18px"></div></div></div>
-
 <div id="waiting" class="screen"><div class="card" style="text-align:center;padding:30px"><div style="font-size:55px">⏳</div><h2 id="waitName">أهلا</h2><p>انتظر موافقة المعلم</p><button class="secondary" onclick="checkApproval()">تحديث</button></div></div>
 <!-- GROUP SCREEN AFTER LOGIN -->
 <div id="groupScreen" class="screen"><div class="card" style="text-align:center">
