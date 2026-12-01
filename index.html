@@ -326,7 +326,13 @@ function renderPages(){document.getElementById('pagesBox').innerHTML=pages.map((
 function onPageInput(i,el){pages[i]=el.value;if(el.value.length>=500){let overflow=el.value.substring(500);pages[i]=el.value.substring(0,500);if(i+1>=pages.length)pages.push(overflow);else pages[i+1]=overflow+pages[i+1];renderPages();setTimeout(()=>{let tas=document.querySelectorAll('#pagesBox textarea');if(tas[i+1]){tas[i+1].focus();tas[i+1].scrollIntoView({behavior:'smooth',block:'center'});}},60);}autoSave();}
 function deletePage(i){pages.splice(i,1);renderPages();}
 function autoSave(){let n=notes.find(x=>x.id===editingId);if(!n)return;n.content=pages.join('');n.title=document.getElementById('eTitle').value;saveAll();syncNoteToFirebase();}
-function saveNote(){autoSave();show('home');}
+function saveNote(){
+  if(user?.role==='learner'){
+    let me = learners.find(l=>l.id===user.id);
+    if(!me || !me.canSave) return alert('غير مسموح بالحفظ - اطلب إذن المعلم\nNot allowed to save yet');
+  }
+  autoSave(); show('home'); alert('تم الحفظ ✅ Saved');
+}
 function togglePublish(id){let n=notes.find(x=>x.id===id);n.published=!n.published;saveAll();syncNoteToFirebase();renderNotes();}
 function deleteNote(id){if(confirm('حذف؟')){notes=notes.filter(x=>x.id!==id);saveAll();renderNotes();}}
 function viewNote(id){viewingId=id;editingId=id;let n=notes.find(x=>x.id===id);document.getElementById('vTitle').textContent=n.title;document.getElementById('vContent').textContent=n.content;document.getElementById('chatLessonName').textContent=n.title;show('viewNote');startChatListener();}
