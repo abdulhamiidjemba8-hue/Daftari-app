@@ -614,7 +614,7 @@ function changePIN(){
   alert('تم تغيير PIN - PIN Changed');
 }
 function changeFont(v){document.getElementById('vContent').style.fontSize=v+'px';}
-function changePin(){let p=document.getElementById('drawerPin').value;if(p.length<4)return alert('PIN 4');localStorage.setItem('daftar_admin_pin',p);alert('تم');}
+function changePin(){let p=document.getElementById('drawerPin').value;if(p.length<4)return alert('PIN 4');let tid=localStorage.getItem('daftar_teacherId');localStorage.setItem('daftar_pin_'+tid,p);alert('تم');}
 function startFirebaseListeners(){
   if(!window._useFirebase || !window._db) return;
   let tid = localStorage.getItem('daftar_teacherId'); if(!tid) return;
