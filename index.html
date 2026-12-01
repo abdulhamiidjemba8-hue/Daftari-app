@@ -238,7 +238,7 @@ function renderSettings(){
   document.getElementById('setTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';
 }
 function setRole(r){role=r;document.getElementById('btnLearner').classList.toggle('on',r==='learner');document.getElementById('btnAdmin').classList.toggle('on',r==='admin');document.getElementById('learnerFields').style.display=r==='learner'?'block':'none';document.getElementById('adminFields').style.display=r==='admin'?'block':'none';}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();}function go(id){historyStack.push(id);show(id);}function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
+function show(id){currentScreen=id; updateTopbarAndDrawer(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();}function go(id){historyStack.push(id);show(id);}function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
 let currentScreen='home';
 function updateTopbarAndDrawer(){
   let isAdmin = user?.role==='admin';
