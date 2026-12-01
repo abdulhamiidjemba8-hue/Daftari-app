@@ -283,7 +283,32 @@ async function doLogin(){
 }
 function doLogout(){if(confirm('خروج؟')){localStorage.removeItem('daftar_user');location.reload();}}
 function checkApproval(silent){let me=learners.find(l=>l.id===user.id);if(!me||!me.approved){document.getElementById('waitName').textContent='أهلا '+user.name;show('waiting');if(!silent)alert('لم يوافق بعد');return;}show('home');}
-function openDrawer(from){let n=notes.find(x=>x.id===editingId);if(n){document.getElementById('drawerPublished').checked=n.published;document.getElementById('drawerPinned').checked=n.pinned;}document.getElementById('drawer').classList.add('on');document.getElementById('drawerOverlay').classList.add('on');}
+
+function openDrawer(from){
+  let isAdmin = user?.role==='admin';
+  document.getElementById('drawerTeacherSection').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('drawerLearnerSection').style.display = isAdmin ? 'none' : 'block';
+  document.getElementById('drawerLearnersBtn').style.display = isAdmin ? 'flex' : 'none';
+  // Learner save button state
+  if(!isAdmin){
+    let me = learners.find(l=>l.id===user.id);
+    let btn = document.getElementById('drawerLearnerSaveBtn');
+    if(me && me.canSave){ btn.textContent='💾 حفظ عملي - مسموح'; btn.style.opacity='1'; }
+    else { btn.textContent='💾 حفظ عملي - غير مسموح، اطلب من المعلم'; btn.style.opacity='0.6'; }
+  }
+  let n=notes.find(x=>x.id===editingId);
+  if(n && document.getElementById('drawerPublished')){document.getElementById('drawerPublished').checked=n.published;document.getElementById('drawerPinned').checked=n.pinned;}
+  document.getElementById('drawer').classList.add('on');document.getElementById('drawerOverlay').classList.add('on');
+}
+function learnerSaveWork(){
+  let me = learners.find(l=>l.id===user.id);
+  if(!me || !me.canSave) return alert('المعلم لم يسمح لك بالحفظ بعد\nTeacher has not allowed you to save yet. Ask your teacher.');
+  saveNote(); alert('تم حفظ عملك ✅');
+}
+function copyLesson(){
+  let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('افتح درس أولا');
+  navigator.clipboard.writeText(n.title+'\n\n'+n.content); alert('تم النسخ ✅ Copied');
+}
 function closeDrawer(){document.getElementById('drawer').classList.remove('on');document.getElementById('drawerOverlay').classList.remove('on');}
 function syncDrawerToEditor(){let n=notes.find(x=>x.id===editingId);if(!n)return;n.published=document.getElementById('drawerPublished').checked;n.pinned=document.getElementById('drawerPinned').checked;saveAll();syncNoteToFirebase();}
 function doDrawerAction(a){closeDrawer();if(a==='save')saveNote();if(a==='read')readAloudMale();if(a==='voice')startVoice();if(a==='teach')openTeach();if(a==='pdf')printNote();if(a==='share')shareNote();}
