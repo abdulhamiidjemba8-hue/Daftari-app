@@ -494,7 +494,28 @@ function changePIN(){
   
 function changeFont(v){document.getElementById('vContent').style.fontSize=v+'px';}
 function changePin(){let p=document.getElementById('drawerPin').value;if(p.length<4)return alert('PIN 4');localStorage.setItem('daftar_admin_pin',p);alert('تم');}
-function startFirebaseListeners(){}
+function startFirebaseListeners(){
+  if(!window._useFirebase || !window._db || user?.role!=='admin') return;
+  let tid = localStorage.getItem('daftar_teacherId'); if(!tid) return;
+  try{
+    let q = window._fb.query(window._fb.collection(window._db,"teachers",tid,"learners"));
+    window._fb.onSnapshot(q,(snap)=>{
+      let changed=false;
+      snap.forEach(d=>{
+        let data=d.data();
+        let ex=learners.find(l=>l.id===d.id);
+        if(!ex){ learners.push({id:d.id, name:data.name, contact:data.contact, approved:!!data.approved, canSave:!!data.canSave, teacherId:tid}); changed=true; }
+        else { if(ex.approved!==data.approved || ex.canSave!==data.canSave){ ex.approved=data.approved; ex.canSave=data.canSave; changed=true; } }
+      });
+      if(changed){ saveAll(); renderLearners(); renderNotes(); }
+    });
+  }catch(e){}
+}
+function syncLearnerToFirebase(l){
+  if(!window._useFirebase || !window._db) return;
+  let tid = localStorage.getItem('daftar_teacherId'); if(!tid) return;
+  try{ window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",l.id), {name:l.name, contact:l.contact||'', approved:!!l.approved, canSave:!!l.canSave}, {merge:true}); }catch(e){}
+}
 </script><!-- DEVELOPER MODAL - IhsaanTech -->
 <div id="developerModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:9999; align-items:center; justify-content:center; padding:15px;">
   <div style="background:white; border-radius:20px; max-width:400px; width:100%; overflow:hidden; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.3);">
