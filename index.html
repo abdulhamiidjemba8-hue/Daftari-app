@@ -340,6 +340,11 @@ function approveLearner(id){
   l.approved=true; saveAll(); renderLearners();
   alert('تم قبول: '+l.name+'\nApproved: '+l.name);
 }
+function toggleCanSave(id){
+  let l=learners.find(x=>x.id===id); if(!l) return;
+  l.canSave = !l.canSave; saveAll(); renderLearners();
+  alert((l.canSave?'تم السماح لـ ':'تم منع ')+l.name+' من الحفظ');
+}
 function removeLearner(id){ learners=learners.filter(l=>l.id!==id); saveAll(); renderLearners(); }
 function clearAllLearners(){ if(!confirm('حذف كل المتعلمين؟')) return; learners=[]; saveAll(); renderLearners(); }
 function addManualLearner(){
