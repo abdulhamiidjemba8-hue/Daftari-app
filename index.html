@@ -382,6 +382,16 @@ function addManualLearner(){
   learners.push({id:Date.now().toString(), name:n, contact:'', approved:true});
   saveAll(); renderLearners();
 }
+function renderPdfs(){
+  document.getElementById('pdfList').innerHTML=pdfs.map((p,i)=>`<div class="card">📕 <b>${p.title}</b><br><small>${p.createdAt||''}</small><br>
+  <button class="secondary" onclick="openSavedPdf(${i})">👁️ فتح</button>
+  <button class="secondary" onclick="sharePdfContent(pdfs[${i}])">🔗 مشاركة</button>
+  <button class="secondary" onclick="deletePdf(${i})">حذف</button></div>`).join('')||'لا PDF';
+}
+function openSavedPdf(i){
+  let p=pdfs[i]; if(!p) return;
+  let w=window.open(''); w.document.write(`<html dir="rtl"><head><title>${p.title}</title></head><body style="font-family:system-ui;padding:30px;line-height:2"><h1>${p.title}</h1><p style="white-space:pre-wrap">${p.content}</p></body></html>`); w.document.close();
+}
 function deletePdf(i){pdfs.splice(i,1);saveAll();renderPdfs();}
 function printNote(){
   autoSave();
