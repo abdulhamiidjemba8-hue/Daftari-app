@@ -507,9 +507,58 @@ function loadMaleVoices(){
   if(maleVoices.length===0) maleVoices=all;
 }
 if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=loadMaleVoices; loadMaleVoices(); }
-function stopReading(){ if('speechSynthesis' in window) speechSynthesis.cancel(); isReading=false; }
+function stopReading(){
+  // 1. APK Native - Capacitor TTS
+  try{
+    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech){
+      window.Capacitor.Plugins.TextToSpeech.stop();
+    }
+  }catch(e){}
+  // 2. Chrome fallback
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  isReading=false;
+}
 function readAloudMale(){ readPdfAloud(); }
-function readPdfAloud(){
+async function readPdfAloud(){
+  let txt='';
+  if(currentScreen==='pdfViewer') txt=document.getElementById('pdfViewContent').textContent;
+  else { let n=notes.find(x=>x.id===viewingId||x.id===editingId); txt=n?n.content:''; }
+  if(!txt.trim()) return alert('لا يوجد نص - No text');
+
+  // 1. APK - Native Voice - WORKS IN APK
+  try{
+    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech){
+      isReading=true;
+      await window.Capacitor.Plugins.TextToSpeech.speak({
+        text: txt.substring(0, 3500),
+        lang: /[\u0600-\u06FF]/.test(txt) ? 'ar-SA' : 'en-US',
+        rate: 0.9,
+        pitch: 0.5,
+        volume: 1.0,
+        category: 'ambient'
+      });
+      isReading=false;
+      return;
+    }
+  }catch(e){ console.log('Capacitor TTS fail', e); }
+
+  // 2. Chrome - Browser Voice
+  if(!('speechSynthesis' in window)) return alert('افتح في Chrome - Open in Chrome');
+  speechSynthesis.cancel();
+  let chunks = txt.match(/[^.!?،\n]{1,180}[.!?،\n]?/g) || [txt];
+  let i=0; isReading=true;
+  function speakNext(){
+    if(!isReading || i>=chunks.length){ isReading=false; return; }
+    let u=new SpeechSynthesisUtterance(chunks[i]);
+    u.lang=/[\u0600-\u06FF]/.test(chunks[i]) ? 'ar-SA' : 'en-US';
+    u.rate=0.9; u.pitch=0.5;
+    u.onend=()=>{ i++; speakNext(); };
+    u.onerror=()=>{ i++; speakNext(); };
+    speechSynthesis.speak(u);
+  }
+  speakNext();
+  alert('يقرأ الآن 🔊 Reading...');
+}
   if(!('speechSynthesis' in window)) return alert('متصفحك لا يدعم القراءة - Use Chrome');
   // If reading, stop
   if(isReading){ stopReading(); return; }
