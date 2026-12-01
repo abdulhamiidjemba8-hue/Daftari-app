@@ -366,6 +366,7 @@ function doLogout(){
   if(!confirm('خروج؟ Logout?')) return;
   localStorage.removeItem('daftar_user');
   localStorage.removeItem('daftar_notes');
+  localStorage.removeItem('daftar_teacherId');
   location.reload();
 }
 function checkApproval(silent){let me=learners.find(l=>l.id===user.id);if(!me||!me.approved){document.getElementById('waitName').textContent='أهلا '+user.name;show('waiting');if(!silent)alert('لم يوافق بعد');return;}show('home');}
