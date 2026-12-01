@@ -27,10 +27,12 @@ jobs:
           echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Install Capacitor + TTS Plugin
+      - name: Install Capacitor + TTS + STT Plugins
         run: |
           npm init -y || true
-          npm install @capacitor/core @capacitor/cli @capacitor-community/text-to-speech
+          npm install @capacitor/core @capacitor/cli @capacitor-community/text-to-speech @capacitor-community/speech-recognition
+          ls -lh capacitor.config.js || echo "MISSING capacitor.config.js - PUT IT IN ROOT!"
+          ls -lh index.html logo.png
           rm -rf android www
           mkdir -p www
           cp index.html www/index.html
@@ -41,7 +43,7 @@ jobs:
 
       - name: Fix Mic Permission
         run: |
-          sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><\/manifest>|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><uses-permission android:name="android.permission.INTERNET" /><\/manifest>|' android/app/src/main/AndroidManifest.xml
           cat android/app/src/main/AndroidManifest.xml
 
       - name: Set App Icon from logo.png
