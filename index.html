@@ -220,6 +220,7 @@ function addLearnerManually(){
 function renderLearners(){
   document.getElementById('learnersList').innerHTML = learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact||''}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'} 
   <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button>
+  <button class="secondary" onclick="toggleCanSave('${l.id}')">${l.canSave?'🔒 منع الحفظ':'✅ السماح بالحفظ'}</button>
   <button class="secondary" onclick="joinLearner('${l.id}')">👁️ دخول / Join & Teach</button>
   <button class="secondary" onclick="removeLearner('${l.id}')">حذف</button></div>`).join('')||'لا متعلمون';
 }
