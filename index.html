@@ -137,7 +137,7 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 <h1 id="setLearnerTeacherId" style="color:#0D5C3F;margin:5px">T-000000</h1>
 <p style="font-size:12px">أنت متعلم في هذه المجموعة<br>You are a learner in this group</p>
 </div>
-<div style="border-top:1px solid #e2e8f0;margin-top:10px;padding-top:10px">
+<div id="backupSection" style="border-top:1px solid #e2e8f0;margin-top:10px;padding-top:10px">
 <h3>💾 نسخة احتياطية / Backup - مهم عند تغيير الهاتف</h3>
 <button class="secondary" onclick="exportBackup()" style="width:100%">⬇️ تحميل نسخة Backup Download</button>
 <button class="secondary" onclick="document.getElementById('importFile').click()" style="width:100%">⬆️ استعادة نسخة Restore Backup</button>
@@ -614,9 +614,8 @@ function changeFont(v){document.getElementById('vContent').style.fontSize=v+'px'
 function changePin(){let p=document.getElementById('drawerPin').value;if(p.length<4)return alert('PIN 4');localStorage.setItem('daftar_admin_pin',p);alert('تم');}
 function startFirebaseListeners(){
   if(!window._useFirebase || !window._db) return;
-  // Learners listener - admin only
+  let tid = localStorage.getItem('daftar_teacherId'); if(!tid) return;
   if(user?.role==='admin'){
-    let tid = localStorage.getItem('daftar_teacherId'); if(!tid) return;
     try{
       let q = window._fb.query(window._fb.collection(window._db,"teachers",tid,"learners"));
       window._fb.onSnapshot(q,(snap)=>{
@@ -630,23 +629,47 @@ function startFirebaseListeners(){
         if(changed){ saveAll(); renderLearners(); renderNotes(); }
       });
     }catch(e){}
-    // Notes listener - auto restore on new phone
+  }
+  // LEARNER: listen to my own approval - so waiting screen opens when teacher approves
+  if(user?.role==='learner' && user.id){
     try{
-      let nq = window._fb.query(window._fb.collection(window._db,"notes"));
-      if(unsubNotes) try{unsubNotes();}catch(e){}
-      unsubNotes = window._fb.onSnapshot(nq,(snap)=>{
-        let hasNew=false;
-        snap.forEach(d=>{
-          let v=d.data();
-          if(v.teacherId && v.teacherId!==tid) return;
-          let ex=notes.find(n=>n.id===d.id);
-          if(!ex){ notes.push({id:d.id,title:v.title||'',content:v.content||'',pinned:!!v.pinned,published:!!v.published,visibleTo:v.visibleTo||[],createdAt:new Date().toISOString()}); hasNew=true; }
-          else if(ex.content!==v.content){ ex.content=v.content; ex.title=v.title; ex.published=v.published; hasNew=true; }
-        });
-        if(hasNew){ saveAll(); if(currentScreen==='home') renderNotes(); }
+      window._fb.onSnapshot(window._fb.doc(window._db,"teachers",tid,"learners",user.id),(docSnap)=>{
+        if(!docSnap.exists()) return;
+        let data=docSnap.data();
+        let me=learners.find(l=>l.id===user.id);
+        if(me){ me.approved=!!data.approved; me.canSave=!!data.canSave; saveAll(); }
+        checkApproval(true);
       });
     }catch(e){}
   }
+  // BOTH: listen notes for THIS teacher only - this makes learner receive lesson
+  try{
+    let nq = window._fb.query(window._fb.collection(window._db,"notes"));
+    if(unsubNotes) try{unsubNotes();}catch(e){}
+    unsubNotes = window._fb.onSnapshot(nq,(snap)=>{
+      let hasNew=false;
+      snap.forEach(d=>{
+        let v=d.data();
+        if(v.teacherId && v.teacherId!==tid) return;
+        if(!v.teacherId) return;
+        let ex=notes.find(n=>n.id===d.id);
+        let newNote={id:d.id,title:v.title||'',content:v.content||'',pinned:!!v.pinned,published:!!v.published,visibleTo:v.visibleTo||[],assignedAt:v.assignedAt||'',createdAt:new Date().toISOString()};
+        if(!ex){ notes.push(newNote); hasNew=true; }
+        else if(ex.content!==v.content || ex.published!==v.published || JSON.stringify(ex.visibleTo)!==JSON.stringify(newNote.visibleTo)){
+          Object.assign(ex, newNote); hasNew=true;
+        }
+      });
+      if(hasNew){
+        saveAll();
+        if(user?.role==='learner') checkApproval(true);
+        if(currentScreen==='home') renderNotes();
+        if(user?.role==='learner' && currentScreen==='waiting'){
+          let me=learners.find(l=>l.id===user.id);
+          if(me && me.approved) show('home');
+        }
+      }
+    });
+  }catch(e){}
 }
 function syncLearnerToFirebase(l){
   if(!window._useFirebase || !window._db) return;
