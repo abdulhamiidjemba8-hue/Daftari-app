@@ -126,29 +126,11 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 <p>كل معلم له ID خاص. لا أحد يرى معلم آخر.<br>Each teacher has own ID. No one sees other teachers.</p>
 </div></div>
 
-<!-- PDF VIEWER - INSIDE APP -->
-<div id="pdfViewer" class="screen"><div class="card">
-<div style="display:flex;gap:6px;align-items:center">
-<button class="secondary" onclick="closePdfViewer()">⬅️ رجوع</button>
-<b id="pdfViewTitle" style="flex:1;text-align:center;color:#0D5C3F"></b>
-<button class="secondary" onclick="readPdfAloud()">🔊 اقرأ</button>
-<button class="secondary" onclick="stopReading()">⏹️</button>
-</div>
-<div id="pdfViewContent" style="white-space:pre-wrap;line-height:2;font-size:18px;padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;min-height:400px;margin-top:8px"></div>
-<div style="display:flex;gap:6px;margin-top:8px">
-<button class="primary" onclick="shareCurrentPdf()" style="flex:1">🔗 مشاركة Share</button>
-<button class="primary" onclick="downloadCurrentPdf()" style="flex:1;background:#166534">⬇️ تحميل Download</button>
-</div>
-</div></div>
-  <!-- PDFS SCREEN -->
-<div id="pdfs" class="screen"><div class="card"><h3>📕 PDFs المحفوظة</h3><div id="pdfList"></div></div></div>
-  
 <div id="drawerOverlay" class="drawerOverlay" onclick="closeDrawer()"></div>
 <div id="drawer" class="drawer">
 <h3>☰ القائمة</h3>
 <div class="section">التنقل</div>
 <button onclick="goFromDrawer('home')">📓 دفاتري</button>
-<button onclick="goFromDrawer('pdfs')">📕 PDF</button>
 <button id="drawerLearnersBtn" onclick="goFromDrawer('learners')">👥 المتعلمون</button>
 <button onclick="goFromDrawer('settings')">⚙️ الإعدادات</button>
 
@@ -160,7 +142,6 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 <button onclick="doDrawerAction('read')">🔊 اقرأ بصوت رجل</button>
 <button onclick="doDrawerAction('voice')">🎤 تحدث وسيكتب لك</button>
 <button onclick="doDrawerAction('teach')">👨‍🏫 تعليم المتعلمين</button>
-<button onclick="doDrawerAction('pdf')">📕 حفظ PDF</button>
 <button onclick="doDrawerAction('share')">🔗 مشاركة</button>
 </div>
 <div id="drawerTeacherSettings">
@@ -179,7 +160,6 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 <div class="section">المتعلم</div>
 <button id="drawerLearnerSaveBtn" onclick="learnerSaveWork()">💾 حفظ عملي</button>
 <button onclick="doDrawerAction('read')">🔊 اقرأ بصوت رجل</button>
-<button onclick="doDrawerAction('pdf')">📕 حفظ PDF</button>
 <button onclick="doDrawerAction('share')">🔗 مشاركة</button>
 <button onclick="copyLesson()">📋 نسخ الدرس</button></div>
 </div>
@@ -282,7 +262,7 @@ function updateTopbarAndDrawer(){
   let lb=document.getElementById('drawerLearnersBtn');
   if(lb) lb.style.display = isAdmin ? 'flex' : 'none';
 }
-function goFromDrawer(id){ closeDrawer(); if(id==='settings') renderSettings(); if(id==='learners') renderLearners(); if(id==='pdfs') renderPdfs(); go(id); }
+function goFromDrawer(id){ closeDrawer(); if(id==='settings') renderSettings(); if(id==='learners') renderLearners(); go(id); }
 setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();if(user.role==='learner')checkApproval(true);else show('home');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
 function makeTeacherId(name, contact){
   let s = name + contact + '119955'; let h=0;
@@ -448,29 +428,6 @@ function addManualLearner(){
   learners.push({id:Date.now().toString(), name:n, contact:'', approved:true});
   saveAll(); renderLearners();
 }
-function renderPdfs(){
-  document.getElementById('pdfList').innerHTML=pdfs.map((p,i)=>`<div class="card">📕 <b>${p.title}</b><br><small>${p.createdAt||''}</small><br>
-  <button class="secondary" onclick="openSavedPdf(${i})">👁️ فتح</button>
-  <button class="secondary" onclick="sharePdfContent(pdfs[${i}])">🔗 مشاركة</button>
-  <button class="secondary" onclick="deletePdf(${i})">حذف</button></div>`).join('')||'لا PDF';
-}
-let currentPdfIndex = -1;
-function openSavedPdf(i){
-  let p=pdfs[i]; if(!p) return;
-  currentPdfIndex=i;
-  document.getElementById('pdfViewTitle').textContent=p.title;
-  document.getElementById('pdfViewContent').textContent=p.content;
-  show('pdfViewer');
-}
-function closePdfViewer(){ stopReading(); show('pdfs'); renderPdfs(); }
-function shareCurrentPdf(){ if(currentPdfIndex>=0) sharePdfContent(pdfs[currentPdfIndex]); }
-function downloadCurrentPdf(){
-  if(currentPdfIndex<0) return;
-  let p=pdfs[currentPdfIndex];
-  let blob=new Blob([p.title+'\n\n'+p.content],{type:'text/plain;charset=utf-8'});
-  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=p.title+'.txt'; a.click();
-  alert('تم التحميل ✅ Downloaded - افتحه من ملفاتك');
-}
 // NO SAVING PDF - Share only
 function printNote(){ shareNote(); }
 function shareNote(){
@@ -478,14 +435,6 @@ function shareNote(){
   let txt = n.title + '\n\n' + n.content;
   if(navigator.share) navigator.share({title:n.title, text:txt});
   else { navigator.clipboard.writeText(txt); alert('تم النسخ ✅ Copied - الصقه في واتساب'); }
-}
-function sharePdfContent(pdf){
-  let txt = pdf.title+'\n\n'+pdf.content;
-  if(navigator.share){
-    navigator.share({title:pdf.title, text:txt}).catch(()=>{ navigator.clipboard.writeText(txt); alert('تم النسخ ✅ Copied - الصقه في واتساب'); });
-  } else {
-    navigator.clipboard.writeText(txt); alert('تم النسخ ✅ Copied');
-  }
 }
 function shareNote(){let n=notes.find(x=>x.id===editingId||x.id===viewingId);if(!n)return;let txt=`${n.title}\n\n${n.content}`;if(navigator.share)navigator.share({text:txt});else{navigator.clipboard.writeText(txt);alert('تم النسخ');}}
 let maleVoices=[]; let isReading=false;
