@@ -311,6 +311,7 @@ function doLogout(){if(confirm('خروج؟')){localStorage.removeItem('daftar_us
 function checkApproval(silent){let me=learners.find(l=>l.id===user.id);if(!me||!me.approved){document.getElementById('waitName').textContent='أهلا '+user.name;show('waiting');if(!silent)alert('لم يوافق بعد');return;}show('home');}
 
 function openDrawer(from){
+  updateTopbarAndDrawer();
   let isAdmin = user?.role==='admin';
   document.getElementById('drawerTeacherSection').style.display = isAdmin ? 'block' : 'none';
   document.getElementById('drawerLearnerSection').style.display = isAdmin ? 'none' : 'block';
