@@ -116,14 +116,27 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 <h3>⚙️ الإعدادات / Settings</h3>
 <p><b>الاسم:</b> <span id="setName"></span></p>
 <p><b>التواصل:</b> <span id="setContact"></span></p>
+<!-- TEACHER ONLY -->
+<div id="teacherSettingsOnly">
 <div style="background:#dcfce7;padding:14px;border-radius:12px;text-align:center">
 <p style="margin:0">Your Teacher ID - أعطه لمتعلميك</p>
 <h1 id="setTeacherId" style="color:#0D5C3F;margin:5px">T-000000</h1>
 <button class="secondary" onclick="copyTeacherId()">نسخ Copy ID</button>
 </div>
-<button class="primary" onclick="show('groupScreen')">تغيير صورة المجموعة Change Group Picture</button><button class="secondary" onclick="changeName()">✏️ تغيير الاسم Change Name</button>
-<button class="secondary" onclick="changeContact()">✏️ تغيير التواصل Change Contact</button>
+<button class="primary" onclick="show('groupScreen')">تغيير صورة المجموعة Change Group Picture</button>
 <button class="secondary" onclick="changePIN()">🔑 تغيير PIN Change PIN</button>
+</div>
+
+<!-- BOTH - Name / Contact -->
+<button class="secondary" onclick="changeName()">✏️ تغيير الاسم Change Name</button>
+<button class="secondary" onclick="changeContact()">✏️ تغيير التواصل Change Contact</button>
+
+<!-- LEARNER ONLY -->
+<div id="learnerSettingsOnly" style="display:none;background:#FFF7ED;padding:14px;border-radius:12px;text-align:center">
+<p style="margin:0">معلمك / Your Teacher ID</p>
+<h1 id="setLearnerTeacherId" style="color:#0D5C3F;margin:5px">T-000000</h1>
+<p style="font-size:12px">أنت متعلم في هذه المجموعة<br>You are a learner in this group</p>
+</div>
 <div style="border-top:1px solid #e2e8f0;margin-top:10px;padding-top:10px">
 <h3>💾 نسخة احتياطية / Backup - مهم عند تغيير الهاتف</h3>
 <button class="secondary" onclick="exportBackup()" style="width:100%">⬇️ تحميل نسخة Backup Download</button>
@@ -247,9 +260,13 @@ function joinLearner(id){
 }
 function renderSettings(){
   let info=JSON.parse(localStorage.getItem('daftar_teacherInfo')||'{}');
+  let isAdmin = user?.role==='admin';
   document.getElementById('setName').textContent=user?.name||'';
   document.getElementById('setContact').textContent=user?.contact||info.contact||'';
-  document.getElementById('setTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';
+  document.getElementById('teacherSettingsOnly').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('learnerSettingsOnly').style.display = isAdmin ? 'none' : 'block';
+  if(isAdmin) document.getElementById('setTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';
+  else document.getElementById('setLearnerTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';
 }
 function setRole(r){role=r;document.getElementById('btnLearner').classList.toggle('on',r==='learner');document.getElementById('btnAdmin').classList.toggle('on',r==='admin');document.getElementById('learnerFields').style.display=r==='learner'?'block':'none';document.getElementById('adminFields').style.display=r==='admin'?'block':'none';}
 function show(id){currentScreen=id; updateTopbarAndDrawer(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();}function go(id){historyStack.push(id);show(id);}function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
