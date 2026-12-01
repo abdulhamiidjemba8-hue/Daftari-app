@@ -128,7 +128,21 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 <p>كل معلم له ID خاص. لا أحد يرى معلم آخر.<br>Each teacher has own ID. No one sees other teachers.</p>
 </div></div>
 
-<!-- PDFS SCREEN -->
+<!-- PDF VIEWER - INSIDE APP -->
+<div id="pdfViewer" class="screen"><div class="card">
+<div style="display:flex;gap:6px;align-items:center">
+<button class="secondary" onclick="closePdfViewer()">⬅️ رجوع</button>
+<b id="pdfViewTitle" style="flex:1;text-align:center;color:#0D5C3F"></b>
+<button class="secondary" onclick="readPdfAloud()">🔊 اقرأ</button>
+<button class="secondary" onclick="stopReading()">⏹️</button>
+</div>
+<div id="pdfViewContent" style="white-space:pre-wrap;line-height:2;font-size:18px;padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;min-height:400px;margin-top:8px"></div>
+<div style="display:flex;gap:6px;margin-top:8px">
+<button class="primary" onclick="shareCurrentPdf()" style="flex:1">🔗 مشاركة Share</button>
+<button class="primary" onclick="downloadCurrentPdf()" style="flex:1;background:#166534">⬇️ تحميل Download</button>
+</div>
+</div></div>
+  <!-- PDFS SCREEN -->
 <div id="pdfs" class="screen"><div class="card"><h3>📕 PDFs المحفوظة</h3><div id="pdfList"></div></div></div>
   
 <div id="drawerOverlay" class="drawerOverlay" onclick="closeDrawer()"></div>
