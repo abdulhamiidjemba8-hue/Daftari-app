@@ -437,7 +437,6 @@ function shareNote(){
   if(navigator.share) navigator.share({title:n.title, text:txt});
   else { navigator.clipboard.writeText(txt); alert('تم النسخ ✅ Copied - الصقه في واتساب'); }
 }
-function shareNote(){let n=notes.find(x=>x.id===editingId||x.id===viewingId);if(!n)return;let txt=`${n.title}\n\n${n.content}`;if(navigator.share)navigator.share({text:txt});else{navigator.clipboard.writeText(txt);alert('تم النسخ');}}
 let maleVoices=[]; let isReading=false;
 function loadMaleVoices(){
   if(!('speechSynthesis' in window)) return;
