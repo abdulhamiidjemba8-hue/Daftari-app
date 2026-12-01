@@ -30,7 +30,7 @@ jobs:
       - name: Install Capacitor + TTS + STT Plugins
         run: |
           npm init -y || true
-          npm install @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/android@6.2.0 @capacitor-community/text-to-speech@6.0.0 @capacitor-community/speech-recognition@6.0.0 --legacy-peer-deps
+npm install @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/android@6.2.0 @capacitor-community/text-to-speech@5.0.1 @capacitor-community/speech-recognition@5.0.0 --legacy-peer-deps
           ls -lh capacitor.config.js || echo "MISSING capacitor.config.js - PUT IT IN ROOT!"
           ls -lh index.html logo.png
           rm -rf android www
