@@ -502,33 +502,7 @@ async function readPdfAloud(){
   speakNext();
   alert('يقرأ الآن 🔊 Reading...');
 }
-  if(!('speechSynthesis' in window)) return alert('متصفحك لا يدعم القراءة - Use Chrome');
-  // If reading, stop
-  if(isReading){ stopReading(); return; }
-  let txt='';
-  if(currentScreen==='pdfViewer') txt=document.getElementById('pdfViewContent').textContent;
-  else { let n=notes.find(x=>x.id===viewingId||x.id===editingId); txt=n?n.content:''; }
-  if(!txt.trim()) return alert('لا يوجد نص - No text to read');
-  speechSynthesis.cancel();
-  loadMaleVoices();
-  // Split long text into chunks - browser stops on long text
-  let chunks=txt.match(/[^.!?،\n]{1,180}[.!?،\n]?/g) || [txt];
-  let i=0; isReading=true;
-  function speakNext(){
-    if(!isReading || i>=chunks.length){ isReading=false; return; }
-    let u=new SpeechSynthesisUtterance(chunks[i]);
-    let isAr=/[\u0600-\u06FF]/.test(chunks[i]);
-    u.lang=isAr?'ar-SA':'en-US'; u.rate=0.9; u.pitch=0.5;
-    if(maleVoices.length>0) u.voice=maleVoices[0];
-    u.onend=()=>{ i++; speakNext(); };
-    u.onerror=()=>{ i++; speakNext(); };
-    speechSynthesis.speak(u);
-  }
-  speakNext();
-  alert('يقرأ الآن 🔊 Reading... اضغط 🔊 مرة أخرى للإيقاف');
-}
 let voiceRec=null, voiceListening=false;
-let voiceListening=false;
 async function startVoice(){
   if(currentScreen!=='editor') return alert('افتح الدرس في التحرير أولا');
   // 1. APK - Capacitor SpeechRecognition - WORKS IN APK
