@@ -366,7 +366,7 @@ function toggleStudent(id,checked){if(checked){if(!selectedStudents.includes(id)
 function startTeaching(){let n=notes.find(x=>x.id===editingId);n.visibleTo=[...selectedStudents];n.published=true;saveAll();syncNoteToFirebase();pushChat({type:'text',text:'📖 بدأ المعلم الدرس: '+n.title});openEditor(editingId);}
 function approveLearner(id){
   let l=learners.find(x=>x.id===id); if(!l) return;
-  l.approved=true; saveAll(); renderLearners();
+  l.approved=true; syncLearnerToFirebase(l); saveAll(); renderLearners();
   alert('تم قبول: '+l.name+'\nApproved: '+l.name);
 }
 function toggleCanSave(id){
