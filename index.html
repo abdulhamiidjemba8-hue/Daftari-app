@@ -471,19 +471,13 @@ function downloadCurrentPdf(){
   let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=p.title+'.txt'; a.click();
   alert('تم التحميل ✅ Downloaded - افتحه من ملفاتك');
 }
-function printNote(){
-  autoSave();
-  let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('افتح درس أولا');
-  if(!n.content.trim()) return alert('الدرس فارغ - Lesson is empty');
-  let pdf = {title:n.title, content:n.content, createdAt:new Date().toLocaleString('ar')};
-  pdfs.unshift(pdf); saveAll();
-  currentPdfIndex=0;
-  // NO window.open - stay in app!
-  if(confirm('تم حفظ PDF ✅ Saved!\nهل تريد فتحه الآن؟ Open it now?')){
-    openSavedPdf(0);
-  } else {
-    alert('تم الحفظ في 📕 PDF - Saved in PDF screen');
-  }
+// NO SAVING PDF - Share only
+function printNote(){ shareNote(); }
+function shareNote(){
+  let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return;
+  let txt = n.title + '\n\n' + n.content;
+  if(navigator.share) navigator.share({title:n.title, text:txt});
+  else { navigator.clipboard.writeText(txt); alert('تم النسخ ✅ Copied - الصقه في واتساب'); }
 }
 function sharePdfContent(pdf){
   let txt = pdf.title+'\n\n'+pdf.content;
