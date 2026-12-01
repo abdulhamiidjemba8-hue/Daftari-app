@@ -456,34 +456,43 @@ function renderPdfs(){
   <button class="secondary" onclick="sharePdfContent(pdfs[${i}])">🔗 مشاركة</button>
   <button class="secondary" onclick="deletePdf(${i})">حذف</button></div>`).join('')||'لا PDF';
 }
+let currentPdfIndex = -1;
 function openSavedPdf(i){
   let p=pdfs[i]; if(!p) return;
-  let w=window.open(''); w.document.write(`<html dir="rtl"><head><title>${p.title}</title></head><body style="font-family:system-ui;padding:30px;line-height:2"><h1>${p.title}</h1><p style="white-space:pre-wrap">${p.content}</p></body></html>`); w.document.close();
+  currentPdfIndex=i;
+  document.getElementById('pdfViewTitle').textContent=p.title;
+  document.getElementById('pdfViewContent').textContent=p.content;
+  show('pdfViewer');
 }
-function deletePdf(i){pdfs.splice(i,1);saveAll();renderPdfs();}
+function closePdfViewer(){ stopReading(); show('pdfs'); renderPdfs(); }
+function shareCurrentPdf(){ if(currentPdfIndex>=0) sharePdfContent(pdfs[currentPdfIndex]); }
+function downloadCurrentPdf(){
+  if(currentPdfIndex<0) return;
+  let p=pdfs[currentPdfIndex];
+  let blob=new Blob([p.title+'\n\n'+p.content],{type:'text/plain;charset=utf-8'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=p.title+'.txt'; a.click();
+  alert('تم التحميل ✅ Downloaded - افتحه من ملفاتك');
+}
 function printNote(){
   autoSave();
   let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('افتح درس أولا');
-  let pdf = {title:n.title, content:n.content, createdAt:new Date().toISOString()};
-  pdfs.unshift(pdf); saveAll(); renderPdfs();
-  // 1. Open print window
-  let w=window.open('');
-  w.document.write(`<html dir="rtl"><head><title>${n.title}</title></head><body style="font-family:system-ui;padding:30px;line-height:2"><h1 style="text-align:center">${n.title}</h1><p style="white-space:pre-wrap">${n.content}</p><script>window.print()<\/script></body></html>`);
-  w.document.close();
-  // 2. Ask to share the saved PDF
-  setTimeout(()=>{ sharePdfContent(pdf); },800);
+  if(!n.content.trim()) return alert('الدرس فارغ - Lesson is empty');
+  let pdf = {title:n.title, content:n.content, createdAt:new Date().toLocaleString('ar')};
+  pdfs.unshift(pdf); saveAll();
+  currentPdfIndex=0;
+  // NO window.open - stay in app!
+  if(confirm('تم حفظ PDF ✅ Saved!\nهل تريد فتحه الآن؟ Open it now?')){
+    openSavedPdf(0);
+  } else {
+    alert('تم الحفظ في 📕 PDF - Saved in PDF screen');
+  }
 }
 function sharePdfContent(pdf){
   let txt = pdf.title+'\n\n'+pdf.content;
-  let html = `<html dir="rtl"><head><meta charset="utf-8"><title>${pdf.title}</title></head><body style="font-family:system-ui;padding:30px;line-height:2"><h1>${pdf.title}</h1><p style="white-space:pre-wrap">${pdf.content}</p></body></html>`;
-  let file = null;
-  try{ file = new File([html], pdf.title+'.html', {type:'text/html'}); }catch(e){}
-  if(navigator.share && file && navigator.canShare && navigator.canShare({files:[file]})){
-    navigator.share({title:pdf.title, text:txt, files:[file]}).catch(()=>{});
-  } else if(navigator.share){
-    navigator.share({title:pdf.title, text:txt}).catch(()=>{});
+  if(navigator.share){
+    navigator.share({title:pdf.title, text:txt}).catch(()=>{ navigator.clipboard.writeText(txt); alert('تم النسخ ✅ Copied - الصقه في واتساب'); });
   } else {
-    navigator.clipboard.writeText(txt); alert('تم حفظ PDF في التطبيق ✅\nوتم النسخ للمشاركة في واتساب');
+    navigator.clipboard.writeText(txt); alert('تم النسخ ✅ Copied');
   }
 }
 function shareNote(){let n=notes.find(x=>x.id===editingId||x.id===viewingId);if(!n)return;let txt=`${n.title}\n\n${n.content}`;if(navigator.share)navigator.share({text:txt});else{navigator.clipboard.writeText(txt);alert('تم النسخ');}}
