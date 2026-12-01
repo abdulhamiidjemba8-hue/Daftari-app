@@ -202,8 +202,9 @@ try{ const app=initializeApp(firebaseConfig); const db=getFirestore(app); window
 
 <script>
 let user=JSON.parse(localStorage.getItem('daftar_user')||'null');
-let notes=JSON.parse(localStorage.getItem('daftar_notes')||'[]');
-let learners=JSON.parse(localStorage.getItem('daftar_learners')||'[]');
+let _tid0=localStorage.getItem('daftar_teacherId')||'none';
+let notes=JSON.parse(localStorage.getItem('daftar_notes_'+_tid0)||localStorage.getItem('daftar_notes')||'[]');
+let learners=JSON.parse(localStorage.getItem('daftar_learners_'+_tid0)||localStorage.getItem('daftar_learners')||'[]');
 let pdfs=JSON.parse(localStorage.getItem('daftar_pdfs')||'[]');
 let chats=JSON.parse(localStorage.getItem('daftar_chats')||'{}');
 let role='learner',editingId=null,viewingId=null,pages=[''],historyStack=['home'],selectedStudents=[],unsubChat=null,unsubNotes=null;
@@ -339,9 +340,10 @@ async function doLogin(){
     if(!n||!c) return alert('أدخل الاسم');
     let tid = prompt('أدخل ID المعلم / Enter Teacher ID'); if(!tid) return alert('ID مطلوب');
     tid = tid.toUpperCase();
-    localStorage.setItem('daftar_teacherId', tid);
+        localStorage.setItem('daftar_teacherId', tid);
     notes = [];
-    let ex=learners.find(l=>l.name===n);
+    learners = learners.filter(l=>l.teacherId===tid);
+    let ex=learners.find(l=>l.name===n && l.contact===c);
     if(!ex){ ex={id:Date.now().toString(), name:n, contact:c, approved:false, teacherId:tid}; learners.push(ex); saveAll(); }
     if(window._useFirebase && window._db){
       try{ window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",ex.id), {name:n, contact:c, approved:ex.approved, canSave:false, createdAt:window._fb.serverTimestamp()}); }catch(e){}
