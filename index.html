@@ -286,8 +286,12 @@ async function doLogin(){
     if(!n||!c) return alert('أدخل الاسم');
     let tid = prompt('أدخل ID المعلم / Enter Teacher ID'); if(!tid) return alert('ID مطلوب');
     localStorage.setItem('daftar_teacherId', tid.toUpperCase());
-    let ex=learners.find(l=>l.name===n);
-    if(!ex){ ex={id:Date.now().toString(), name:n, contact:c, approved:false}; learners.push(ex); saveAll(); }
+        let ex=learners.find(l=>l.name===n);
+    if(!ex){ ex={id:Date.now().toString(), name:n, contact:c, approved:false, teacherId:tid.toUpperCase()}; learners.push(ex); saveAll(); }
+    // Send to teacher's cloud - so teacher receives even on another phone
+    if(window._useFirebase && window._db){
+      try{ window._fb.setDoc(window._fb.doc(window._db,"teachers",tid.toUpperCase(),"learners",ex.id), {name:n, contact:c, approved:ex.approved, canSave:false, createdAt:window._fb.serverTimestamp()}); }catch(e){}
+    }
     user={name:n, role:'learner', id:ex.id, contact:c};
   }
   localStorage.setItem('daftar_user', JSON.stringify(user));
