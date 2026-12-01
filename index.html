@@ -535,14 +535,13 @@ function readPdfAloud(){
   speakNext();
   alert('يقرأ الآن 🔊 Reading... اضغط 🔊 مرة أخرى للإيقاف');
 }
-function startVoice(){
 let voiceRec=null, voiceListening=false;
 function startVoice(){
   let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR) return alert('استخدم Google Chrome - Use Chrome browser\nSafari لا يدعم الكتابة بالصوت');
   if(currentScreen!=='editor') return alert('افتح الدرس في التحرير أولا - Open lesson in Edit first');
   // If already listening, stop
-  if(voiceListening && voiceRec){ voiceRec.stop(); return; }
+   if(voiceListening && voiceRec){ voiceListening=false; voiceRec.stop(); document.getElementById('voiceStatus').textContent='✅ تم - Stopped'; let vb=document.getElementById('topVoiceBtn'); if(vb) vb.textContent='🎤 تكلم'; return; }
   // Ask language once
   let lang = confirm('عربي؟ اضغط OK للعربي، Cancel للإنجليزي\nArabic? OK=Arabic, Cancel=English') ? 'ar-SA' : 'en-US';
   voiceRec=new SR();
