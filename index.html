@@ -536,25 +536,51 @@ function readPdfAloud(){
   alert('يقرأ الآن 🔊 Reading... اضغط 🔊 مرة أخرى للإيقاف');
 }
 function startVoice(){
+let voiceRec=null, voiceListening=false;
+function startVoice(){
   let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR) return alert('استخدم Chrome - Use Chrome');
-  let r=new SR();
-  let currentText = pages.join('');
-  let isArabic = /[\u0600-\u06FF]/.test(currentText.slice(-20));
-  r.lang = isArabic ? 'ar-SA' : 'en-US';
-  r.continuous = false;
-  r.interimResults = false;
-  r.onstart = ()=>{ document.getElementById('voiceStatus').textContent='🎤 يتكلم... تكلم الآن - Speak now...'; };
-  r.onresult = e=>{
-    let txt=e.results[0][0].transcript;
-    pages[pages.length-1] += (pages[pages.length-1] ? ' ' : '') + txt;
-    renderPages();
-    autoSave();
-    document.getElementById('voiceStatus').textContent='✅ '+txt;
+  if(!SR) return alert('استخدم Google Chrome - Use Chrome browser\nSafari لا يدعم الكتابة بالصوت');
+  if(currentScreen!=='editor') return alert('افتح الدرس في التحرير أولا - Open lesson in Edit first');
+  // If already listening, stop
+  if(voiceListening && voiceRec){ voiceRec.stop(); return; }
+  // Ask language once
+  let lang = confirm('عربي؟ اضغط OK للعربي، Cancel للإنجليزي\nArabic? OK=Arabic, Cancel=English') ? 'ar-SA' : 'en-US';
+  voiceRec=new SR();
+  voiceRec.lang=lang;
+  voiceRec.continuous=true; // KEEPS listening, not 1 sec
+  voiceRec.interimResults=true;
+  voiceListening=true;
+  document.getElementById('voiceStatus').textContent='🎤 يسمع الآن... تكلم - Listening... اضغط 🎤 مرة أخرى للإيقاف';
+  document.getElementById('voiceStatus').style.cssText='background:#fee2e2;padding:8px;border-radius:10px;display:block;color:#991b1b;font-weight:800';
+  let finalTxt='';
+  voiceRec.onresult=e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal) finalTxt += e.results[i][0].transcript + ' ';
+      else interim += e.results[i][0].transcript;
+    }
+    if(finalTxt){
+      pages[pages.length-1] += (pages[pages.length-1]?' ':'') + finalTxt;
+      finalTxt='';
+      renderPages();
+      autoSave();
+      // Focus last textarea
+      setTimeout(()=>{ let tas=document.querySelectorAll('#pagesBox textarea'); let last=tas[tas.length-1]; if(last){ last.focus(); last.scrollIntoView({block:'center'}); } },100);
+    }
+    document.getElementById('voiceStatus').textContent='🎤 يسمع... '+(interim||'تكلم - Speak');
   };
-  r.onerror = e=>{ document.getElementById('voiceStatus').textContent='❌ اسمح للميكروفون - Allow Mic, then try again'; };
-  r.onend = ()=>{ setTimeout(()=>{ document.getElementById('voiceStatus').textContent=''; },3000); };
-  try{ r.start(); }catch(err){ alert('اضغط مرة أخرى - Press again'); }
+  voiceRec.onerror=e=>{
+    if(e.error==='not-allowed') { alert('اسمح للميكروفون ❌\nAllow Microphone in Chrome > Site Settings'); voiceListening=false; document.getElementById('voiceStatus').textContent=''; }
+    else if(e.error==='no-speech') { /* ignore, keep listening */ }
+    else document.getElementById('voiceStatus').textContent='❌ '+e.error+' - حاول مرة أخرى';
+  };
+  voiceRec.onend=()=>{
+    if(voiceListening){ try{ voiceRec.start(); }catch(err){} } // Auto-restart
+    else document.getElementById('voiceStatus').textContent='✅ تم - Done';
+  };
+  try{ voiceRec.start(); }catch(err){ alert('اضغط مرة أخرى - Press again'); voiceListening=false; }
+  // Change top voice button to Stop
+  let vb=document.getElementById('topVoiceBtn'); if(vb) vb.textContent='⏹️ إيقاف';
 }
 function toggleChat(){let b=document.getElementById('chatBody');b.style.display=b.style.display==='none'?'block':'none';}
 // WHATSAPP VOICE
