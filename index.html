@@ -344,9 +344,11 @@ async function doLogin(){
     notes = [];
     learners = learners.filter(l=>l.teacherId===tid);
     let ex=learners.find(l=>l.name===n && l.contact===c);
-    if(!ex){ ex={id:Date.now().toString(), name:n, contact:c, approved:false, teacherId:tid}; learners.push(ex); saveAll(); }
-    if(window._useFirebase && window._db){
-      try{ window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",ex.id), {name:n, contact:c, approved:ex.approved, canSave:false, createdAt:window._fb.serverTimestamp()}); }catch(e){}
+    let isNew=false;
+    if(!ex){ ex={id:Date.now().toString(), name:n, contact:c, approved:false, teacherId:tid}; learners.push(ex); saveAll(); isNew=true; }
+    // Only create in Firebase if NEW - never overwrite approval on re-login
+    if(isNew && window._useFirebase && window._db){
+      try{ window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",ex.id), {name:n, contact:c, approved:false, canSave:false, createdAt:window._fb.serverTimestamp()}); }catch(e){}
     }
     user={name:n, role:'learner', id:ex.id, contact:c};
   }
