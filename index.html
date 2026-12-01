@@ -212,11 +212,6 @@ function saveGroupAndGo(){
   show('home');
 }
 function copyTeacherId(){ let id=localStorage.getItem('daftar_teacherId'); navigator.clipboard.writeText(id); alert('Copied: '+id); }
-function addLearnerManually(){
-  let n=document.getElementById('newLearnerName').value.trim(), c=document.getElementById('newLearnerContact').value.trim();
-  if(!n) return alert('اسم المتعلم');
-  learners.push({id:Date.now().toString(), name:n, contact:c, approved:true}); saveAll(); renderLearners();
-}
 function renderLearners(){
   document.getElementById('learnersList').innerHTML = learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact||''}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'} 
   <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button>
