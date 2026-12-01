@@ -195,9 +195,9 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, getDocs, onSnapshot, collection, addDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, collection, addDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {apiKey: "AIzaSyA7GfN9G6FAnlz-ygZXTjexnddxEiIYNg8",authDomain: "daftar-abubakar.firebaseapp.com",projectId: "daftar-abubakar",storageBucket: "daftar-abubakar.firebasestorage.app",messagingSenderId: "843986289649",appId: "1:843986289649:web:693c6f1c9ccc9990263a50"};
-try{ const app=initializeApp(firebaseConfig); const db=getFirestore(app); window._db=db; window._useFirebase=true; window._fb={doc,setDoc,getDoc,getDocs,onSnapshot,collection,addDoc,query,orderBy,serverTimestamp}; }catch(e){}
+try{ const app=initializeApp(firebaseConfig); const db=getFirestore(app); window._db=db; window._useFirebase=true; window._fb={doc,setDoc,getDoc,getDocs,deleteDoc,onSnapshot,collection,addDoc,query,orderBy,serverTimestamp}; }catch(e){}
 </script>
 
 <script>
@@ -419,7 +419,7 @@ function saveNote(){
   autoSave(); show('home'); alert('تم الحفظ ✅ Saved');
 }
 function togglePublish(id){let n=notes.find(x=>x.id===id);n.published=!n.published;saveAll();syncNoteToFirebase();renderNotes();}
-function deleteNote(id){if(confirm('حذف؟')){notes=notes.filter(x=>x.id!==id);saveAll();renderNotes();}}
+async function deleteNote(id){if(confirm('حذف؟')){notes=notes.filter(x=>x.id!==id);saveAll();renderNotes(); if(window._useFirebase&&window._db){ try{ await window._fb.deleteDoc(window._fb.doc(window._db,"notes",id)); }catch(e){} } }}
 function viewNote(id){viewingId=id;editingId=id;let n=notes.find(x=>x.id===id);document.getElementById('vTitle').textContent=n.title;document.getElementById('vContent').textContent=n.content;document.getElementById('chatLessonName').textContent=n.title;show('viewNote');startChatListener();}
 function openTeach(id){
   if(id) editingId=id;
@@ -640,9 +640,11 @@ function startFirebaseListeners(){
     try{
       window._fb.onSnapshot(window._fb.doc(window._db,"teachers",tid,"learners",user.id),(docSnap)=>{
         if(!docSnap.exists()) return;
-        let data=docSnap.data();
+                let data=docSnap.data();
         let me=learners.find(l=>l.id===user.id);
-        if(me){ me.approved=!!data.approved; me.canSave=!!data.canSave; saveAll(); }
+        if(!me){ me={id:user.id,name:user.name,contact:user.contact||'',approved:!!data.approved,canSave:!!data.canSave,teacherId:tid}; learners.push(me); }
+        else { me.approved=!!data.approved; me.canSave=!!data.canSave; }
+        saveAll();
         checkApproval(true);
       });
     }catch(e){}
