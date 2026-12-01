@@ -71,7 +71,18 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <div class="card" id="pendingBox" style="background:#FFF7ED;display:none" onclick="openDrawer('home')"></div>
 <div class="card"><h3>دفاتري</h3><input id="searchNote" placeholder="ابحث..." oninput="renderNotes()"><div id="notesList" style="position:relative"></div><button class="primary" id="newNoteBtn" onclick="newNote()">+ ملاحظة جديدة</button></div></div>
 
-<div id="teachScreen" class="screen"><div class="card"><h3 id="teachTitle">تعليم</h3><div id="teachStudents"></div><button class="primary" onclick="startTeaching()">ابدأ التعليم ▶️</button></div></div>
+<div id="teachScreen" class="screen"><div class="card">
+<h3 id="teachTitle">تعليم</h3>
+<p id="teachCount" style="background:#dcfce7;padding:10px;border-radius:10px;text-align:center;font-weight:800">0 متعلم مختار / Selected</p>
+<input id="teachSearch" placeholder="ابحث عن متعلم... Search learner" oninput="renderTeachStudents()">
+<div style="display:flex;gap:6px">
+<button class="secondary" onclick="selectAllTeach(true)" style="flex:1">✅ اختيار الكل Select All</button>
+<button class="secondary" onclick="selectAllTeach(false)" style="flex:1">❌ إلغاء الكل Clear</button>
+</div>
+<div id="teachStudents"></div>
+<button class="primary" onclick="startTeaching()">ابدأ التعليم ▶️ Start Teaching</button>
+<button class="secondary" onclick="goBack()" style="width:100%;margin-top:6px">⬅️ رجوع Back</button>
+</div></div>
 
 <div id="editor" class="screen">
 <div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><input type="text" id="eTitle" placeholder="اسم الدرس" oninput="autoSave()"></div>
