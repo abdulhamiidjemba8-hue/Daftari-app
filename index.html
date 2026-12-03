@@ -234,10 +234,7 @@ function saveGroupAndGo(){
   if(user?.role==='learner') checkApproval(true);
   else show('home');
 }
-  let g={name:document.getElementById('groupNameInput').value, virtues:document.getElementById('groupVirtuesInput').value};
-  localStorage.setItem(getStorageKey('daftar_group'), JSON.stringify(g));
-  show('home');
-}
+function updateGroupScreenForRole(){ let isAdmin=user?.role==='admin'; let f=document.querySelector('#groupScreen input[type=file]'); if(f) f.style.display=isAdmin?'block':'none'; document.getElementById('groupNameInput').disabled=!isAdmin; document.getElementById('groupVirtuesInput').disabled=!isAdmin; }
 function copyTeacherId(){ let id=localStorage.getItem('daftar_teacherId'); navigator.clipboard.writeText(id); alert('Copied: '+id); }
 // BACKUP / RESTORE - NEW
 function exportBackup(){
@@ -335,7 +332,7 @@ function renderSettings(){
   else document.getElementById('setLearnerTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';
 }
 function setRole(r){role=r;document.getElementById('btnLearner').classList.toggle('on',r==='learner');document.getElementById('btnAdmin').classList.toggle('on',r==='admin');document.getElementById('learnerFields').style.display=r==='learner'?'block':'none';document.getElementById('adminFields').style.display=r==='admin'?'block':'none';}
-function show(id){currentScreen=id; updateTopbarAndDrawer(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();}function go(id){historyStack.push(id);show(id);}function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
+function show(id){currentScreen=id; if(id==='groupScreen' && typeof updateGroupScreenForRole==='function') updateGroupScreenForRole(); updateTopbarAndDrawer(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();}function go(id){historyStack.push(id);show(id);}function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
   let currentScreen='home';
 function updateTopbarAndDrawer(){
   let isAdmin = user?.role==='admin';
