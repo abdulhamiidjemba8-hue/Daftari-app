@@ -530,7 +530,8 @@ function renderViewPages(){
   `;
 }
 function changeViewPage(d){ let n=notes.find(x=>x.id===viewingId); let total=splitPages(n.content||'').length; viewPage=Math.max(0,Math.min(total-1,viewPage+d)); renderViewPages(); window.scrollTo(0,0); }
-function renderTeachStudents(){
+function openTeach(id){ if(id){ editingId=id; } selectedStudents=[]; renderTeachStudents(); show('teachScreen'); }
+function renderTeachStudents(){  
   let q=(document.getElementById('teachSearch')?.value||'').toLowerCase();
   let list = learners.filter(l=>l.approved);
   if(q) list = list.filter(l=>l.name.toLowerCase().includes(q));
