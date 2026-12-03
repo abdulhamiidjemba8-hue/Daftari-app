@@ -342,12 +342,10 @@ function updateTopbarAndDrawer(){
   let canSave = me ? !!me.canSave : false;
   let s=document.getElementById('topSaveBtn'),
       r=document.getElementById('topReadBtn'),
-      v=document.getElementById('topVoiceBtn'),
       t=document.getElementById('topTeachBtn');
-  [s,r,v,t].forEach(b=>{ if(b) b.style.display='none'; });
+  [s,r,t].forEach(b=>{ if(b) b.style.display='none'; });
   if(inEditor){
     if(isAdmin || canSave) s.style.display='block';
-    if(isAdmin || canSave) v.style.display='block';
     r.style.display='block';
     if(isAdmin) t.style.display='block';
   } else if(inView){
