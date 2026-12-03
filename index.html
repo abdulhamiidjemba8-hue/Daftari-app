@@ -488,11 +488,7 @@ function openNoteMenu(e,id){e.stopPropagation();let menu=document.getElementById
 function closeNoteMenu(){document.getElementById('noteMenu').classList.remove('on');}
 document.addEventListener('click',closeNoteMenu);
 function newNote(){let t=prompt('اسم الدرس');if(!t)return;editingId=Date.now().toString();notes.unshift({id:editingId,title:t,content:'',pinned:false,published:false,visibleTo:[],createdAt:new Date().toISOString()});saveAll();syncNoteToFirebase();openEditor(editingId);}
-function openEditor(id){editingId=id;let n=notes.find(x=>x.id===id);document.getElementById('eTitle').value=n.title;pages=n.content?splitPages(n.content):[''];renderPages();document.getElementById('chatLessonName').textContent=n.title;show('editor');startChatListener();}
-  // LEARNER CANNOT TYPE - view only in editor
-  if(user?.role==='learner'){
-    viewNote(id); return; // Learner goes to paged view, not editor
-  }
+function openEditor(id){ if(user?.role==='learner'){ viewNote(id); return; } editingId=id;let n=notes.find(x=>x.id===id);document.getElementById('eTitle').value=n.title;pages=n.content?splitPages(n.content):[''];renderPages();document.getElementById('chatLessonName').textContent=n.title;show('editor');startChatListener(); }
 function splitPages(txt){let a=[];for(let i=0;i<txt.length;i+=500)a.push(txt.substring(i,i+500));return a.length?a:[''];}
 function renderPages(){
   let isLearner=user?.role==='learner';
