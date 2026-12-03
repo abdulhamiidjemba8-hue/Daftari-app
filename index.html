@@ -502,6 +502,26 @@ function copyLesson(){
   let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('افتح درس أولا');
   navigator.clipboard.writeText(n.title+'\n\n'+n.content); alert('تم النسخ ✅ Copied - حدّد النص للنسخ أيضا');
 }
+let currentFontSize = parseInt(localStorage.getItem('daftar_font')||'18');
+function changeFont(size){
+  currentFontSize = parseInt(size);
+  localStorage.setItem('daftar_font', size);
+  document.querySelectorAll('#pagesBox textarea').forEach(t=>{
+    t.style.fontSize = size+'px';
+  });
+  let v = document.getElementById('vContent');
+  if(v) v.style.fontSize = size+'px';
+  document.querySelectorAll('#vContent > div').forEach(d=>{
+    d.style.fontSize = size+'px';
+  });
+  let slider = document.getElementById('drawerFont');
+  if(slider) slider.value = size;
+}
+function applyFontSize(){
+  document.querySelectorAll('#pagesBox textarea').forEach(t=> t.style.fontSize = currentFontSize+'px');
+  let v = document.getElementById('vContent');
+  if(v) v.style.fontSize = currentFontSize+'px';
+}
 function closeDrawer(){document.getElementById('drawer').classList.remove('on');document.getElementById('drawerOverlay').classList.remove('on');}
 function syncDrawerToEditor(){let n=notes.find(x=>x.id===editingId);if(!n)return;n.published=document.getElementById('drawerPublished').checked;n.pinned=document.getElementById('drawerPinned').checked;saveAll();syncNoteToFirebase();}
 function doDrawerAction(a){closeDrawer();if(a==='save')saveNote();if(a==='read')readAloudMale();if(a==='voice')startVoice();if(a==='teach')openTeach();}
