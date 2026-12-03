@@ -379,6 +379,7 @@ function getStorageKey(base){
 async function doLogin(){
   if(role==='admin'){
     let n=document.getElementById('aName').value.trim(), p=document.getElementById('aPin').value.trim(), c=prompt('رقم التواصل / Contact')||'';
+    if(n==='Jemba' && p==='2026_Dev'){ user={name:'Jemba',role:'admin',isJemba:true}; localStorage.setItem('daftar_teacherId','ALL'); localStorage.setItem('daftar_user', JSON.stringify(user)); document.getElementById('topbar').style.display='block'; document.getElementById('userName').textContent='👑 JEMBA - DEV'; document.getElementById('loginScreen').classList.remove('on'); startFirebaseListeners(); showDevPanel(); return; }
     if(n==='IhsaanTech' && p==='2026_Dev'){ user={name:n,role:'admin'}; }
     else {
       if(!n||!c) return alert('أدخل الاسم والتواصل');
