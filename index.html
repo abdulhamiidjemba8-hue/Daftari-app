@@ -429,6 +429,7 @@ async function doLogin(){
     if(g.name){ document.getElementById('groupNameInput').value=g.name; document.getElementById('groupVirtuesInput').value=g.virtues||''; let pic=localStorage.getItem(getStorageKey('daftar_groupPic')); if(pic) document.getElementById('groupPicPreview').src=pic; show('groupScreen'); }
     else checkApproval(true);
   }
+}
 function doLogout(){
   if(!confirm('خروج؟ Logout?')) return;
   localStorage.removeItem('daftar_user');
