@@ -571,8 +571,15 @@ function renderViewPages(){
   let allPages=splitPages(n.content||'');
   let isLearner=user?.role==='learner';
   document.getElementById('vContent').innerHTML=
-    allPages.map((p,i)=>`<div style="background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:420px;white-space:pre-wrap;line-height:1.9;font-size:18px;margin-bottom:10px">${p.replace(/</g,'&lt;')||'صفحة فارغة'}<div style="text-align:center;color:#888;font-size:11px;margin-top:10px">--- صفحة ${i+1} / ${allPages.length} ---</div></div>`).join('')
+    allPages.map((p,i)=>{
+      // FIX 3: Detect Arabic or English from FIRST letter of page
+      let firstChar = (p.trim()[0]||'');
+      let dir = /[\u0600-\u06FF]/.test(firstChar) ? 'rtl' : 'ltr';
+      return `<div dir="${dir}" style="background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:420px;white-space:pre-wrap;line-height:1.9;font-size:${currentFontSize||18}px;margin-bottom:10px;text-align:start;unicode-bidi:plaintext">${p.replace(/</g,'&lt;')||'صفحة فارغة'}<div style="text-align:center;color:#888;font-size:11px;margin-top:10px">--- صفحة ${i+1} / ${allPages.length} ---</div></div>`;
+    }).join('')
     + (isLearner?`<div style="display:flex;gap:6px;margin-top:8px;position:sticky;bottom:0;background:#fff;padding:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share / PDF</button></div>`:'');
+  // FIX 1: Apply font size after rendering
+  setTimeout(applyFontSize, 50);
 }
 function changeViewPage(d){ let n=notes.find(x=>x.id===viewingId); let total=splitPages(n.content||'').length; viewPage=Math.max(0,Math.min(total-1,viewPage+d)); renderViewPages(); window.scrollTo(0,0); }
 function openTeach(id){ if(id){ editingId=id; } selectedStudents=[]; renderTeachStudents(); show('teachScreen'); }
