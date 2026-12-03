@@ -355,7 +355,7 @@ function updateTopbarAndDrawer(){
   if(lb) lb.style.display = isAdmin ? 'flex' : 'none';
 }
 function goFromDrawer(id){ closeDrawer(); if(id==='settings') renderSettings(); if(id==='learners') renderLearners(); go(id); }
-setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();if(user.role==='learner')checkApproval(true);else show('home');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
+setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');if(g.name){document.getElementById('groupNameInput').value=g.name;document.getElementById('groupVirtuesInput').value=g.virtues||'';let pic=localStorage.getItem(getStorageKey('daftar_groupPic'));if(pic)document.getElementById('groupPicPreview').src=pic;show('groupScreen');}else if(user.role==='learner')checkApproval(true);else show('home');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
 function makeTeacherId(name, contact){
   let s = name + contact + '119955'; let h=0;
   for(let i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))>>>0 }
