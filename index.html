@@ -46,7 +46,14 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 .drawer label input{width:auto}
 .drawer .closeBtn{background:#0D5C3F;color:#fff;text-align:center;justify-content:center;margin-top:10px}
 .a4{background:#fff;border:1px solid #d1d5db;box-shadow:0 4px 10px rgba(0,0,0,.08);border-radius:4px;padding:14px;min-height:520px;margin:10px 0}
-.a4 textarea{border:0;min-height:470px;line-height:1.8;font-size:17px;width:100%;resize:none;outline:none;unicode-bidi:plaintext;text-align:start}
+.a4{isolation:isolate}
+.a4 textarea{
+  border:0;min-height:470px;line-height:1.8;font-size:17px;width:100%;resize:none;outline:none;
+  unicode-bidi:plaintext;text-align:start;
+  -webkit-user-select:text;user-select:text;
+  -webkit-touch-callout:default;
+}
+#vContent{isolation:isolate;-webkit-user-select:text;user-select:text}
 .noteRow{display:flex;align-items:center;gap:6px;padding:12px 8px;border-bottom:1px solid #eef2f7}
 .noteRow b{flex:1;font-size:17px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;unicode-bidi:plaintext;text-align:start}
 .noteRow .dots{font-size:20px;border:0;background:transparent;padding:4px 8px;cursor:pointer}
