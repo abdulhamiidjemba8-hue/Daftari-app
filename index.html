@@ -293,7 +293,7 @@ async function loadAllGroups(){
 }
 function deleteGroup(key){ if(!confirm('Delete this group?'))return; localStorage.removeItem(key); localStorage.removeItem(key.replace('daftar_group','daftar_notes')); loadAllGroups(); }
 function disableGroup(key){ localStorage.setItem(key+'_disabled','1'); alert('Group Disabled 🚫'); loadAllGroups(); }
-async function deleteTeacherGroup(tid){ if(!confirm('Delete ALL notes for '+tid+'?'))return; if(!window._useFirebase) return; let snap=await window._fb.getDocs(window._fb.collection(window._db,"notes")); snap.forEach(async d=>{ if(d.data().teacherId===tid) await window._fb.deleteDoc(window._fb.doc(window._db,"notes",d.id)); }); alert('Deleted'); loadAllGroups(); }
+async function deleteTeacherGroup(tid){ if(!confirm('Delete ALL for '+tid+'? Notes + Learners'))return; if(!window._useFirebase) return; let snap=await window._fb.getDocs(window._fb.collection(window._db,"notes")); for(let d of snap.docs){ if(d.data().teacherId===tid) await window._fb.deleteDoc(window._fb.doc(window._db,"notes",d.id)); } let lsnap=await window._fb.getDocs(window._fb.collection(window._db,"teachers",tid,"learners")); for(let d of lsnap.docs){ await window._fb.deleteDoc(window._fb.doc(window._db,"teachers",tid,"learners",d.id)); } alert('Deleted group '+tid); loadAllGroups(); }
 async function disableTeacherGroup(tid){ if(!window._useFirebase) return; await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid),{disabled:true},{merge:true}); alert('Disabled 🚫'); }
 function renderLearners(){
   document.getElementById('learnersList').innerHTML = learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact||''}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'}
