@@ -230,6 +230,12 @@ function uploadGroupPic(e){
 function saveGroupAndGo(){
   let g={name:document.getElementById('groupNameInput').value, virtues:document.getElementById('groupVirtuesInput').value};
   localStorage.setItem(getStorageKey('daftar_group'), JSON.stringify(g));
+  // After group screen, go to approval/home
+  if(user?.role==='learner') checkApproval(true);
+  else show('home');
+}
+  let g={name:document.getElementById('groupNameInput').value, virtues:document.getElementById('groupVirtuesInput').value};
+  localStorage.setItem(getStorageKey('daftar_group'), JSON.stringify(g));
   show('home');
 }
 function copyTeacherId(){ let id=localStorage.getItem('daftar_teacherId'); navigator.clipboard.writeText(id); alert('Copied: '+id); }
