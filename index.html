@@ -428,8 +428,7 @@ async function doLogin(){
   } else {
     // Learner also sees group screen on 2nd time
     let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');
-    if(g.name){ document.getElementById('groupNameInput').value=g.name; document.getElementById('groupVirtuesInput').value=g.virtues||''; let pic=localStorage.getItem(getStorageKey('daftar_groupPic')); if(pic) document.getElementById('groupPicPreview').src=pic; show('groupScreen'); }
-    else checkApproval(true);
+    document.getElementById('groupNameInput').value=g.name||''; document.getElementById('groupVirtuesInput').value=g.virtues||''; let pic=localStorage.getItem(getStorageKey('daftar_groupPic')); if(pic) document.getElementById('groupPicPreview').src=pic; show('groupScreen');
   }
 }
 function doLogout(){
