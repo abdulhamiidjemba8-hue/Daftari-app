@@ -505,6 +505,9 @@ async function shareLesson(){
   setTimeout(()=>{ f.contentWindow.focus(); f.contentWindow.print(); setTimeout(()=>f.remove(),2000); },300);
 }
 function printLessonPDF(){ shareLesson(); }
+function copyCurrentPage(i){
+  navigator.clipboard.writeText(pages[i]||'').then(()=>alert('تم نسخ الصفحة ✅'));
+}
 function copyLesson(){
   let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('افتح درس أولا');
   navigator.clipboard.writeText(n.title+'\n\n'+n.content); alert('تم النسخ ✅ Copied - حدّد النص للنسخ أيضا');
