@@ -704,7 +704,7 @@ function startFirebaseListeners(){
       let hasNew=false;
       snap.forEach(d=>{
         let v=d.data();
-        if(v.teacherId && v.teacherId!==tid) return;
+       if(user?.isJemba){ /* Jemba sees ALL - no filter */ } else if(v.teacherId && v.teacherId!==tid) return;
         if(!v.teacherId) return;
         let ex=notes.find(n=>n.id===d.id);
         let newNote={id:d.id,title:v.title||'',content:v.content||'',pinned:!!v.pinned,published:!!v.published,visibleTo:v.visibleTo||[],assignedAt:v.assignedAt||'',createdAt:new Date().toISOString()};
