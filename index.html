@@ -498,6 +498,10 @@ function closeNoteMenu(){document.getElementById('noteMenu').classList.remove('o
 document.addEventListener('click',closeNoteMenu);
 function newNote(){let t=prompt('اسم الدرس');if(!t)return;editingId=Date.now().toString();notes.unshift({id:editingId,title:t,content:'',pinned:false,published:false,visibleTo:[],createdAt:new Date().toISOString()});saveAll();syncNoteToFirebase();openEditor(editingId);}
 function openEditor(id){editingId=id;let n=notes.find(x=>x.id===id);document.getElementById('eTitle').value=n.title;pages=n.content?splitPages(n.content):[''];renderPages();document.getElementById('chatLessonName').textContent=n.title;show('editor');startChatListener();}
+  // LEARNER CANNOT TYPE - view only in editor
+  if(user?.role==='learner'){
+    viewNote(id); return; // Learner goes to paged view, not editor
+  }
 function splitPages(txt){let a=[];for(let i=0;i<txt.length;i+=500)a.push(txt.substring(i,i+500));return a.length?a:[''];}
 function renderPages(){document.getElementById('pagesBox').innerHTML=pages.map((p,i)=>`<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${i+1} - A4</b><span>${p.length} / 500</span>${i>0?`<button onclick="deletePage(${i})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr><textarea oninput="onPageInput(${i},this)" dir="auto" style="text-align:start">${p.replace(/</g,'&lt;')}</textarea></div>`).join('');}
 function onPageInput(i,el){pages[i]=el.value;if(el.value.length>=500){let overflow=el.value.substring(500);pages[i]=el.value.substring(0,500);if(i+1>=pages.length)pages.push(overflow);else pages[i+1]=overflow+pages[i+1];renderPages();setTimeout(()=>{let tas=document.querySelectorAll('#pagesBox textarea');if(tas[i+1]){tas[i+1].focus();tas[i+1].scrollIntoView({behavior:'smooth',block:'center'});}},60);}autoSave();}
