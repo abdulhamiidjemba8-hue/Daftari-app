@@ -767,11 +767,6 @@ function changePIN(){
   localStorage.setItem('daftar_pin_'+tid, v);
   alert('تم تغيير PIN - PIN Changed');
 }
-let currentFontSize = parseInt(localStorage.getItem('daftar_font')||'18');
-function changeFont(v){
-  currentFontSize = parseInt(v);
-  localStorage.setItem('daftar_font', v);
-  // 1. Editor textareas - this is what you were missing
   document.querySelectorAll('#pagesBox textarea').forEach(t=>{
     t.style.fontSize = v+'px';
   });
