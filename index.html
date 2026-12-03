@@ -767,7 +767,29 @@ function changePIN(){
   localStorage.setItem('daftar_pin_'+tid, v);
   alert('تم تغيير PIN - PIN Changed');
 }
-function changeFont(v){document.getElementById('vContent').style.fontSize=v+'px';}
+let currentFontSize = parseInt(localStorage.getItem('daftar_font')||'18');
+function changeFont(v){
+  currentFontSize = parseInt(v);
+  localStorage.setItem('daftar_font', v);
+  // 1. Editor textareas - this is what you were missing
+  document.querySelectorAll('#pagesBox textarea').forEach(t=>{
+    t.style.fontSize = v+'px';
+  });
+  // 2. View page
+  let vc = document.getElementById('vContent');
+  if(vc) vc.style.fontSize = v+'px';
+  document.querySelectorAll('#vContent > div').forEach(d=>{
+    d.style.fontSize = v+'px';
+  });
+  // 3. Keep slider in sync
+  let s = document.getElementById('drawerFont');
+  if(s) s.value = v;
+}
+function applyFontSize(){
+  document.querySelectorAll('#pagesBox textarea').forEach(t=> t.style.fontSize = currentFontSize+'px');
+  let vc = document.getElementById('vContent');
+  if(vc) vc.style.fontSize = currentFontSize+'px';
+}
 function changePin(){let p=document.getElementById('drawerPin').value;if(p.length<4)return alert('PIN 4');let tid=localStorage.getItem('daftar_teacherId');localStorage.setItem('daftar_pin_'+tid,p);alert('تم');}
 function startFirebaseListeners(){
   if(!window._useFirebase || !window._db) return;
