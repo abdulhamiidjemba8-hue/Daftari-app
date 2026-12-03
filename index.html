@@ -512,16 +512,30 @@ function saveNote(){
 }
 function togglePublish(id){let n=notes.find(x=>x.id===id);n.published=!n.published;saveAll();syncNoteToFirebase();renderNotes();}
 async function deleteNote(id){if(confirm('حذف؟')){notes=notes.filter(x=>x.id!==id);saveAll();renderNotes(); if(window._useFirebase&&window._db){ try{ await window._fb.deleteDoc(window._fb.doc(window._db,"notes",id)); }catch(e){} } }}
-function viewNote(id){viewingId=id;editingId=id;let n=notes.find(x=>x.id===id);document.getElementById('vTitle').textContent=n.title;document.getElementById('vContent').textContent=n.content;document.getElementById('chatLessonName').textContent=n.title;show('viewNote');startChatListener();}
-function openTeach(id){
-  if(id) editingId=id;
-  let n=notes.find(x=>x.id===editingId); if(!n) return;
-  document.getElementById('teachTitle').textContent='تعليم: '+n.title;
-  selectedStudents=[...(n.visibleTo||[])];
-  document.getElementById('teachSearch').value='';
-  renderTeachStudents();
-  show('teachScreen');
+let viewPage=0;
+function viewNote(id){
+  viewingId=id; editingId=id; viewPage=0;
+  let n=notes.find(x=>x.id===id);
+  document.getElementById('vTitle').textContent=n.title;
+  document.getElementById('chatLessonName').textContent=n.title;
+  renderViewPages(); show('viewNote'); startChatListener();
 }
+function renderViewPages(){
+  let n=notes.find(x=>x.id===viewingId); if(!n) return;
+  let allPages=splitPages(n.content||'');
+  let p=allPages[viewPage]||'';
+  let isLearner=user?.role==='learner';
+  document.getElementById('vContent').innerHTML=`
+    <div style="background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:420px;white-space:pre-wrap;line-height:1.9;font-size:18px">${p.replace(/</g,'&lt;')||'صفحة فارغة'}</div>
+    <div style="display:flex;gap:6px;align-items:center;margin-top:8px">
+      <button class="secondary" onclick="changeViewPage(-1)" ${viewPage===0?'disabled':''} style="flex:1">⬅️ Previous</button>
+      <b style="flex:1;text-align:center">صفحة ${viewPage+1} / ${allPages.length}</b>
+      <button class="secondary" onclick="changeViewPage(1)" ${viewPage>=allPages.length-1?'disabled':''} style="flex:1">Next ➡️</button>
+    </div>
+    ${isLearner?`<div style="display:flex;gap:6px;margin-top:8px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy / نسخ</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save / حفظ</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share / PDF</button></div>`:''}
+  `;
+}
+function changeViewPage(d){ let n=notes.find(x=>x.id===viewingId); let total=splitPages(n.content||'').length; viewPage=Math.max(0,Math.min(total-1,viewPage+d)); renderViewPages(); window.scrollTo(0,0); }
 function renderTeachStudents(){
   let q=(document.getElementById('teachSearch')?.value||'').toLowerCase();
   let list = learners.filter(l=>l.approved);
