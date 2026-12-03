@@ -416,11 +416,23 @@ async function doLogin(){
   document.getElementById('loginScreen').classList.remove('on');
   startFirebaseListeners();
   setTimeout(()=>{ restoreFromCloud(); },1500);
+    // FIRST TIME: setup group. SECOND TIME ONWARDS: show group welcome screen
+  localStorage.setItem('daftar_seen_'+(user.name||''),'1');
   if(user.role==='admin'){
-    if(!localStorage.getItem(getStorageKey('daftar_group'))){ show('groupScreen'); }
-    else show('home');
-  } else checkApproval(true);
-}
+    // Always show Group Picture + Name + Virtue after login
+    let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');
+    document.getElementById('groupNameInput').value=g.name||'';
+    document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;
+    let pic=localStorage.getItem(getStorageKey('daftar_groupPic')); if(pic) document.getElementById('groupPicPreview').src=pic;
+    // Change button text for returning user
+    document.querySelector('#groupScreen button.primary').textContent='متابعة Continue →';
+    show('groupScreen');
+  } else {
+    // Learner also sees group screen on 2nd time
+    let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');
+    if(g.name){ document.getElementById('groupNameInput').value=g.name; document.getElementById('groupVirtuesInput').value=g.virtues||''; let pic=localStorage.getItem(getStorageKey('daftar_groupPic')); if(pic) document.getElementById('groupPicPreview').src=pic; show('groupScreen'); }
+    else checkApproval(true);
+  }
 function doLogout(){
   if(!confirm('خروج؟ Logout?')) return;
   localStorage.removeItem('daftar_user');
