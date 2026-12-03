@@ -459,20 +459,38 @@ function learnerSaveWork(){
   if(!me || !me.canSave) return alert('المعلم لم يسمح لك بالحفظ بعد\nTeacher has not allowed you to save yet. Ask your teacher.');
   saveNote();
 }
-function shareLesson(){
+function pdfEsc(s){return s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
+function buildSimplePdf(title, text){
+  let raw=(title+'\n\n'+text+'\n\nDaftari - دفتري | '+new Date().toLocaleDateString()).split('\n');
+  let lines=[]; raw.forEach(l=>{ if(!l){lines.push('');return;} for(let i=0;i<l.length;i+=70) lines.push(l.substring(i,i+70)); });
+  let pages=[]; for(let i=0;i<lines.length;i+=42) pages.push(lines.slice(i,i+42));
+  if(!pages.length) pages=[['']];
+  let objs=[]; let contentIds=[];
+  pages.forEach((pl,pi)=>{
+    let y=780, stream='BT /F1 13 Tf\n';
+    pl.forEach(l=>{ stream+=`1 0 0 1 50 ${y} Tm (${pdfEsc(l||' ')}) Tj\n`; y-=18; });
+    stream+='ET';
+    contentIds.push(3+pi*2);
+    objs.push(`${3+pi*2} 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`);
+    objs.push(`${4+pi*2} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${3+pi*2} 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n`);
+  });
+  let kids=pages.map((_,i)=>`${4+i*2} 0 R`).join(' ');
+  let pdf=`%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>\nendobj\n5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n`+objs.join('');
+  return new Blob([pdf],{type:'application/pdf'});
+}
+async function shareLesson(){
   let n=notes.find(x=>x.id===viewingId||x.id===editingId); if(!n) return alert('Open lesson first');
-  // 1. Try Native Share (saves to phone)
-  if(navigator.share){
-    navigator.share({title:n.title, text:n.title+'\n\n'+n.content, url:location.href}).catch(()=>printLessonPDF());
-  } else printLessonPDF();
+  let fileName=(n.title||'Lesson').replace(/[^a-zA-Z0-9\u0600-\u06FF _-]/g,'')+'.pdf';
+  let blob=buildSimplePdf(n.title||'Lesson', n.content||'');
+  let file=new File([blob], fileName, {type:'application/pdf'});
+  // 1. Share sheet - WhatsApp / Files / Drive / Save to Documents
+  try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:n.title, text:n.title}); return; } }catch(e){}
+  // 2. Fallback - direct download, no browser window
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fileName; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  alert('PDF saved - اختر WhatsApp أو Save to Files من القائمة');
 }
-function printLessonPDF(){
-  let n=notes.find(x=>x.id===viewingId||x.id===editingId); if(!n) return;
-  let w=window.open('','','width=800,height=900');
-  w.document.write(`<html dir="rtl"><head><title>${n.title}</title><style>body{font-family:system-ui;padding:30px;line-height:2;font-size:18px}h1{color:#0D5C3F;text-align:center}</style></head><body><h1>${n.title}</h1><p style="white-space:pre-wrap">${n.content.replace(/</g,'&lt;')}</p><p style="text-align:center;color:#888">Daftari - دفتري | ${new Date().toLocaleDateString()}</p><script>window.onload=()=>window.print()<\/script></body></html>`);
-  w.document.close();
-  alert('Choose: Save as PDF / Save to Documents\nاختر: حفظ كـ PDF');
-}
+function printLessonPDF(){ shareLesson(); }
 function copyLesson(){
   let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('افتح درس أولا');
   navigator.clipboard.writeText(n.title+'\n\n'+n.content); alert('تم النسخ ✅ Copied - حدّد النص للنسخ أيضا');
