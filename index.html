@@ -293,7 +293,20 @@ function disableGroup(key){ localStorage.setItem(key+'_disabled','1'); alert('Gr
 async function deleteTeacherGroup(tid){ if(!confirm('Delete ALL notes for '+tid+'?'))return; if(!window._useFirebase) return; let snap=await window._fb.getDocs(window._fb.collection(window._db,"notes")); snap.forEach(async d=>{ if(d.data().teacherId===tid) await window._fb.deleteDoc(window._fb.doc(window._db,"notes",d.id)); }); alert('Deleted'); loadAllGroups(); }
 async function disableTeacherGroup(tid){ if(!window._useFirebase) return; await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid),{disabled:true},{merge:true}); alert('Disabled 🚫'); }
 function renderLearners(){
+  function renderLearners(){
   document.getElementById('learnersList').innerHTML = learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact||''}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'} 
+  <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button>
+  <button class="secondary" onclick="toggleCanSave('${l.id}')">${l.canSave?'🔒 منع الحفظ':'✅ السماح بالحفظ'}</button>
+  <button class="secondary" onclick="joinLearner('${l.id}')">👁️ دخول / Join & Teach</button>
+  <button class="secondary" style="background:#fee2e2;color:#991b1b" onclick="teacherRemoveLearner('${l.id}')">❌ Remove Learner</button></div>`).join('')||'لا متعلمون';
+}
+async function teacherRemoveLearner(id){
+  let l=learners.find(x=>x.id===id); if(!l) return;
+  if(!confirm('Remove '+l.name+' from YOUR group? سيتم حذفه من مجموعتك')) return;
+  learners=learners.filter(x=>x.id!==id); saveAll(); renderLearners();
+  if(window._useFirebase&&window._db){ let tid=localStorage.getItem('daftar_teacherId'); try{ await window._fb.deleteDoc(window._fb.doc(window._db,"teachers",tid,"learners",id)); await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"blocked",id),{name:l.name,blockedAt:window._fb.serverTimestamp()}); }catch(e){} }
+  alert('Removed ✅');
+} - ${l.contact||''}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'} 
   <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button>
   <button class="secondary" onclick="toggleCanSave('${l.id}')">${l.canSave?'🔒 منع الحفظ':'✅ السماح بالحفظ'}</button>
   <button class="secondary" onclick="joinLearner('${l.id}')">👁️ دخول / Join & Teach</button>
