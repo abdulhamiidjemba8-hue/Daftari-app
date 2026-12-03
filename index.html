@@ -255,6 +255,43 @@ async function restoreFromCloud(){
     saveAll(); renderNotes(); alert('تمت الاستعادة من السحابة ✅ '+cloud.length+' notes');
   }catch(e){ alert('فشل الاستعادة - Try again'); }
 }
+// --- JEMBA DEV PANEL ---
+function showDevPanel(){
+  // Jemba sees ALL groups - no teacher filter
+  show('home');
+  let box=document.getElementById('pendingBox');
+  box.style.display='block';
+  box.innerHTML=`<h3>👑 JEMBA DEV MODE - All Groups</h3><div id="devGroups"></div>`;
+  loadAllGroups();
+}
+async function loadAllGroups(){
+  let html='';
+  // Local groups
+  let keys=Object.keys(localStorage).filter(k=>k.startsWith('daftar_group_'));
+  keys.forEach(k=>{
+    let g=JSON.parse(localStorage.getItem(k)||'{}');
+    html+=`<div class="card"><b>${g.name||k}</b><br>
+    <button class="secondary" onclick="deleteGroup('${k}')">🗑️ Delete Group</button>
+    <button class="secondary" onclick="disableGroup('${k}')">🚫 Disable Group</button></div>`;
+  });
+  // Firebase groups - all teachers
+  if(window._useFirebase && window._db){
+    try{
+      let snap=await window._fb.getDocs(window._fb.collection(window._db,"notes"));
+      let tids=new Set(); snap.forEach(d=>{ if(d.data().teacherId) tids.add(d.data().teacherId); });
+      tids.forEach(tid=>{
+        html+=`<div class="card"><b>Teacher: ${tid}</b><br>
+        <button class="secondary" onclick="deleteTeacherGroup('${tid}')">🗑️ Delete This Teacher Group</button>
+        <button class="secondary" onclick="disableTeacherGroup('${tid}')">🚫 Disable Group</button></div>`;
+      });
+    }catch(e){}
+  }
+  document.getElementById('devGroups').innerHTML=html||'No groups yet';
+}
+function deleteGroup(key){ if(!confirm('Delete this group?'))return; localStorage.removeItem(key); localStorage.removeItem(key.replace('daftar_group','daftar_notes')); loadAllGroups(); }
+function disableGroup(key){ localStorage.setItem(key+'_disabled','1'); alert('Group Disabled 🚫'); loadAllGroups(); }
+async function deleteTeacherGroup(tid){ if(!confirm('Delete ALL notes for '+tid+'?'))return; if(!window._useFirebase) return; let snap=await window._fb.getDocs(window._fb.collection(window._db,"notes")); snap.forEach(async d=>{ if(d.data().teacherId===tid) await window._fb.deleteDoc(window._fb.doc(window._db,"notes",d.id)); }); alert('Deleted'); loadAllGroups(); }
+async function disableTeacherGroup(tid){ if(!window._useFirebase) return; await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid),{disabled:true},{merge:true}); alert('Disabled 🚫'); }
 function renderLearners(){
   document.getElementById('learnersList').innerHTML = learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact||''}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'} 
   <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button>
