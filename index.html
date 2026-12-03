@@ -437,6 +437,20 @@ function learnerSaveWork(){
   if(!me || !me.canSave) return alert('المعلم لم يسمح لك بالحفظ بعد\nTeacher has not allowed you to save yet. Ask your teacher.');
   saveNote();
 }
+function shareLesson(){
+  let n=notes.find(x=>x.id===viewingId||x.id===editingId); if(!n) return alert('Open lesson first');
+  // 1. Try Native Share (saves to phone)
+  if(navigator.share){
+    navigator.share({title:n.title, text:n.title+'\n\n'+n.content, url:location.href}).catch(()=>printLessonPDF());
+  } else printLessonPDF();
+}
+function printLessonPDF(){
+  let n=notes.find(x=>x.id===viewingId||x.id===editingId); if(!n) return;
+  let w=window.open('','','width=800,height=900');
+  w.document.write(`<html dir="rtl"><head><title>${n.title}</title><style>body{font-family:system-ui;padding:30px;line-height:2;font-size:18px}h1{color:#0D5C3F;text-align:center}</style></head><body><h1>${n.title}</h1><p style="white-space:pre-wrap">${n.content.replace(/</g,'&lt;')}</p><p style="text-align:center;color:#888">Daftari - دفتري | ${new Date().toLocaleDateString()}</p><script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+  alert('Choose: Save as PDF / Save to Documents\nاختر: حفظ كـ PDF');
+}
 function copyLesson(){
   let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('افتح درس أولا');
   navigator.clipboard.writeText(n.title+'\n\n'+n.content); alert('تم النسخ ✅ Copied - حدّد النص للنسخ أيضا');
