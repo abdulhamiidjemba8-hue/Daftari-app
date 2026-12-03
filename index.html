@@ -650,7 +650,6 @@ async function startVoice(){
       if(perm.speechRecognition !== 'granted') return alert('اسمح للميكروفون - Allow Mic');
       voiceListening=true; voiceIsCapacitor=true;
       document.getElementById('voiceStatus').textContent='🎤 يسمع الآن... اضغط 🎤 مرة أخرى للإيقاف ⏹️';
-      document.getElementById('topVoiceBtn').textContent='⏹️';
       await SR.start({ language: 'ar-SA', partialResults: false, popup: false });
       SR.addListener('partialResults', (data)=>{ /* ignore partial - prevents duplicates */ });
       SR.addListener('results', (data)=>{
@@ -669,7 +668,6 @@ async function startVoice(){
   let rec = new SR2(); rec.lang=lang; rec.continuous=true; rec.interimResults=false;
   voiceRec=rec; voiceListening=true;
   document.getElementById('voiceStatus').textContent='🎤 يسمع الآن... اضغط 🎤 للإيقاف ⏹️';
-  document.getElementById('topVoiceBtn').textContent='⏹️';
   rec.onresult=e=>{
     let txt='';
     for(let i=e.resultIndex;i<e.results.length;i++){ if(e.results[i].isFinal) txt+=e.results[i][0].transcript+' '; }
