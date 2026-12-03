@@ -18,7 +18,9 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#f8fafc}
 button,input,textarea,select{font:inherit}button{cursor:pointer}
-.top{position:sticky;top:0;background:#0D5C3F;color:#fff;padding:8px;display:flex;gap:6px;align-items:center;z-index:40;direction:ltr}
+#topbar{position:fixed;top:0;left:0;right:0;z-index:100}
+.top{position:relative;background:#0D5C3F;color:#fff;padding:8px;display:flex;gap:6px;align-items:center;direction:ltr}
+body{padding-top:48px}
 .top button{background:rgba(255,255,255,.2);border:0;color:#fff;padding:6px 10px;border-radius:10px;min-width:38px;text-align:center;font-size:18px}
 .top b{flex:1;text-align:center}
 .screen{display:none;padding:10px;max-width:900px;margin:auto;padding-bottom:340px}.screen.on{display:block}
