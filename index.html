@@ -124,7 +124,7 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 <span>0709157254 / 0785831666</span><br>
 <a href="https://wa.me/256709157254?text=Hello IhsaanTech" target="_blank" style="display:inline-block;background:#25D366;color:#fff;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:6px">WhatsApp Support</a>
 </div>
-<button class="primary" onclick="saveGroupAndGo()">حفظ ومتابعة Save & Continue</button>
+<button class="primary" onclick="saveGroupAndGo()"><button class="secondary" onclick="openHowTo()" style="width:100%;margin-top:6px">How to Use Daftar</button>حفظ ومتابعة Save & Continue</button>
 </div></div>
 
 <div id="learners" class="screen"><div class="card">
@@ -243,6 +243,8 @@ function uploadGroupPic(e){
   let f=e.target.files[0]; if(!f) return;
   let r=new FileReader(); r.onload=()=>{ document.getElementById('groupPicPreview').src=r.result; localStorage.setItem(getStorageKey('daftar_groupPic'), r.result); }; r.readAsDataURL(f);
 }
+function openHowTo(){ document.getElementById('howToModal').style.display='flex'; }
+function closeHowTo(){ document.getElementById('howToModal').style.display='none'; }
 function saveGroupAndGo(){
   let g={name:document.getElementById('groupNameInput').value, virtues:document.getElementById('groupVirtuesInput').value};
   localStorage.setItem(getStorageKey('daftar_group'), JSON.stringify(g));
@@ -848,6 +850,29 @@ function syncLearnerToFirebase(l){
   try{ window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",l.id), {name:l.name, contact:l.contact||'', approved:!!l.approved, canSave:!!l.canSave}, {merge:true}); }catch(e){}
 }
 </script>
+<div id="howToModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:15px">
+<div style="background:#fff;border-radius:20px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;padding:20px">
+<h2 style="text-align:center;color:#0D5C3F">How to Use Daftar</h2>
+<p><b>For Teacher:</b></p>
+<p>1. Register as Teacher. Copy your Teacher ID and give it to learners.</p>
+<p>2. Approve learners from Learners.</p>
+<p>3. Create a new lesson and write it.</p>
+<p>4. Tick Publish for Learner, or press Teach and choose learners.</p>
+<p>5. Learners will see the lesson instantly.</p>
+<p><b>For Learner:</b></p>
+<p>1. Register with your name, contact, and Teacher ID.</p>
+<p>2. Wait for teacher approval.</p>
+<p>3. Open the lesson, read, copy, share as PNG.</p>
+<p>4. From the menu, you can increase or reduce font size.</p>
+<p>5. To save, ask your teacher to allow saving.</p>
+<p><b>Sharing:</b></p>
+<p>PNG button shares one page as an image. Share / PDF opens print, you save a real PDF.</p>
+<p><b>Backup:</b></p>
+<p>From Settings, download backup. On a new phone, restore it.</p>
+<p style="text-align:center;background:#f1f5f9;padding:10px;border-radius:10px"><b>Support IhsaanTech</b><br>0709157254 / 0785831666</p>
+<button onclick="closeHowTo()" style="width:100%;background:#0D5C3F;color:#fff;border:0;padding:11px;border-radius:12px;font-weight:800">Close</button>
+</div>
+</div>
 <div id="developerModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:9999; align-items:center; justify-content:center; padding:15px;">
   <div style="background:white; border-radius:20px; max-width:400px; width:100%; overflow:hidden; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.3);">
     <div style="background:linear-gradient(135deg,#0F2027,#2C5364); padding:20px; color:white;">
