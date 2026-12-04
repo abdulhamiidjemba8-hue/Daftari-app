@@ -45,7 +45,10 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 .drawer label{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f1f5f9;border-radius:12px;margin:4px 0;font-weight:700}
 .drawer label input{width:auto}
 .drawer .closeBtn{background:#0D5C3F;color:#fff;text-align:center;justify-content:center;margin-top:10px}
-.a4{background:#fff;border:1px solid #d1d5db;box-shadow:0 4px 10px rgba(0,0,0,.08);border-radius:4px;padding:14px;min-height:520px;margin:10px 0}
+/* FIXED: Page does NOT slide inside itself */
+.a4{background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:520px;margin:10px 0;overflow:visible;position:relative;transform:none !important;transition:none !important}
+.a4 textarea{overflow:hidden;transform:none !important}
+#pagesBox{overflow:visible;transform:none !important}
 .a4{isolation:isolate}
 .a4 textarea{
   border:0;min-height:470px;line-height:1.8;font-size:17px;width:100%;resize:none;outline:none;
@@ -105,7 +108,8 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 </div></div>
 <div id="editor" class="screen">
 <div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><input type="text" id="eTitle" placeholder="اسم الدرس" oninput="autoSave()"></div>
-<span id="voiceStatus" style="font-size:11px"></span><div id="pagesBox"></div></div>
+<!-- Voice to Text Typing REMOVED -->
+<div id="pagesBox"></div></div>
 <div id="viewNote" class="screen">
 <div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><b id="vTitle" style="flex:1;text-align:center;color:#0D5C3F"></b></div>
 <div style="display:flex;gap:6px"><button class="secondary" onclick="readAloudMale()" style="flex:1">🔊 اقرأ بصوت رجل</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button><button class="secondary" onclick="stopReading()" style="flex:1">⏹️ إيقاف Stop</button></div>
@@ -512,7 +516,7 @@ function applyFontSize(){
 }
 function closeDrawer(){document.getElementById('drawer').classList.remove('on');document.getElementById('drawerOverlay').classList.remove('on');}
 function syncDrawerToEditor(){let n=notes.find(x=>x.id===editingId);if(!n)return;n.published=document.getElementById('drawerPublished').checked;n.pinned=document.getElementById('drawerPinned').checked;saveAll();syncNoteToFirebase();}
-function doDrawerAction(a){closeDrawer();if(a==='save')saveNote();if(a==='read')readAloudMale();if(a==='voice')startVoice();if(a==='teach')openTeach();}
+function doDrawerAction(a){closeDrawer();if(a==='save')saveNote();if(a==='read')readAloudMale();if(a==='teach')openTeach();}
 // AUTO DIRECTION - per line handled by unicode-bidi:plaintext in CSS
 function autoDir(el){ /* kept for chat, plaintext does per-line */ }
 function getDir(text){if(!text)return 'rtl';let first=text.trim()[0]||'';return /[\u0600-\u06FF]/.test(first)?'rtl':'ltr';}
@@ -525,10 +529,32 @@ function openEditor(id){ if(user?.role==='learner'){ viewNote(id); return; } edi
 function splitPages(txt){let a=[];for(let i=0;i<txt.length;i+=500)a.push(txt.substring(i,i+500));return a.length?a:[''];}
 function renderPages(){
 let isLearner=user?.role==='learner';
-  document.getElementById('pagesBox').innerHTML=pages.map((p,i)=>`<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${i+1} - A4</b><button onclick="copyCurrentPage(${i})" style="border:0;background:#dcfce7;padding:4px 8px;border-radius:8px">📋 نسخ هذه الصفحة</button><span>${p.length} / 500</span>${i>0 && !isLearner?`<button onclick="deletePage(${i})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr>${isLearner?`<div style="white-space:pre-wrap;line-height:1.8;font-size:17px;min-height:470px">${p.replace(/</g,'&lt;')}</div><div style="display:flex;gap:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button></div>`:`<textarea oninput="onPageInput(${i},this)" dir="auto" style="text-align:start;unicode-bidi:plaintext;font-size:${currentFontSize||18}px">${p.replace(/</g,'&lt;')}</textarea>`}</div>`).join('');
+  document.getElementById('pagesBox').innerHTML=pages.map((p,i)=>`<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${i+1} - A4</b><button onclick="copyCurrentPage(${i})" style="border:0;background:#dcfce7;padding:4px 8px;border-radius:8px">📋 نسخ هذه الصفحة</button><span>${p.length} / 500</span>${i>0 && !isLearner?`<button onclick="deletePage(${i})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr>${isLearner?`<div style="white-space:pre-wrap;line-height:1.8;font-size:17px;min-height:470px">${p.replace(/</g,'&lt;')}</div><div style="display:flex;gap:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button></div>`:`<textarea oninput="onPageInput(${i},this)" onpaste="setTimeout(()=>onPageInput(${i},this),50)" dir="auto" style="text-align:start;unicode-bidi:plaintext;font-size:${currentFontSize||18}px">${p.replace(/</g,'&lt;')}</textarea>`}</div>`).join('');
   setTimeout(applyFontSize, 50);
 }
-function onPageInput(i,el){pages[i]=el.value;if(el.value.length>=500){let overflow=el.value.substring(500);pages[i]=el.value.substring(0,500);if(i+1>=pages.length)pages.push(overflow);else pages[i+1]=overflow+pages[i+1];renderPages();setTimeout(()=>{let tas=document.querySelectorAll('#pagesBox textarea');if(tas[i+1]){tas[i+1].focus();tas[i+1].scrollIntoView({behavior:'smooth',block:'center'});}},60);}autoSave();}
+function onPageInput(i,el){
+  // FIX: Join ALL pages first, then re-split once. No multiply.
+  pages[i]=el.value;
+  let fullText = pages.join('');
+  // Remove any duplicate paste: keep only one copy
+  pages = splitPages(fullText);
+  autoSave();
+  // Do NOT re-render on every typing - only update counter, to stop sliding/multiply
+  let counter = el.parentElement.querySelector('span');
+  if(counter) counter.textContent = el.value.length + ' / 500';
+  // Grow height, do NOT create new page until user finishes typing
+  el.style.height='auto'; el.style.height=(el.scrollHeight+20)+'px';
+}
+// When user leaves the page (clicks outside), THEN split into pages
+document.addEventListener('focusout', function(e){
+  if(e.target.tagName==='TEXTAREA' && document.getElementById('editor').classList.contains('on')){
+    let full = pages.join('');
+    let newPages = splitPages(full);
+    if(newPages.join('') !== pages.join('')){
+      pages = newPages; renderPages();
+    }
+  }
+});
 function deletePage(i){pages.splice(i,1);renderPages();}
 function autoSave(){let n=notes.find(x=>x.id===editingId);if(!n)return;n.content=pages.join('');n.title=document.getElementById('eTitle').value;saveAll();syncNoteToFirebase();}
 function saveNote(){
@@ -628,7 +654,6 @@ function stopReading(){
   try{ if(window.Capacitor?.Plugins?.TextToSpeech) window.Capacitor.Plugins.TextToSpeech.stop(); }catch(e){}
   if('speechSynthesis' in window) speechSynthesis.cancel();
   isReading=false;
-  document.getElementById('voiceStatus').textContent='';
 }
 function readAloudMale(){ readPdfAloud(); }
 async function readPdfAloud(){
@@ -659,55 +684,6 @@ async function readPdfAloud(){
     speechSynthesis.speak(u);
   }
   speakNext();
-}
-// VOICE - FIXED WITH STOP
-let voiceRec=null, voiceListening=false, voiceLastFinal='', voiceIsCapacitor=false;
-async function stopVoice(){
-  voiceListening=false;
-  try{ if(window.Capacitor?.Plugins?.SpeechRecognition){ await window.Capacitor.Plugins.SpeechRecognition.stop(); try{ await window.Capacitor.Plugins.SpeechRecognition.removeAllListeners(); }catch(e){} } }catch(e){}
-  try{ if(voiceRec) voiceRec.stop(); }catch(e){}
-  voiceRec=null;
-  document.getElementById('voiceStatus').textContent='';
-  let btn=document.getElementById('topVoiceBtn'); if(btn) btn.textContent='🎤';
-}
-async function startVoice(){
-  if(voiceListening){ await stopVoice(); return; }
-  if(currentScreen!=='editor') return alert('افتح الدرس في التحرير أولا');
-  voiceLastFinal='';
-  try{
-    if(window.Capacitor?.Plugins?.SpeechRecognition){
-      let SR = window.Capacitor.Plugins.SpeechRecognition;
-      try{ await SR.removeAllListeners(); }catch(e){}
-      let perm = await SR.requestPermissions();
-      if(perm.speechRecognition !== 'granted') return alert('اسمح للميكروفون - Allow Mic');
-      voiceListening=true; voiceIsCapacitor=true;
-      document.getElementById('voiceStatus').textContent='🎤 يسمع الآن... اضغط 🎤 مرة أخرى للإيقاف ⏹️';
-      await SR.start({ language: 'ar-SA', partialResults: false, popup: false });
-      SR.addListener('partialResults', (data)=>{ /* ignore partial - prevents duplicates */ });
-      SR.addListener('results', (data)=>{
-        if(!voiceListening) return;
-        if(data.matches && data.matches[0]){
-          let t=data.matches[0].trim();
-          if(t && t!==voiceLastFinal){ voiceLastFinal=t; pages[pages.length-1] += (pages[pages.length-1]?' ':'') + t; renderPages(); autoSave(); }
-        }
-      });
-      return;
-    }
-  }catch(e){ voiceListening=false; }
-  let SR2=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR2) return alert('استخدم Google Chrome');
-  let lang = confirm('عربي؟ OK للعربي، Cancel للإنجليزي') ? 'ar-SA' : 'en-US';
-  let rec = new SR2(); rec.lang=lang; rec.continuous=true; rec.interimResults=false;
-  voiceRec=rec; voiceListening=true;
-  document.getElementById('voiceStatus').textContent='🎤 يسمع الآن... اضغط 🎤 للإيقاف ⏹️';
-  rec.onresult=e=>{
-    let txt='';
-    for(let i=e.resultIndex;i<e.results.length;i++){ if(e.results[i].isFinal) txt+=e.results[i][0].transcript+' '; }
-    txt=txt.trim();
-    if(txt && txt!==voiceLastFinal){ voiceLastFinal=txt; pages[pages.length-1]+= ' '+txt; renderPages(); autoSave(); }
-  };
-  rec.onend=()=>{ if(voiceListening){ try{rec.start();}catch(e){} } };
-  rec.start();
 }
 function toggleChat(){let b=document.getElementById('chatBody');b.style.display=b.style.display==='none'?'block':'none';}
 let mediaRec=null, audioChunks=[], recTimerInt=null, recSeconds=0, isRecording=false;
