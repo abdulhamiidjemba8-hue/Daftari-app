@@ -679,8 +679,7 @@ function stopReading(){
 function readAloudMale(){ readPdfAloud(); }
 async function readPdfAloud(){
   let txt='';
-  if(currentScreen==='pdfViewer') txt=document.getElementById('pdfViewContent').textContent;
-  else { let n=notes.find(x=>x.id===viewingId||x.id===editingId); txt=n?n.content:''; }
+  let n=notes.find(x=>x.id===viewingId||x.id===editingId); txt=n?n.content:'';
   if(!txt.trim()) return alert('لا يوجد نص - No text');
   stopReading();
   try{
