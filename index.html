@@ -511,17 +511,17 @@ function copyCurrentPage(i){
   navigator.clipboard.writeText(pages[i]||'').then(()=>alert('تم نسخ الصفحة ✅'));
 }
 function copyLesson(){
-  let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('افتح درس أولا');
-  navigator.clipboard.writeText(n.title+'\n\n'+n.content); alert('تم النسخ ✅ Copied - حدّد النص للنسخ أيضا');
+  let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('Open a lesson first');
+  navigator.clipboard.writeText(n.title+'\n\n'+n.content); alert('Copied');
 }
 let currentFontSize = parseInt(localStorage.getItem('daftar_font')||'18');
 function changeFont(size){
   currentFontSize = parseInt(size);
   localStorage.setItem('daftar_font', size);
-
-
-
-
+let lbl2 = document.getElementById('fontSizeLabelLearner');
+if(lbl2) lbl2.textContent = size;
+let s2 = document.getElementById('drawerFontLearner');
+if(s2) s2.value = size;
   
   document.querySelectorAll('#pagesBox textarea').forEach(t=>{
     t.style.fontSize = size+'px';
