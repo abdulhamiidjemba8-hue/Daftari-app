@@ -498,21 +498,17 @@ function buildSimplePdf(title, text){
 }
 async function shareLesson(){
   let n=notes.find(x=>x.id===viewingId||x.id===editingId);
-  if(!n) return alert('افتح درس أولا');
-  let html = `<html dir="auto"><head><meta charset="utf-8"><title>${n.title}</title><style>@page{size:A4;margin:18mm}body{font-family:system-ui;padding:20px;line-height:2;font-size:18px}h1{color:#0D5C3F;text-align:center}.page{page-break-after:always;white-space:pre-wrap;text-align:start;unicode-bidi:plaintext}</style></head><body><h1>${n.title.replace(/</g,'&lt;')}</h1><div class="page">${n.content.replace(/</g,'&lt;')}</div><p style="text-align:center;color:#888">Daftari - ${new Date().toLocaleDateString()}</p></body></html>`;
-  let blob = new Blob([html], {type:'text/html'});
-  let file = new File([blob], (n.title||'Lesson')+'.html', {type:'text/html'});
-  try{
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file], title:n.title, text:n.title});
-      return;
-    }
-  }catch(e){}
-  let a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=(n.title||'Lesson')+'.html';
-  document.body.appendChild(a); a.click(); a.remove();
-  alert('تم تحميل الملف ✅\nافتح Downloads وشاركه على واتساب');
+  if(!n) return alert('Open a lesson first');
+  let pagesHtml = splitPages(n.content||'').map((p,i)=>{
+    let linesHtml = p.split('\n').map(line=>{
+      if(!line.trim()) return '<div>&nbsp;</div>';
+      return `<div>${line.replace(/</g,'&lt;')||'&nbsp;'}</div>`;
+    }).join('');
+    return `<div class="page">${linesHtml}<div style="text-align:center;color:#888;font-size:11px;margin-top:10px">--- Page ${i+1} ---</div></div>`;
+  }).join('');
+  let w = window.open('', '_blank');
+  w.document.write(`<html><head><meta charset="utf-8"><title>${n.title}</title><style>@page{size:A4;margin:15mm}body{font-family:system-ui;line-height:2;font-size:${currentFontSize}px}h1{color:#0D5C3F;text-align:center}.page{page-break-after:always;white-space:pre-wrap}</style></head><body><h1>${n.title.replace(/</g,'&lt;')}</h1>${pagesHtml}<p style="text-align:center;color:#888">Daftari - ${new Date().toLocaleDateString()}</p><script>window.onload=()=>{setTimeout(()=>window.print(),300)}<\/script></body></html>`);
+  w.document.close();
 }
 function printLessonPDF(){ shareLesson(); }
 function copyCurrentPage(i){
