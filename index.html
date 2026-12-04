@@ -112,7 +112,7 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <div id="pagesBox"></div></div>
 <div id="viewNote" class="screen">
 <div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><b id="vTitle" style="flex:1;text-align:center;color:#0D5C3F"></b></div>
-<div style="display:flex;gap:6px"><button class="secondary" onclick="readAloudMale()" style="flex:1">🔊 اقرأ بصوت رجل</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button><button class="secondary" onclick="stopReading()" style="flex:1">⏹️ إيقاف Stop</button></div>
+<div style="display:flex;gap:6px"><button class="secondary" onclick="readAloudMale()" style="flex:1">🔊 اقرأ / Read</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button><button class="secondary" onclick="stopReading()" style="flex:1">⏹️ إيقاف Stop</button></div>
 <div class="card"><div id="vContent" style="white-space:pre-wrap;line-height:1.9;font-size:18px"></div></div></div>
 <div id="waiting" class="screen"><div class="card" style="text-align:center;padding:30px"><div style="font-size:55px">⏳</div><h2 id="waitName">أهلا</h2><p>انتظر موافقة المعلم</p><button class="secondary" onclick="checkApproval()">تحديث</button></div></div>
 <div id="groupScreen" class="screen"><div class="card" style="text-align:center">
@@ -672,7 +672,7 @@ async function readPdfAloud(){
   try{
     if(window.Capacitor?.Plugins?.TextToSpeech){
       isReading=true;
-      await window.Capacitor.Plugins.TextToSpeech.speak({ text: txt.substring(0, 3500), lang: /[\u0600-\u06FF]/.test(txt) ? 'ar-SA' : 'en-US', rate: 0.9, pitch: 0.5, volume: 1.0, category: 'ambient' });
+       await window.Capacitor.Plugins.TextToSpeech.speak({ text: txt.substring(0, 3500), lang: /[\u0600-\u06FF]/.test(txt) ? 'ar-SA' : 'en-US', rate: 0.9, pitch: 1.0, volume: 1.0, category: 'ambient' });
       isReading=false; return;
     }
   }catch(e){}
