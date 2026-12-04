@@ -108,10 +108,11 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 </div></div>
 <div id="editor" class="screen">
 <div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><input type="text" id="eTitle" placeholder="اسم الدرس" oninput="autoSave()"></div>
-<!-- Voice to Text Typing REMOVED -->
+<div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A- تصغير</button><b id="fontSizeLabel" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+ تكبير</button></div>
 <div id="pagesBox"></div></div>
 <div id="viewNote" class="screen">
 <div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><b id="vTitle" style="flex:1;text-align:center;color:#0D5C3F"></b></div>
+<div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A- تصغير</button><b id="fontSizeLabel2" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+ تكبير</button></div>
 <div style="display:flex;gap:6px"><button class="secondary" onclick="readAloudMale()" style="flex:1">🔊 اقرأ / Read</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button><button class="secondary" onclick="stopReading()" style="flex:1">⏹️ إيقاف Stop</button></div>
 <div class="card"><div id="vContent" style="white-space:pre-wrap;line-height:1.9;font-size:18px"></div></div></div>
 <div id="waiting" class="screen"><div class="card" style="text-align:center;padding:30px"><div style="font-size:55px">⏳</div><h2 id="waitName">أهلا</h2><p>انتظر موافقة المعلم</p><button class="secondary" onclick="checkApproval()">تحديث</button></div></div>
@@ -481,7 +482,15 @@ function learnerSaveWork(){
   if(!me || !me.canSave) return alert('المعلم لم يسمح لك بالحفظ بعد\nTeacher has not allowed you to save yet. Ask your teacher.');
   saveNote();
 }
-function printLessonPDF(){ shareLesson(); }
+// NO PDF, NO PNG - Share text only, screenshot is enough
+async function shareLesson(){
+  let n=notes.find(x=>x.id===viewingId||x.id===editingId);
+  if(!n) return alert('Open a lesson first');
+  let text=n.title+'\n\n'+(n.content||'')+'\n\nDaftari - دفتري';
+  if(navigator.share){ try{ await navigator.share({title:n.title,text:text}); return; }catch(e){} }
+  await navigator.clipboard.writeText(text);
+  alert('Copied - For screenshot: Power + Volume Down');
+}
 function copyCurrentPage(i){
   navigator.clipboard.writeText(pages[i]||'').then(()=>alert('تم نسخ الصفحة ✅'));
 }
@@ -490,9 +499,12 @@ function copyLesson(){
   navigator.clipboard.writeText(n.title+'\n\n'+n.content); alert('Copied');
 }
 let currentFontSize = parseInt(localStorage.getItem('daftar_font')||'18');
+function changeFontStep(step){ let ns=currentFontSize+step; if(ns<12)ns=12; if(ns>40)ns=40; changeFont(ns); }
 function changeFont(size){
   currentFontSize = parseInt(size);
   localStorage.setItem('daftar_font', size);
+let lbl=document.getElementById('fontSizeLabel'); if(lbl) lbl.textContent='Size: '+size;
+let lbl3=document.getElementById('fontSizeLabel2'); if(lbl3) lbl3.textContent='Size: '+size;
 let lbl2 = document.getElementById('fontSizeLabelLearner');
 if(lbl2) lbl2.textContent = size;
 let s2 = document.getElementById('drawerFontLearner');
