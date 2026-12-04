@@ -108,7 +108,7 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <span id="voiceStatus" style="font-size:11px"></span><div id="pagesBox"></div></div>
 <div id="viewNote" class="screen">
 <div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><b id="vTitle" style="flex:1;text-align:center;color:#0D5C3F"></b></div>
-<div style="display:flex;gap:6px"><button class="secondary" onclick="readAloudMale()" style="flex:1">🔊 اقرأ بصوت رجل</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share / PDF</button><button class="secondary" onclick="stopReading()" style="flex:1">⏹️ إيقاف Stop</button></div>
+<div style="display:flex;gap:6px"><button class="secondary" onclick="readAloudMale()" style="flex:1">🔊 اقرأ بصوت رجل</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button><button class="secondary" onclick="stopReading()" style="flex:1">⏹️ إيقاف Stop</button></div>
 <div class="card"><div id="vContent" style="white-space:pre-wrap;line-height:1.9;font-size:18px"></div></div></div>
 <div id="waiting" class="screen"><div class="card" style="text-align:center;padding:30px"><div style="font-size:55px">⏳</div><h2 id="waitName">أهلا</h2><p>انتظر موافقة المعلم</p><button class="secondary" onclick="checkApproval()">تحديث</button></div></div>
 <div id="groupScreen" class="screen"><div class="card" style="text-align:center">
@@ -590,7 +590,7 @@ function renderViewPages(){
     let dir = /[\u0600-\u06FF]/.test((p.trim()[0]||'')) ? 'rtl' : 'ltr';
     return `<div dir="${dir}" style="background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:420px;white-space:pre-wrap;line-height:1.9;font-size:${currentFontSize}px;margin-bottom:10px;text-align:start;unicode-bidi:plaintext">${p.replace(/</g,'&lt;')||'صفحة فارغة'}<div style="text-align:center;color:#888;font-size:11px;margin-top:10px">--- صفحة ${i+1} / ${allPages.length} ---</div></div>`;
   }).join('')
-    + (isLearner?`<div style="display:flex;gap:6px;margin-top:8px;position:sticky;bottom:0;background:#fff;padding:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share / PDF</button></div>`:'');
+    + (isLearner?`<div style="display:flex;gap:6px;margin-top:8px;position:sticky;bottom:0;background:#fff;padding:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button></div>`:'');
   // FIX 1: Apply font size after rendering
   setTimeout(applyFontSize, 50);
 }
