@@ -185,15 +185,17 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 </div>
 <div id="drawerLearnerSection" style="display:none">
 <div id="drawerLearnerLesson">
-<div class="section">المتعلم</div>
-<button id="drawerLearnerSaveBtn" onclick="learnerSaveWork()">💾 حفظ عملي</button>
-<button onclick="copyLesson()">📋 نسخ الدرس</button></div>
+<div class="section">Learner</div>
+<button id="drawerLearnerSaveBtn" onclick="learnerSaveWork()">Save My Work</button>
+<button onclick="copyLesson()">Copy Lesson</button>
+<div class="section">Font Size</div>
+<label>Font Size <span id="fontSizeLabelLearner">18</span> <input type="range" id="drawerFontLearner" min="12" max="32" value="18" oninput="changeFont(this.value)" style="width:100px"></label>
 </div>
-<button onclick="doLogout()" style="background:#fee2e2;color:#991b1b">🚪 خروج Logout</button>
-<button onclick="openDeveloper()" style="background:#0F2027;color:#fff;">💻 DEVELOPER - IhsaanTech</button>
-<button class="closeBtn" onclick="closeDrawer()">✕ إغلاق</button>
 </div>
-
+<button onclick="doLogout()" style="background:#fee2e2;color:#991b1b">Logout</button>
+<button onclick="openDeveloper()" style="background:#0F2027;color:#fff;">DEVELOPER - IhsaanTech</button>
+<button class="closeBtn" onclick="closeDrawer()">Close</button>
+</div>
 <div id="noteMenu" class="noteMenu"></div>
 
 <div id="chatFixed" class="chatFixed" style="display:none">
