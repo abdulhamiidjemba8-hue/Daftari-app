@@ -124,10 +124,11 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <textarea id="groupVirtuesInput" rows="3" style="unicode-bidi:plaintext">فضائل العلم / Virtues of Learning:
 طلب العلم فريضة، وخيركم من تعلم العلم وعلمه.
 Seeking knowledge is a duty. The best of you learn and teach.</textarea>
-<div style="margin-top:12px;background:#f1f5f9;padding:12px;border-radius:12px;text-align:center">
-<b>Support IhsaanTech</b><br>
-<span>0709157254 / 0785831666</span><br>
-<a href="https://wa.me/256709157254?text=Hello IhsaanTech" target="_blank" style="display:inline-block;background:#25D366;color:#fff;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:6px">WhatsApp Support</a>
+<div style="margin-top:12px;background:#0F2027;padding:14px;border-radius:12px;text-align:center;color:#fff">
+<b style="font-size:18px">Ihsaan<span style="color:#00C9A7;">Tech</span></b><br>
+<span style="font-size:12px;opacity:0.9">Web • Software • Mobile Apps</span><br>
+<span style="font-size:13px">0709157254 / 0785831666</span><br>
+<button onclick="openDeveloper()" style="background:#00C9A7;color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:800;margin-top:8px;width:100%">DEVELOPER - IhsaanTech</button>
 </div>
 <button class="primary" onclick="saveGroupAndGo()">Save & Continue</button>
 <button class="secondary" onclick="openHowTo()" style="width:100%;margin-top:6px">How to Use Daftar</button>
@@ -205,6 +206,7 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 </div>
 <button onclick="doLogout()" style="background:#fee2e2;color:#991b1b">Logout</button>
 <button onclick="openDeveloper()" style="background:#0F2027;color:#fff;">DEVELOPER - IhsaanTech</button>
+<button onclick="openSupport()" style="background:#25D366;color:#fff;">💬 Support - WhatsApp</button>
 <button class="closeBtn" onclick="closeDrawer()">Close</button>
 </div>
 <div id="noteMenu" class="noteMenu"></div>
@@ -860,6 +862,7 @@ function syncLearnerToFirebase(l){
 <script>
 function openDeveloper(){ closeDrawer(); document.getElementById('developerModal').style.display = 'flex'; }
 function closeDeveloper(){ document.getElementById('developerModal').style.display = 'none'; }
+function openSupport(){ closeDrawer(); window.open('https://wa.me/256709157254?text=Hello IhsaanTech, I need Support for Daftari','_blank'); }
 document.getElementById('developerModal').addEventListener('click', function(e){ if(e.target.id === 'developerModal') closeDeveloper(); });
 </script>
 </body>
