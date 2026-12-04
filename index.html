@@ -861,8 +861,18 @@ function syncLearnerToFirebase(l){
 <script>
 function openDeveloper(){ closeDrawer(); document.getElementById('developerModal').style.display = 'flex'; }
 function closeDeveloper(){ document.getElementById('developerModal').style.display = 'none'; }
-function openSupport(){ closeDrawer(); window.open('https://wa.me/256709157254?text=Hello IhsaanTech, I need Support for Daftari','_blank'); }
+function openSupport(){ closeDrawer(); document.getElementById('supportModal').style.display='flex'; }
+function closeSupport(){ document.getElementById('supportModal').style.display='none'; }
+function copySupportNumber(n){ navigator.clipboard.writeText(n); alert('Copied: '+n); }
 document.getElementById('developerModal').addEventListener('click', function(e){ if(e.target.id === 'developerModal') closeDeveloper(); });
 </script>
+<div id="supportModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:15px">
+<div style="background:#fff;border-radius:20px;max-width:360px;width:100%;padding:20px;text-align:center">
+<h2 style="color:#0D5C3F;margin:0">💬 Support IhsaanTech</h2>
+<p style="color:#666;font-size:13px">We are here to help you with Daftari</p>
+<p style="background:#f1f5f9;padding:12px;border-radius:12px"><b>0709157254</b><br><button onclick="copySupportNumber('0709157254')" style="background:#0D5C3F;color:#fff;border:0;padding:8px 14px;border-radius:10px;margin-top:6px">📋 Copy</button></p>
+<p style="background:#f1f5f9;padding:12px;border-radius:12px"><b>0785831666</b><br><button onclick="copySupportNumber('0785831666')" style="background:#0D5C3F;color:#fff;border:0;padding:8px 14px;border-radius:10px;margin-top:6px">📋 Copy</button></p>
+<button onclick="closeSupport()" style="width:100%;background:#0D5C3F;color:#fff;border:0;padding:11px;border-radius:12px;font-weight:800">Close</button>
+</div>
 </body>
 </html>
