@@ -645,8 +645,15 @@ function loadMaleVoices(){
   if(!('speechSynthesis' in window)) return;
   let all=speechSynthesis.getVoices();
   if(!all.length) return;
-  maleVoices=all.filter(v=>{ let n=v.name.toLowerCase(); let isFemale=n.includes('female')||n.includes('zira')||n.includes('sana')||n.includes('aria'); return v.lang.includes('ar') && !isFemale; });
-  if(maleVoices.length===0) maleVoices=all.filter(v=>v.lang.includes('ar'));
+  // DEFAULT ONE: Use phone default voice first, no male/female filter
+  let def = all.find(v=>v.default) || all[0];
+  // Prefer Arabic if text is Arabic, else English, but always DEFAULT first
+  let ar = all.find(v=>v.lang.includes('ar') && v.default) || all.find(v=>v.lang.includes('ar'));
+  let en = all.find(v=>v.lang.includes('en') && v.default) || all.find(v=>v.lang.includes('en'));
+  maleVoices = [];
+  if(ar) maleVoices.push(ar);
+  if(en) maleVoices.push(en);
+  if(def && !maleVoices.includes(def)) maleVoices.unshift(def);
   if(maleVoices.length===0) maleVoices=all;
 }
 if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=loadMaleVoices; loadMaleVoices(); }
@@ -677,8 +684,16 @@ async function readPdfAloud(){
     if(!isReading || i>=chunks.length){ isReading=false; return; }
     let u=new SpeechSynthesisUtterance(chunks[i]);
     u.lang=/[\u0600-\u06FF]/.test(chunks[i]) ? 'ar-SA' : 'en-US';
-    u.rate=0.95; u.pitch=0.5;
-    if(maleVoices.length) u.voice=maleVoices[0];
+       u.rate=0.95; u.pitch=1; // Default pitch = 1, not 0.5
+    // DEFAULT: If Arabic text use first Arabic default, if English use English default
+    if(/[\u0600-\u06FF]/.test(chunks[i])){
+      let ar = maleVoices.find(v=>v.lang.includes('ar'));
+      if(ar) u.voice=ar;
+    } else {
+      let en = maleVoices.find(v=>v.lang.includes('en'));
+      if(en) u.voice=en;
+    }
+    // If no voice found, leave u.voice empty = phone will use its DEFAULT
     u.onend=()=>{ i++; speakNext(); };
     u.onerror=()=>{ i++; speakNext(); };
     speechSynthesis.speak(u);
