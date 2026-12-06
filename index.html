@@ -1151,5 +1151,110 @@ document.getElementById('developerModal').addEventListener('click', function(e){
 <button onclick="closeSupport()" style="width:100%;background:#0D5C3F;color:#fff;border:0;padding:11px;border-radius:12px;font-weight:800">Close</button>
 </div>
 </div>
+<script>
+// ===== FIX ALL 4 =====
+function changeFont(size){
+  currentFontSize = parseInt(size);
+  localStorage.setItem('daftar_font', size);
+  let lbl=document.getElementById('fontSizeLabel'); if(lbl) lbl.textContent='Size: '+size;
+  let lbl3=document.getElementById('fontSizeLabel2'); if(lbl3) lbl3.textContent='Size: '+size;
+  let lbl2=document.getElementById('fontSizeLabelLearner'); if(lbl2) lbl2.textContent=size;
+  let s2=document.getElementById('drawerFontLearner'); if(s2) s2.value=size;
+  document.querySelectorAll('#pagesBox .editLine').forEach(t=>{
+    if(t.dataset.bold==='1') t.style.fontSize=(currentFontSize+4)+'px';
+    else t.style.fontSize=currentFontSize+'px';
+  });
+  document.querySelectorAll('#pagesBox textarea').forEach(t=>{ t.style.fontSize=size+'px'; });
+  let v=document.getElementById('vContent'); if(v) v.style.fontSize=size+'px';
+  document.querySelectorAll('#vContent > div').forEach(d=>{ d.style.fontSize=size+'px'; });
+  let slider=document.getElementById('drawerFont'); if(slider) slider.value=size;
+}
+function applyFontSize(){
+  document.querySelectorAll('#pagesBox .editLine').forEach(t=>{
+    if(t.dataset.bold==='1') t.style.fontSize=(currentFontSize+4)+'px';
+    else t.style.fontSize=currentFontSize+'px';
+  });
+  document.querySelectorAll('#pagesBox textarea').forEach(t=> t.style.fontSize=currentFontSize+'px');
+  let v=document.getElementById('vContent'); if(v) v.style.fontSize=currentFontSize+'px';
+}
+let visualUndo=[], visualRedo=[];
+function visualSnapshot(){
+  let lines=[];
+  document.querySelectorAll('#pagesBox .editLine').forEach(el=>{
+    lines.push({text:el.innerText, bold:el.dataset.bold||'0', color:el.dataset.color||''});
+  });
+  return JSON.stringify(lines);
+}
+function visualRestore(json){
+  try{
+    let lines=JSON.parse(json);
+    let els=document.querySelectorAll('#pagesBox .editLine');
+    if(els.length!==lines.length){
+      let n=notes.find(x=>x.id===editingId); if(n) renderPages();
+      els=document.querySelectorAll('#pagesBox .editLine');
+    }
+    els.forEach((el,i)=>{
+      if(!lines[i]) return;
+      el.innerText=lines[i].text;
+      el.dataset.bold=lines[i].bold;
+      el.dataset.color=lines[i].color;
+      el.style.fontWeight=lines[i].bold==='1'?'900':'400';
+      if(lines[i].bold==='1') el.style.fontSize=(currentFontSize+4)+'px';
+      else el.style.fontSize=currentFontSize+'px';
+      if(lines[i].color){ el.style.color=lines[i].color; el.style.borderRight='4px solid '+lines[i].color; el.style.paddingRight='8px'; }
+      else { el.style.color=''; el.style.borderRight=''; el.style.paddingRight=''; }
+    });
+    autoSaveVisual();
+  }catch(e){}
+}
+function undoEdit(){
+  if(!visualUndo.length) return alert('Nothing to undo');
+  visualRedo.push(visualSnapshot());
+  let prev=visualUndo.pop();
+  visualRestore(prev);
+}
+function redoEdit(){
+  if(!visualRedo.length) return alert('Nothing to redo');
+  visualUndo.push(visualSnapshot());
+  let next=visualRedo.pop();
+  visualRestore(next);
+}
+document.addEventListener('focusin', function(e){
+  if(e.target.classList && e.target.classList.contains('editLine')){
+    let snap=visualSnapshot();
+    if(visualUndo.length===0 || visualUndo[visualUndo.length-1]!==snap){
+      visualUndo.push(snap);
+      if(visualUndo.length>50) visualUndo.shift();
+      visualRedo=[];
+    }
+  }
+});
+function attachLongPressToViewLine(el, lineIndex){
+  if(el.classList.contains('editLine')){
+    let timer=null, sx=0, sy=0;
+    el.addEventListener('touchstart', e=>{
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY;
+      timer=setTimeout(()=>{
+        currentLineTarget={type:'editor-visual', lineIndex:lineIndex, el:el};
+        document.getElementById('lineToolbar').style.display='block';
+        if(navigator.vibrate) navigator.vibrate(80);
+      },600);
+    });
+    el.addEventListener('touchend', ()=>clearTimeout(timer));
+    el.addEventListener('touchmove', e=>{ if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10) clearTimeout(timer); });
+    el.addEventListener('contextmenu', e=>{
+      e.preventDefault();
+      currentLineTarget={type:'editor-visual', lineIndex:lineIndex, el:el};
+      document.getElementById('lineToolbar').style.display='block';
+    });
+    return;
+  }
+  let timer2=null, sx2=0, sy2=0;
+  el.addEventListener('touchstart', e=>{ sx2=e.touches[0].clientX; sy2=e.touches[0].clientY; timer2=setTimeout(()=>{ showLineToolbar('view',0,lineIndex,null); if(navigator.vibrate) navigator.vibrate(80); },600); });
+  el.addEventListener('touchend', ()=>clearTimeout(timer2));
+  el.addEventListener('touchmove', e=>{ if(Math.abs(e.touches[0].clientX-sx2)>10||Math.abs(e.touches[0].clientY-sy2)>10) clearTimeout(timer2); });
+  el.addEventListener('contextmenu', e=>{ e.preventDefault(); showLineToolbar('view',0,lineIndex,null); });
+}
+</script>
 </body>
 </html>
