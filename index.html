@@ -786,7 +786,6 @@ function autoSaveVisual(){
   saveAll();
   syncNoteToFirebase();
 }
-
 function autoSave(){
   // Old autoSave called from title input - now use visual
   if(document.querySelector('#pagesBox .editLine')){
@@ -832,31 +831,7 @@ function applyLineStyle(style){
 // Disable old textarea helpers that break visual editor
 function onPageInput(){ return; }
 function attachLongPressToTextarea(){ return; }
-function onPageInput(i,el){
-  // FIX: Join ALL pages first, then re-split once. No multiply.
-  pages[i]=el.value;
-  let fullText = pages.join('');
-  // Remove any duplicate paste: keep only one copy
-  pages = splitPages(fullText);
-  autoSave();
-  // Do NOT re-render on every typing - only update counter, to stop sliding/multiply
-  let counter = el.parentElement.querySelector('span');
-  if(counter) counter.textContent = el.value.length + ' / 500';
-  // Grow height, do NOT create new page until user finishes typing
-  el.style.height='auto'; el.style.height=(el.scrollHeight+20)+'px';
-}
-// When user leaves the page (clicks outside), THEN split into pages
-document.addEventListener('focusout', function(e){
-  if(e.target.tagName==='TEXTAREA' && document.getElementById('editor').classList.contains('on')){
-    let full = pages.join('');
-    let newPages = splitPages(full);
-    if(newPages.join('') !== pages.join('')){
-      pages = newPages; renderPages();
-    }
-  }
-});
 function deletePage(i){pages.splice(i,1);renderPages();}
-function autoSave(){let n=notes.find(x=>x.id===editingId);if(!n)return;n.content=pages.join('');n.title=document.getElementById('eTitle').value;saveAll();syncNoteToFirebase();}
 function saveNote(){
   if(user?.role==='learner'){
     let me = learners.find(l=>l.id===user.id);
