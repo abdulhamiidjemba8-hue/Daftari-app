@@ -335,8 +335,8 @@ function attachLongPressToViewLine(el,lineIndex){
 }
 // UNDO / REDO
 function pushUndo(val){ undoStack.push(val); if(undoStack.length>50) undoStack.shift(); redoStack=[]; }
-function undoEdit(){ let ta=document.querySelector('#pagesBox textarea'); if(!ta||!undoStack.length) return; redoStack.push(ta.value); ta.value=undoStack.pop(); pages[0]=ta.value; autoSave(); }
-function redoEdit(){ let ta=document.querySelector('#pagesBox textarea'); if(!ta||!redoStack.length) return; undoStack.push(ta.value); ta.value=redoStack.pop(); pages[0]=ta.value; autoSave(); }
+function undoEdit(){ alert('Undo is disabled in visual editor for now - use Backspace'); }
+function redoEdit(){ alert('Redo is disabled in visual editor for now'); }
 // ===== PATCH 4 END =====
 function saveAll(){
   let tid = localStorage.getItem('daftar_teacherId')||'none';
