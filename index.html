@@ -905,7 +905,7 @@ function startFirebaseListeners(){
         if(!me){ me={id:user.id,name:user.name,contact:user.contact||'',approved:!!data.approved,canSave:!!data.canSave,teacherId:tid}; learners.push(me); }
         else { me.approved=!!data.approved; me.canSave=!!data.canSave; }
         saveAll();
-        checkApproval(true);
+if(groupUnlocked) checkApproval(true);
       });
     }catch(e){}
   }
@@ -928,11 +928,11 @@ function startFirebaseListeners(){
       });
       if(hasNew){
         saveAll();
-        if(user?.role==='learner') checkApproval(true);
+if(user?.role==='learner' && groupUnlocked) checkApproval(true);
         if(currentScreen==='home') renderNotes();
         if(user?.role==='learner' && currentScreen==='waiting'){
           let me=learners.find(l=>l.id===user.id);
-          if(me && me.approved) show('home');
+          if(me && me.approved && groupUnlocked) show('home');
         }
       }
     });
