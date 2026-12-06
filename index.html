@@ -360,7 +360,7 @@ function saveGroupAndGo(){
   if(user?.role==='learner') checkApproval(true);
   else show('home');
 }
-function updateGroupScreenForRole(){ let isAdmin=user?.role==='admin'; let f=document.querySelector('#groupScreen input[type=file]'); if(f) f.style.display=isAdmin?'block':'none'; document.getElementById('groupNameInput').disabled=!isAdmin; document.getElementById('groupVirtuesInput').disabled=!isAdmin; }
+function updateGroupScreenForRole(){ let isAdmin=user?.role==='admin'; let f=document.querySelector('#groupScreen input[type=file]'); if(f) f.style.display=isAdmin?'block':'none'; document.getElementById('groupNameInput').disabled=!isAdmin; document.getElementById('groupVirtuesInput').disabled=!isAdmin; updateGroupPassUI(); }
 function copyTeacherId(){ let id=localStorage.getItem('daftar_teacherId'); navigator.clipboard.writeText(id); alert('Copied: '+id); }
 // BACKUP / RESTORE - NEW
 function exportBackup(){
@@ -489,7 +489,7 @@ function goFromDrawer(id){ closeDrawer(); if(id==='settings') renderSettings(); 
 setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');document.getElementById('groupNameInput').value=g.name||'';document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;let pic=localStorage.getItem(getStorageKey('daftar_groupPic'));if(pic)document.getElementById('groupPicPreview').src=pic;groupUnlocked=false;
 document.getElementById('groupPassBox').style.display='block';
 updateGroupPassUI();
-show('groupScreen');show('groupScreen');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
+show('groupScreen');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
 function makeTeacherId(name, contact){
   let s = name + contact + '119955'; let h=0;
   for(let i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))>>>0 }
