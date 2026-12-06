@@ -76,6 +76,12 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 .chatInput button{width:40px;height:40px;border-radius:50%;border:0;font-size:18px}
 #vContent{unicode-bidi:plaintext;text-align:start}
 #eTitle{unicode-bidi:plaintext}
+/* NEW: LINE TOOLBAR + GROUP PASS */
+#lineToolbar{position:fixed;z-index:9999;background:#111827;color:#fff;padding:10px;border-radius:14px;display:none;width:290px;max-width:92vw;left:50%;transform:translateX(-50%);bottom:120px;text-align:center}
+#lineToolbar button{border:0;padding:10px 12px;border-radius:10px;font-weight:800}
+.colorDot{width:38px;height:38px;border-radius:50%;border:3px solid #fff;display:inline-block;margin:3px}
+.vLine{padding:6px 8px;border-radius:8px;min-height:28px;white-space:pre-wrap}
+.groupPassBox{background:#FFF7ED;border:2px solid #F59E0B;padding:14px;border-radius:14px;margin-top:12px;text-align:center}
 @keyframes blink{0%{opacity:1}50%{opacity:0.2}100%{opacity:1}}
 </style>
 </head>
@@ -108,7 +114,8 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 </div></div>
 <div id="editor" class="screen">
 <div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><input type="text" id="eTitle" placeholder="اسم الدرس" oninput="autoSave()"></div>
-<div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A- تصغير</button><b id="fontSizeLabel" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+ تكبير</button></div>
+<div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="undoEdit()" style="background:#fff;color:#0D5C3F;border:0;padding:8px 10px;border-radius:10px;font-weight:900">↩️ Undo</button>
+<button onclick="redoEdit()" style="background:#fff;color:#0D5C3F;border:0;padding:8px 10px;border-radius:10px;font-weight:900">↪️ Redo</button><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A- تصغير</button><b id="fontSizeLabel" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+ تكبير</button></div>
 <div id="pagesBox"></div></div>
 <div id="viewNote" class="screen">
 <div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><b id="vTitle" style="flex:1;text-align:center;color:#0D5C3F"></b></div>
@@ -124,6 +131,15 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <textarea id="groupVirtuesInput" rows="3" style="unicode-bidi:plaintext">فضائل العلم / Virtues of Learning:
 طلب العلم فريضة، وخيركم من تعلم العلم وعلمه.
 Seeking knowledge is a duty. The best of you learn and teach.</textarea>
+<!-- GROUP PASSWORD GATE - START -->
+<div class="groupPassBox" id="groupPassBox">
+<b id="groupPassTitle">🔑 أدخل كلمة المرور / Enter Password</b>
+<p id="groupPassHint" style="font-size:13px">المعلم: PIN الأول - Learner: First time create, next times use same</p>
+<input id="groupPassInput" type="password" placeholder="Password" style="text-align:center;font-size:18px">
+<button class="primary" id="groupPassBtn" onclick="checkGroupPassword()">فتح / Unlock 🔓</button>
+<p id="groupPassError" style="color:#DC2626;font-weight:800;display:none">Wrong Password</p>
+</div>
+<!-- GROUP PASSWORD GATE - END -->
 <div style="margin-top:12px;background:#0F2027;padding:14px;border-radius:12px;text-align:center;color:#fff">
 <b style="font-size:18px">Ihsaan<span style="color:#00C9A7;">Tech</span></b><br>
 <span style="font-size:12px;opacity:0.9">Web • Software • Mobile Apps</span><br>
@@ -210,7 +226,19 @@ Seeking knowledge is a duty. The best of you learn and teach.</textarea>
 <button class="closeBtn" onclick="closeDrawer()">Close</button>
 </div>
 <div id="noteMenu" class="noteMenu"></div>
-
+<!-- LINE TOOLBAR - START -->
+<div id="lineToolbar">
+<b>اجعله عنوان / Make Subheading</b><br>
+<button onclick="applyLineStyle('bold')" style="background:#fff;color:#111">B Bold</button>
+<button onclick="applyLineStyle('clear')" style="background:#fee2e2;color:#991b1b">✕ Clear</button><br><br>
+<div class="colorDot" style="background:#0D5C3F" onclick="applyLineStyle('#0D5C3F')"></div>
+<div class="colorDot" style="background:#DC2626" onclick="applyLineStyle('#DC2626')"></div>
+<div class="colorDot" style="background:#2563EB" onclick="applyLineStyle('#2563EB')"></div>
+<div class="colorDot" style="background:#D97706" onclick="applyLineStyle('#D97706')"></div>
+<div class="colorDot" style="background:#7C3AED" onclick="applyLineStyle('#7C3AED')"></div><br>
+<button onclick="hideLineToolbar()" style="background:transparent;color:#fff">Close</button>
+</div>
+<!-- LINE TOOLBAR - END -->
 <div id="chatFixed" class="chatFixed" style="display:none">
 <div class="chatHead"><span>💬 <span id="chatLessonName">الدرس</span> - <span id="chatCount">0</span></span><button onclick="toggleChat()">_ تصغير / تكبير</button></div>
 <div id="chatBody"><div class="chatMsgs" id="chatMsgs"></div>
