@@ -267,6 +267,77 @@ let learners=JSON.parse(localStorage.getItem('daftar_learners_'+_tid0)||localSto
 let pdfs=JSON.parse(localStorage.getItem('daftar_pdfs')||'[]');
 let chats=JSON.parse(localStorage.getItem('daftar_chats')||'{}');
 let role='learner',editingId=null,viewingId=null,pages=[''],historyStack=['home'],selectedStudents=[],unsubChat=null,unsubNotes=null;
+// ===== PATCH 4 START: GROUP PASS + LINE STYLE + UNDO/REDO =====
+let groupUnlocked=false;
+let undoStack=[], redoStack=[];
+let currentLineTarget={type:null,pageIndex:0,lineIndex:0,textarea:null};
+let longPressTimer=null;
+function getGroupPassKey(){
+  let tid=localStorage.getItem('daftar_teacherId')||'none';
+  if(user?.role==='admin') return 'daftar_pin_'+tid; // Teacher: FIRST PIN from login
+  return 'daftar_learner_pin_'+tid+'_'+(user?.id||user?.name||'learner'); // Learner: own
+}
+function updateGroupPassUI(){
+  let saved=localStorage.getItem(getGroupPassKey());
+  let title=document.getElementById('groupPassTitle'), hint=document.getElementById('groupPassHint'), btn=document.getElementById('groupPassBtn');
+  if(user?.role==='admin'){ title.textContent='🔑 Teacher PIN - PIN الأول'; hint.textContent='Use PIN you used first time at login'; btn.textContent='Unlock 🔓'; }
+  else if(!saved){ title.textContent='🔑 Create Your Password'; hint.textContent='First time: create, next times use same'; btn.textContent='Save & Enter ✅'; }
+  else { title.textContent='🔑 Enter Your Password'; hint.textContent='Use password you created first time'; btn.textContent='Unlock 🔓'; }
+  document.getElementById('groupPassInput').value=''; document.getElementById('groupPassError').style.display='none';
+}
+function checkGroupPassword(){
+  let val=document.getElementById('groupPassInput').value.trim(); if(!val) return alert('Enter password');
+  let key=getGroupPassKey(), saved=localStorage.getItem(key);
+  if(user?.role==='learner' && !saved){ localStorage.setItem(key,val); groupUnlocked=true; alert('Saved ✅ Next time use same: '+val); afterGroupUnlock(); return; }
+  if(val===saved){ groupUnlocked=true; document.getElementById('groupPassError').style.display='none'; afterGroupUnlock(); }
+  else { document.getElementById('groupPassError').style.display='block'; }
+}
+function afterGroupUnlock(){
+  document.getElementById('groupPassBox').style.display='none';
+  if(user?.role==='learner') checkApproval(true); else show('home');
+}
+function parseLine(raw){
+  if(!raw) return {bold:false,color:'',text:''};
+  if(raw.startsWith('@@')){ let parts=raw.split('@@'); let bold=parts.includes('B'); let c=parts.find(p=>p.startsWith('C:'))||''; return {bold,color:c.replace('C:',''),text:parts[parts.length-1]||''}; }
+  return {bold:false,color:'',text:raw};
+}
+function buildLine(bold,color,text){ if(!bold && !color) return text; let code='@@'; if(bold) code+='B@@'; if(color) code+='C:'+color+'@@'; return code+text; }
+function showLineToolbar(type,pageIndex,lineIndex,textarea){ currentLineTarget={type,pageIndex,lineIndex,textarea}; document.getElementById('lineToolbar').style.display='block'; }
+function hideLineToolbar(){ document.getElementById('lineToolbar').style.display='none'; }
+function applyLineStyle(style){
+  let t=currentLineTarget;
+  if(t.type==='editor'){
+    pushUndo(t.textarea.value);
+    let lines=t.textarea.value.split('\n'); let p=parseLine(lines[t.lineIndex]||'');
+    if(style==='bold') p.bold=!p.bold; else if(style==='clear'){p.bold=false;p.color='';} else {p.color=style;p.bold=true;}
+    lines[t.lineIndex]=buildLine(p.bold,p.color,p.text); t.textarea.value=lines.join('\n'); pages[t.pageIndex]=t.textarea.value; autoSave();
+  } else if(t.type==='view'){
+    let n=notes.find(x=>x.id===viewingId); if(!n) return;
+    let lines=(n.content||'').split('\n'); let p=parseLine(lines[t.lineIndex]||'');
+    if(style==='bold') p.bold=!p.bold; else if(style==='clear'){p.bold=false;p.color='';} else {p.color=style;p.bold=true;}
+    lines[t.lineIndex]=buildLine(p.bold,p.color,p.text); n.content=lines.join('\n'); saveAll(); syncNoteToFirebase(); renderViewPages();
+  }
+  hideLineToolbar(); alert('تم ✅');
+}
+function attachLongPressToTextarea(ta,pageIndex){
+  let sx=0,sy=0;
+  ta.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; longPressTimer=setTimeout(()=>{ let caret=ta.selectionStart||0; let line=ta.value.substring(0,caret).split('\n').length-1; showLineToolbar('editor',pageIndex,line,ta); if(navigator.vibrate) navigator.vibrate(80); },600); });
+  ta.addEventListener('touchend',()=>clearTimeout(longPressTimer));
+  ta.addEventListener('touchmove',e=>{ if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10) clearTimeout(longPressTimer); });
+  ta.addEventListener('contextmenu',e=>{ e.preventDefault(); let caret=ta.selectionStart||0; let line=ta.value.substring(0,caret).split('\n').length-1; showLineToolbar('editor',pageIndex,line,ta); });
+}
+function attachLongPressToViewLine(el,lineIndex){
+  let timer=null,sx=0,sy=0;
+  el.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; timer=setTimeout(()=>{ showLineToolbar('view',0,lineIndex,null); if(navigator.vibrate) navigator.vibrate(80); },600); });
+  el.addEventListener('touchend',()=>clearTimeout(timer));
+  el.addEventListener('touchmove',e=>{ if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10) clearTimeout(timer); });
+  el.addEventListener('contextmenu',e=>{ e.preventDefault(); showLineToolbar('view',0,lineIndex,null); });
+}
+// UNDO / REDO
+function pushUndo(val){ undoStack.push(val); if(undoStack.length>50) undoStack.shift(); redoStack=[]; }
+function undoEdit(){ let ta=document.querySelector('#pagesBox textarea'); if(!ta||!undoStack.length) return; redoStack.push(ta.value); ta.value=undoStack.pop(); pages[0]=ta.value; autoSave(); }
+function redoEdit(){ let ta=document.querySelector('#pagesBox textarea'); if(!ta||!redoStack.length) return; undoStack.push(ta.value); ta.value=redoStack.pop(); pages[0]=ta.value; autoSave(); }
+// ===== PATCH 4 END =====
 function saveAll(){
   let tid = localStorage.getItem('daftar_teacherId')||'none';
   localStorage.setItem('daftar_notes_'+tid, JSON.stringify(notes));
@@ -282,6 +353,7 @@ function uploadGroupPic(e){
 function openHowTo(){ document.getElementById('howToModal').style.display='flex'; }
 function closeHowTo(){ document.getElementById('howToModal').style.display='none'; }
 function saveGroupAndGo(){
+  if(!groupUnlocked){ alert('Enter password first'); document.getElementById('groupPassInput').focus(); return; }
   let g={name:document.getElementById('groupNameInput').value, virtues:document.getElementById('groupVirtuesInput').value};
   localStorage.setItem(getStorageKey('daftar_group'), JSON.stringify(g));
   // After group screen, go to approval/home
@@ -380,8 +452,13 @@ function renderSettings(){
   else document.getElementById('setLearnerTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';
 }
 function setRole(r){role=r;document.getElementById('btnLearner').classList.toggle('on',r==='learner');document.getElementById('btnAdmin').classList.toggle('on',r==='admin');document.getElementById('learnerFields').style.display=r==='learner'?'block':'none';document.getElementById('adminFields').style.display=r==='admin'?'block':'none';}
-function show(id){currentScreen=id; if(id==='groupScreen' && typeof updateGroupScreenForRole==='function') updateGroupScreenForRole(); updateTopbarAndDrawer(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();}function go(id){historyStack.push(id);show(id);}function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
-  let currentScreen='home';
+function show(id){
+  if((id==='home'||id==='editor'||id==='viewNote') && user && !groupUnlocked){ id='groupScreen'; updateGroupPassUI(); }
+  currentScreen=id; if(id==='groupScreen' && typeof updateGroupScreenForRole==='function') updateGroupScreenForRole(); updateTopbarAndDrawer(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();
+}
+function go(id){historyStack.push(id);show(id);}
+function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
+ let currentScreen='home';
 function updateTopbarAndDrawer(){
   let isAdmin = user?.role==='admin';
   let inEditor = (currentScreen==='editor');
@@ -409,7 +486,10 @@ function updateTopbarAndDrawer(){
   if(lb) lb.style.display = isAdmin ? 'flex' : 'none';
 }
 function goFromDrawer(id){ closeDrawer(); if(id==='settings') renderSettings(); if(id==='learners') renderLearners(); go(id); }
-setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');document.getElementById('groupNameInput').value=g.name||'';document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;let pic=localStorage.getItem(getStorageKey('daftar_groupPic'));if(pic)document.getElementById('groupPicPreview').src=pic;show('groupScreen');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
+setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');document.getElementById('groupNameInput').value=g.name||'';document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;let pic=localStorage.getItem(getStorageKey('daftar_groupPic'));if(pic)document.getElementById('groupPicPreview').src=pic;groupUnlocked=false;
+document.getElementById('groupPassBox').style.display='block';
+updateGroupPassUI();
+show('groupScreen');show('groupScreen');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
 function makeTeacherId(name, contact){
   let s = name + contact + '119955'; let h=0;
   for(let i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))>>>0 }
@@ -516,7 +596,8 @@ function learnerSaveWork(){
 async function shareLesson(){
   let n=notes.find(x=>x.id===viewingId||x.id===editingId);
   if(!n) return alert('Open a lesson first');
-  let text=n.title+'\n\n'+(n.content||'')+'\n\nDaftari - دفتري';
+  let clean=(n.content||'').replace(/@@.*?@@/g,'');
+  let text=n.title+'\n\n'+clean+'\n\nDaftari - دفتري';
   if(navigator.share){ try{ await navigator.share({title:n.title,text:text}); return; }catch(e){} }
   await navigator.clipboard.writeText(text);
   alert('Copied - For screenshot: Power + Volume Down');
@@ -526,7 +607,8 @@ function copyCurrentPage(i){
 }
 function copyLesson(){
   let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('Open a lesson first');
-  navigator.clipboard.writeText(n.title+'\n\n'+n.content); alert('Copied');
+  let clean=(n.content||'').replace(/@@.*?@@/g,'');
+navigator.clipboard.writeText(n.title+'\n\n'+clean); alert('Copied');
 }
 let currentFontSize = parseInt(localStorage.getItem('daftar_font')||'18');
 function changeFontStep(step){ let ns=currentFontSize+step; if(ns<12)ns=12; if(ns>40)ns=40; changeFont(ns); }
@@ -572,6 +654,7 @@ function splitPages(txt){let a=[];for(let i=0;i<txt.length;i+=500)a.push(txt.sub
 function renderPages(){
 let isLearner=user?.role==='learner';
   document.getElementById('pagesBox').innerHTML=pages.map((p,i)=>`<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${i+1} - A4</b><button onclick="copyCurrentPage(${i})" style="border:0;background:#dcfce7;padding:4px 8px;border-radius:8px">📋 نسخ هذه الصفحة</button><span>${p.length} / 500</span>${i>0 && !isLearner?`<button onclick="deletePage(${i})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr>${isLearner?`<div style="white-space:pre-wrap;line-height:1.8;font-size:17px;min-height:470px">${p.replace(/</g,'&lt;')}</div><div style="display:flex;gap:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button></div>`:`<textarea oninput="onPageInput(${i},this)" onpaste="setTimeout(()=>onPageInput(${i},this),50)" dir="auto" style="text-align:start;unicode-bidi:plaintext;font-size:${currentFontSize||18}px">${p.replace(/</g,'&lt;')}</textarea>`}</div>`).join('');
+  document.querySelectorAll('#pagesBox textarea').forEach((ta,idx)=> attachLongPressToTextarea(ta, idx));
   setTimeout(applyFontSize, 50);
 }
 function onPageInput(i,el){
@@ -618,15 +701,30 @@ function viewNote(id){
 }
 function renderViewPages(){
   let n=notes.find(x=>x.id===viewingId); if(!n) return;
-  let allPages=splitPages(n.content||'');
-  let isLearner=user?.role==='learner';
-  document.getElementById('vContent').innerHTML =
-  allPages.map((p,i)=>{
-    let dir = /[\u0600-\u06FF]/.test((p.trim()[0]||'')) ? 'rtl' : 'ltr';
-    return `<div dir="${dir}" style="background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:420px;white-space:pre-wrap;line-height:1.9;font-size:${currentFontSize}px;margin-bottom:10px;text-align:start;unicode-bidi:plaintext">${p.replace(/</g,'&lt;')||'صفحة فارغة'}<div style="text-align:center;color:#888;font-size:11px;margin-top:10px">--- صفحة ${i+1} / ${allPages.length} ---</div></div>`;
-  }).join('')
-    + (isLearner?`<div style="display:flex;gap:6px;margin-top:8px;position:sticky;bottom:0;background:#fff;padding:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button></div>`:'');
-  // FIX 1: Apply font size after rendering
+  let lines=(n.content||'').split('\n');
+  // Group lines into A4 pages - 500 chars per page, but never cut a line in half
+  let allPages=[]; let curLines=[]; let curLen=0; let globalIdx=0;
+  // We need to keep global line number for each line
+  let lineObjs=lines.map((raw,i)=>({raw, idx:i}));
+  lineObjs.forEach(lo=>{
+    let l=lo.raw.length+1;
+    if(curLen+l>500 && curLines.length>0){ allPages.push(curLines); curLines=[]; curLen=0; }
+    curLines.push(lo); curLen+=l;
+  });
+  if(curLines.length>0) allPages.push(curLines);
+  if(allPages.length===0) allPages=[[]];
+
+  document.getElementById('vContent').innerHTML = allPages.map((pageLines,pi)=>{
+    let inner=pageLines.map(lo=>{
+      let p=parseLine(lo.raw); let style='';
+      if(p.bold) style+='font-weight:900;font-size:'+(currentFontSize+4)+'px;';
+      if(p.color) style+='color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;';
+      return `<div class="vLine" data-line="${lo.idx}" style="${style}">${p.text.replace(/</g,'&lt;')||'&nbsp;'}</div>`;
+    }).join('');
+    if(!inner) inner='<div class="vLine">صفحة فارغة</div>';
+    return `<div style="background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:420px;margin-bottom:10px"><div style="text-align:center;color:#888;font-size:11px">--- صفحة ${pi+1} / ${allPages.length} ---</div>${inner}</div>`;
+  }).join('') + (user?.role==='learner'?`<div style="display:flex;gap:6px;margin-top:8px;position:sticky;bottom:0;background:#fff;padding:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button></div>`:'');
+  document.querySelectorAll('.vLine').forEach(el=> attachLongPressToViewLine(el, parseInt(el.getAttribute('data-line'))));
   setTimeout(applyFontSize, 50);
 }
 function changeViewPage(d){ let n=notes.find(x=>x.id===viewingId); let total=splitPages(n.content||'').length; viewPage=Math.max(0,Math.min(total-1,viewPage+d)); renderViewPages(); window.scrollTo(0,0); }
@@ -707,7 +805,7 @@ function stopReading(){
 function readAloudMale(){ readPdfAloud(); }
 async function readPdfAloud(){
   let txt='';
-  let n=notes.find(x=>x.id===viewingId||x.id===editingId); txt=n?n.content:'';
+  let n=notes.find(x=>x.id===viewingId||x.id===editingId); txt=n?n.content:''; txt=txt.replace(/@@.*?@@/g,'');
   if(!txt.trim()) return alert('لا يوجد نص - No text');
   stopReading();
   try{
@@ -751,7 +849,7 @@ function getChatId(){return editingId||viewingId||'general';}
 async function syncNoteToFirebase(){ if(!window._useFirebase||!window._db) return; try{ let n=notes.find(x=>x.id===editingId); if(!n) return; await window._fb.setDoc(window._fb.doc(window._db,"notes",n.id), {title:n.title,content:n.content,pinned:n.pinned,published:n.published,visibleTo:n.visibleTo,assignedAt:n.assignedAt||'',teacherId:localStorage.getItem('daftar_teacherId')||'',updatedAt:window._fb.serverTimestamp()}); }catch(e){} }
 function startChatListener(){ let id=getChatId(); if(unsubChat){try{unsubChat();}catch(e){} unsubChat=null;} if(window._useFirebase && window._db){ try{ let q=window._fb.query(window._fb.collection(window._db,"chats",id,"messages"), window._fb.orderBy("createdAt","asc")); unsubChat=window._fb.onSnapshot(q,(snap)=>{ let msgs=[]; snap.forEach(d=>{ let m=d.data(); msgs.push({id:d.id,sender:m.sender,type:m.type,text:m.text,audio:m.audio,time:m.time||''}); }); renderChatMsgs(msgs); }); return; }catch(e){} } renderChat(); }
 function renderChatMsgs(msgs){ document.getElementById('chatCount').textContent=msgs.length; document.getElementById('chatMsgs').innerHTML=msgs.map(m=>{let isMine=m.sender===user?.name; let dir = getDir(m.text||''); let align = dir==='rtl' ? 'right' : 'left'; if(m.type==='voice') return `<div class="msg ${isMine?'mine':'teacher'}" dir="rtl"><b>${m.sender}</b><br>🎙️ <button onclick="playChatVoiceData('${encodeURIComponent(m.audio||'')}')" style="background:#0D5C3F;color:#fff;border:0;padding:5px 10px;border-radius:20px">▶️ تشغيل</button><br><small>${m.time}</small></div>`; return `<div class="msg ${isMine?'mine':'teacher'}" dir="${dir}" style="text-align:${align}"><b>${m.sender}</b><br>${m.text}<br><small>${m.time}</small></div>`;}).join('')||'<p style="text-align:center;color:#888">ابدأ الدردشة</p>'; setTimeout(()=>{document.getElementById('chatMsgs').scrollTop=9999;},100); }
-function renderChat(){ let id=getChatId(); let msgs=chats[id]||[]; renderChatMsgs(msgs.map(m=>({...m}))); }
+function renderChat(){ let id=getChatId(); let msgs=chats[id]||[]; renderChatMsgs(msgs.map(m=>({...m})));
 async function pushChat(msg){ let id=getChatId(); if(window._useFirebase && window._db){ try{ await window._fb.addDoc(window._fb.collection(window._db,"chats",id,"messages"), {sender:user?.name||'ضيف',type:msg.type,text:msg.text||'',audio:msg.audio||'',time:new Date().toLocaleTimeString('ar'),createdAt:window._fb.serverTimestamp()}); return; }catch(e){} } if(!chats[id]) chats[id]=[]; chats[id].push({id:Date.now().toString(),sender:user?.name||'ضيف',time:new Date().toLocaleTimeString('ar'),...msg}); saveAll(); renderChat(); }
 function sendTextMsg(){let inp=document.getElementById('chatText');let txt=inp.value.trim();if(!txt)return;pushChat({type:'text',text:txt});inp.value='';}
 function playChatVoiceData(enc){ let a=new Audio(decodeURIComponent(enc)); a.play(); }
@@ -902,5 +1000,6 @@ document.getElementById('developerModal').addEventListener('click', function(e){
 <p style="background:#f1f5f9;padding:12px;border-radius:12px"><b>0785831666</b><br><button onclick="copySupportNumber('0785831666')" style="background:#0D5C3F;color:#fff;border:0;padding:8px 14px;border-radius:10px;margin-top:6px">📋 Copy</button></p>
 <button onclick="closeSupport()" style="width:100%;background:#0D5C3F;color:#fff;border:0;padding:11px;border-radius:12px;font-weight:800">Close</button>
 </div>
-</body>
+</div>
+</script></body>
 </html>
