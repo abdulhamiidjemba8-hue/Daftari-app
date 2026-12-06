@@ -651,12 +651,187 @@ document.addEventListener('click',closeNoteMenu);
 function newNote(){let t=prompt('اسم الدرس');if(!t)return;editingId=Date.now().toString();notes.unshift({id:editingId,title:t,content:'',pinned:false,published:false,visibleTo:[],createdAt:new Date().toISOString()});saveAll();syncNoteToFirebase();openEditor(editingId);}
 function openEditor(id){ if(user?.role==='learner'){ viewNote(id); return; } editingId=id;let n=notes.find(x=>x.id===id);document.getElementById('eTitle').value=n.title;pages=n.content?splitPages(n.content):[''];renderPages();document.getElementById('chatLessonName').textContent=n.title;show('editor');startChatListener(); }
 function splitPages(txt){let a=[];for(let i=0;i<txt.length;i+=500)a.push(txt.substring(i,i+500));return a.length?a:[''];}
+// ===== VISUAL EDITOR FIX - Replaces textarea =====
+// Textarea cannot show bold/color, so we use divs like View Page
+
+function getEditorLines(){
+  let allLines = [];
+  document.querySelectorAll('#pagesBox .editLine').forEach(el=>{
+    let bold = el.dataset.bold === '1';
+    let color = el.dataset.color || '';
+    let text = el.innerText.replace(/\n/g,'');
+    // Keep empty line
+    if(text === '' && !bold && !color){
+      allLines.push('');
+    } else {
+      allLines.push(buildLine(bold, color, text));
+    }
+  });
+  return allLines;
+}
+
 function renderPages(){
-let isLearner=user?.role==='learner';
-  document.getElementById('pagesBox').innerHTML=pages.map((p,i)=>`<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${i+1} - A4</b><button onclick="copyCurrentPage(${i})" style="border:0;background:#dcfce7;padding:4px 8px;border-radius:8px">📋 نسخ هذه الصفحة</button><span>${p.length} / 500</span>${i>0 && !isLearner?`<button onclick="deletePage(${i})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr>${isLearner?`<div style="white-space:pre-wrap;line-height:1.8;font-size:17px;min-height:470px">${p.replace(/</g,'&lt;')}</div><div style="display:flex;gap:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button></div>`:`<textarea oninput="onPageInput(${i},this)" onpaste="setTimeout(()=>onPageInput(${i},this),50)" dir="auto" style="text-align:start;unicode-bidi:plaintext;font-size:${currentFontSize||18}px">${p.replace(/</g,'&lt;')}</textarea>`}</div>`).join('');
-  document.querySelectorAll('#pagesBox textarea').forEach((ta,idx)=> attachLongPressToTextarea(ta, idx));
+  let isLearner = user?.role === 'learner';
+  let n = notes.find(x=>x.id===editingId);
+  let fullText = n ? (n.content || '') : pages.join('');
+  let allLines = fullText.split('\n');
+  // Group lines into pages, 500 chars per page, never cut a line
+  let allPages = [];
+  let cur = [], curLen = 0;
+  allLines.forEach(raw=>{
+    let l = raw.length + 1;
+    if(curLen + l > 500 && cur.length > 0){ allPages.push(cur); cur=[]; curLen=0; }
+    cur.push(raw); curLen += l;
+  });
+  if(cur.length > 0) allPages.push(cur);
+  if(allPages.length === 0) allPages = [['']];
+  // Keep pages in sync for autoSave
+  pages = allPages.map(p=>p.join('\n'));
+
+  document.getElementById('pagesBox').innerHTML = allPages.map((pageLines, pi)=>{
+    let inner = pageLines.map((raw, li)=>{
+      let p = parseLine(raw);
+      let style = '';
+      if(p.bold) style += 'font-weight:900;font-size:'+(currentFontSize+4)+'px;';
+      if(p.color) style += 'color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;';
+      let safe = (p.text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      if(isLearner){
+        return `<div class="vLine" style="${style}">${safe || '&nbsp;'}</div>`;
+      }
+      // Visual editable line - NO @@ codes shown
+      return `<div class="vLine editLine" contenteditable="true" data-bold="${p.bold?1:0}" data-color="${p.color||''}" data-page="${pi}" style="${style} min-height:28px; outline:none;" oninput="onVisualInput(this)" onkeydown="onVisualKey(event,this)">${safe || ''}</div>`;
+    }).join('');
+    return `<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${pi+1} - A4</b><span>${pageLines.join('\n').length} / 500</span>${pi>0 && !isLearner?`<button onclick="deletePage(${pi})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr>${inner}<div style="display:flex;gap:6px;margin-top:8px"><button class="secondary" onclick="addVisualLine(${pi})" style="flex:1">+ سطر جديد / New Line</button></div></div>`;
+  }).join('');
+
+  // Long-press on visual lines still opens toolbar
+  document.querySelectorAll('#pagesBox .editLine').forEach((el, idx)=>{
+    // Find global line index
+    let all = document.querySelectorAll('#pagesBox .editLine');
+    let globalIdx = Array.from(all).indexOf(el);
+    attachLongPressToViewLine(el, globalIdx);
+    // Fix toolbar type: we handle visual lines as 'editor-visual'
+    el.addEventListener('contextmenu', (e)=>{
+      e.preventDefault();
+      currentLineTarget = {type:'editor-visual', lineIndex:globalIdx, el:el};
+      document.getElementById('lineToolbar').style.display='block';
+    });
+  });
   setTimeout(applyFontSize, 50);
 }
+
+// When user types in visual line, save instantly - no re-render, no jump
+function onVisualInput(el){
+  // Update style live if user changed text only, style stays
+  autoSaveVisual();
+}
+
+function onVisualKey(e, el){
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    let next = document.createElement('div');
+    next.className = 'vLine editLine';
+    next.contentEditable = 'true';
+    next.dataset.bold = '0';
+    next.dataset.color = '';
+    next.style.minHeight = '28px';
+    next.style.outline = 'none';
+    next.setAttribute('oninput','onVisualInput(this)');
+    next.setAttribute('onkeydown','onVisualKey(event,this)');
+    el.after(next);
+    next.focus();
+    autoSaveVisual();
+  }
+  if(e.key === 'Backspace' && el.innerText === ''){
+    e.preventDefault();
+    let prev = el.previousElementSibling;
+    if(prev && prev.classList.contains('editLine')){
+      prev.focus();
+      // Move cursor to end
+      let r = document.createRange(); r.selectNodeContents(prev); r.collapse(false);
+      let s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    el.remove();
+    autoSaveVisual();
+  }
+}
+
+function addVisualLine(pageIndex){
+  let pageDivs = document.querySelectorAll('#pagesBox .a4');
+  let page = pageDivs[pageIndex];
+  if(!page) return;
+  let div = document.createElement('div');
+  div.className = 'vLine editLine';
+  div.contentEditable = 'true';
+  div.dataset.bold = '0';
+  div.dataset.color = '';
+  div.style.minHeight = '28px';
+  div.style.outline = 'none';
+  div.setAttribute('oninput','onVisualInput(this)');
+  div.setAttribute('onkeydown','onVisualKey(event,this)');
+  // Insert before the button row
+  let btnRow = page.querySelector('div[style*="display:flex"][style*="gap:6px"]');
+  if(btnRow) page.insertBefore(div, btnRow);
+  else page.appendChild(div);
+  div.focus();
+}
+
+function autoSaveVisual(){
+  let n = notes.find(x=>x.id===editingId);
+  if(!n) return;
+  let lines = getEditorLines();
+  n.content = lines.join('\n');
+  n.title = document.getElementById('eTitle').value;
+  pages = splitPages(n.content);
+  saveAll();
+  syncNoteToFirebase();
+}
+
+function autoSave(){
+  // Old autoSave called from title input - now use visual
+  if(document.querySelector('#pagesBox .editLine')){
+    autoSaveVisual();
+    return;
+  }
+  let n = notes.find(x=>x.id===editingId);
+  if(!n) return;
+  n.content = pages.join('');
+  n.title = document.getElementById('eTitle').value;
+  saveAll();
+  syncNoteToFirebase();
+}
+
+// Override applyLineStyle for visual editor
+let _oldApplyLineStyle = applyLineStyle;
+function applyLineStyle(style){
+  let t = currentLineTarget;
+  // Visual editor line
+  if(t.type === 'editor-visual' && t.el){
+    let el = t.el;
+    let bold = el.dataset.bold === '1';
+    let color = el.dataset.color || '';
+    if(style === 'bold') bold = !bold;
+    else if(style === 'clear'){ bold=false; color=''; }
+    else { color = style; bold = true; }
+    el.dataset.bold = bold ? '1' : '0';
+    el.dataset.color = color;
+    el.style.fontWeight = bold ? '900' : '400';
+    if(bold) el.style.fontSize = (currentFontSize+4)+'px';
+    else el.style.fontSize = currentFontSize+'px';
+    if(color){ el.style.color = color; el.style.borderRight = '4px solid '+color; el.style.paddingRight = '8px'; }
+    else { el.style.color=''; el.style.borderRight=''; el.style.paddingRight=''; }
+    autoSaveVisual();
+    hideLineToolbar();
+    alert('تم ✅');
+    return;
+  }
+  // Fallback to old logic for View Page
+  _oldApplyLineStyle(style);
+}
+
+// Disable old textarea helpers that break visual editor
+function onPageInput(){ return; }
+function attachLongPressToTextarea(){ return; }
 function onPageInput(i,el){
   // FIX: Join ALL pages first, then re-split once. No multiply.
   pages[i]=el.value;
