@@ -1256,5 +1256,414 @@ function attachLongPressToViewLine(el, lineIndex){
   el.addEventListener('contextmenu', e=>{ e.preventDefault(); showLineToolbar('view',0,lineIndex,null); });
 }
 </script>
+<script>
+// ===== FIX 3: Dir per line + Remove New Line + Per-line Font Size =====
+
+// 1. Per-line size storage: @@S:24@@ + @@B@@ + @@C:color@@
+function parseLineNew(raw){
+  if(!raw) return {bold:false,color:'',text:'',size:0};
+  if(raw.startsWith('@@')){
+    let parts=raw.split('@@');
+    let bold=parts.includes('B');
+    let c=parts.find(p=>p.startsWith('C:'))||'';
+    let s=parts.find(p=>p.startsWith('S:'))||'';
+    let size = s ? parseInt(s.replace('S:','')) : 0;
+    return {bold, color:c.replace('C:',''), text:parts[parts.length-1]||'', size:size};
+  }
+  return {bold:false,color:'',text:raw,size:0};
+}
+function buildLineNew(bold,color,text,size){
+  if(!bold && !color && !size) return text;
+  let code='@@';
+  if(bold) code+='B@@';
+  if(color) code+='C:'+color+'@@';
+  if(size) code+='S:'+size+'@@';
+  return code+text;
+}
+// Override old ones
+parseLine = parseLineNew;
+buildLine = buildLineNew;
+
+function getLineDir(text){
+  let t=(text||'').trim();
+  if(!t) return 'rtl';
+  let first=t[0];
+  // English / numbers / latin = left
+  if(/[A-Za-z0-9]/.test(first)) return 'ltr';
+  return 'rtl';
+}
+function applyDirToEl(el, text){
+  let d=getLineDir(text);
+  el.dir=d;
+  el.style.direction=d;
+  el.style.textAlign = d==='ltr' ? 'left' : 'right';
+  el.style.unicodeBidi='plaintext';
+}
+
+// 2. Override getEditorLines to keep per-line size
+function getEditorLines(){
+  let all=[];
+  document.querySelectorAll('#pagesBox .editLine').forEach(el=>{
+    let bold=el.dataset.bold==='1';
+    let color=el.dataset.color||'';
+    let size=parseInt(el.dataset.size||'0')||0;
+    let text=el.innerText.replace(/\n/g,'');
+    if(text==='' && !bold && !color && !size) all.push('');
+    else all.push(buildLineNew(bold,color,text,size));
+  });
+  return all;
+}
+
+// 3. Override renderPages: dir per line + NO New Line button
+function renderPages(){
+  let n=notes.find(x=>x.id===editingId);
+  let fullText=n ? (n.content||'') : pages.join('');
+  let allLines=fullText.split('\n');
+  let allPages=[]; let cur=[], curLen=0;
+  allLines.forEach(raw=>{
+    let l=raw.length+1;
+    if(curLen+l>500 && cur.length>0){ allPages.push(cur); cur=[]; curLen=0; }
+    cur.push(raw); curLen+=l;
+  });
+  if(cur.length>0) allPages.push(cur);
+  if(allPages.length===0) allPages=[['']];
+  pages=allPages.map(p=>p.join('\n'));
+
+  document.getElementById('pagesBox').innerHTML = allPages.map((pageLines, pi)=>{
+    let inner=pageLines.map((raw)=>{
+      let p=parseLineNew(raw);
+      let dir=getLineDir(p.text);
+      let align=dir==='ltr'?'left':'right';
+      let fs = p.size ? p.size : (p.bold ? currentFontSize+4 : currentFontSize);
+      let style='font-size:'+fs+'px;text-align:'+align+';direction:'+dir+';';
+      if(p.bold) style+='font-weight:900;';
+      if(p.color) style+='color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;';
+      if(dir==='ltr' && p.color) style+='border-right:none;border-left:4px solid '+p.color+';padding-left:8px;padding-right:8px;';
+      let safe=(p.text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      if(user?.role==='learner'){
+        return `<div class="vLine" dir="${dir}" style="${style}">${safe||'&nbsp;'}</div>`;
+      }
+      return `<div class="vLine editLine" contenteditable="true" dir="${dir}" data-bold="${p.bold?1:0}" data-color="${p.color||''}" data-size="${p.size||0}" data-page="${pi}" style="${style} min-height:28px; outline:none;" oninput="onVisualInput(this)" onkeydown="onVisualKey(event,this)">${safe||''}</div>`;
+    }).join('');
+    // NO New Line button anymore - Enter creates new line
+    return `<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${pi+1} - A4</b><span>${pageLines.join('\n').length} / 500</span>${pi>0?`<button onclick="deletePage(${pi})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr>${inner}</div>`;
+  }).join('');
+
+  document.querySelectorAll('#pagesBox .editLine').forEach((el, idx)=>{
+    let all=document.querySelectorAll('#pagesBox .editLine');
+    let globalIdx=Array.from(all).indexOf(el);
+    attachLongPressToViewLine(el, globalIdx);
+    el.addEventListener('contextmenu', (e)=>{
+      e.preventDefault();
+      currentLineTarget={type:'editor-visual', lineIndex:globalIdx, el:el};
+      document.getElementById('lineToolbar').style.display='block';
+    });
+  });
+  setTimeout(applyFontSize, 50);
+}
+
+// 4. Live direction while typing
+let _oldVisualInput2 = onVisualInput;
+function onVisualInput(el){
+  applyDirToEl(el, el.innerText);
+  _oldVisualInput2(el);
+}
+function onVisualKey(e, el){
+  if(e.key==='Enter'){
+    e.preventDefault();
+    let next=document.createElement('div');
+    next.className='vLine editLine';
+    next.contentEditable='true';
+    next.dataset.bold='0'; next.dataset.color=''; next.dataset.size='0';
+    next.style.minHeight='28px'; next.style.outline='none';
+    next.style.fontSize=currentFontSize+'px';
+    next.dir='rtl'; next.style.textAlign='right';
+    next.setAttribute('oninput','onVisualInput(this)');
+    next.setAttribute('onkeydown','onVisualKey(event,this)');
+    el.after(next);
+    next.focus();
+    autoSaveVisual();
+  }
+  if(e.key==='Backspace' && el.innerText===''){
+    e.preventDefault();
+    let prev=el.previousElementSibling;
+    if(prev && prev.classList.contains('editLine')){
+      prev.focus();
+      let r=document.createRange(); r.selectNodeContents(prev); r.collapse(false);
+      let s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    el.remove();
+    autoSaveVisual();
+  }
+}
+
+// 5. Per-line A- / A+ in toolbar
+function ensureLineSizeButtons(){
+  let tb=document.getElementById('lineToolbar');
+  if(!tb || document.getElementById('lineSizeRow')) return;
+  let div=document.createElement('div');
+  div.id='lineSizeRow';
+  div.style.margin='8px 0';
+  div.innerHTML=`<b>حجم هذا السطر فقط / This Line Size Only</b><br>
+  <button onclick="changeLineSize(-2)" style="background:#fff;color:#111">A- Smaller</button>
+  <button onclick="changeLineSize(2)" style="background:#fff;color:#111">A+ Bigger</button>
+  <button onclick="resetLineSize()" style="background:#fee2e2;color:#991b1b">Reset</button>
+  <div id="lineSizeLabel" style="font-size:12px;margin-top:4px"></div>`;
+  // Insert at top of toolbar
+  tb.insertBefore(div, tb.firstChild);
+}
+function changeLineSize(step){
+  let t=currentLineTarget;
+  if(!t || !t.el) return alert('Long-press a line first');
+  let el=t.el;
+  let cur=parseInt(el.dataset.size||'0')||0;
+  if(!cur) cur = el.dataset.bold==='1' ? currentFontSize+4 : currentFontSize;
+  let ns=cur+step;
+  if(ns<12) ns=12; if(ns>40) ns=40;
+  el.dataset.size=ns;
+  el.style.fontSize=ns+'px';
+  let lbl=document.getElementById('lineSizeLabel'); if(lbl) lbl.textContent='This line: '+ns+'px';
+  autoSaveVisual();
+}
+function resetLineSize(){
+  let t=currentLineTarget;
+  if(!t || !t.el) return;
+  t.el.dataset.size='0';
+  t.el.style.fontSize = t.el.dataset.bold==='1' ? (currentFontSize+4)+'px' : currentFontSize+'px';
+  autoSaveVisual();
+  hideLineToolbar();
+}
+// Show size buttons when toolbar opens
+let _oldShowToolbar = showLineToolbar;
+function showLineToolbar(type,pageIndex,lineIndex,textarea){
+  _oldShowToolbar(type,pageIndex,lineIndex,textarea);
+  ensureLineSizeButtons();
+  let t=currentLineTarget;
+  let lbl=document.getElementById('lineSizeLabel');
+  if(lbl && t.el){
+    let s=parseInt(t.el.dataset.size||'0')||0;
+    lbl.textContent = s ? 'This line: '+s+'px' : 'This line: Normal ('+currentFontSize+'px)';
+  }
+}
+// Also when editor-visual toolbar opens via contextmenu, ensure buttons
+document.addEventListener('click', function(e){
+  if(e.target.closest && e.target.closest('#lineToolbar')) ensureLineSizeButtons();
+});
+
+// 6. Override applyLineStyle to keep size when changing color/bold
+let _oldApplyVisual = applyLineStyle;
+function applyLineStyle(style){
+  let t=currentLineTarget;
+  if(t.type==='editor-visual' && t.el){
+    let el=t.el;
+    let bold=el.dataset.bold==='1';
+    let color=el.dataset.color||'';
+    let size=parseInt(el.dataset.size||'0')||0;
+    if(style==='bold') bold=!bold;
+    else if(style==='clear'){ bold=false; color=''; size=0; }
+    else { color=style; bold=true; }
+    el.dataset.bold=bold?'1':'0';
+    el.dataset.color=color;
+    el.dataset.size=size;
+    el.style.fontWeight=bold?'900':'400';
+    if(size) el.style.fontSize=size+'px';
+    else if(bold) el.style.fontSize=(currentFontSize+4)+'px';
+    else el.style.fontSize=currentFontSize+'px';
+    if(color){ el.style.color=color; el.style.borderRight='4px solid '+color; el.style.paddingRight='8px'; }
+    else { el.style.color=''; el.style.borderRight=''; el.style.paddingRight=''; }
+    autoSaveVisual();
+    hideLineToolbar();
+    alert('تم ✅');
+    return;
+  }
+  _oldApplyVisual(style);
+}
+
+// 7. View Page also needs dir per line
+let _oldRenderView = renderViewPages;
+function renderViewPages(){
+  _oldRenderView();
+  document.querySelectorAll('#vContent .vLine').forEach(el=>{
+    let txt=el.innerText||'';
+    let d=getLineDir(txt);
+    el.dir=d;
+    el.style.direction=d;
+    el.style.textAlign=d==='ltr'?'left':'right';
+  });
+}
+
+// 8. Fix global Size to NOT overwrite per-line size
+function applyFontSize(){
+  document.querySelectorAll('#pagesBox .editLine').forEach(t=>{
+    let s=parseInt(t.dataset.size||'0')||0;
+    if(s) t.style.fontSize=s+'px';
+    else if(t.dataset.bold==='1') t.style.fontSize=(currentFontSize+4)+'px';
+    else t.style.fontSize=currentFontSize+'px';
+  });
+  document.querySelectorAll('#pagesBox textarea').forEach(t=> t.style.fontSize=currentFontSize+'px');
+  let v=document.getElementById('vContent'); if(v) v.style.fontSize=currentFontSize+'px';
+}
+</script>
+<script>
+// ===== FINAL FIX: Keep per-line size in ChangeFont + Undo + View =====
+
+// 1. Global A+ / A- must NOT overwrite lines you already made bigger
+function changeFont(size){
+  currentFontSize = parseInt(size);
+  localStorage.setItem('daftar_font', size);
+  let lbl=document.getElementById('fontSizeLabel'); if(lbl) lbl.textContent='Size: '+size;
+  let lbl3=document.getElementById('fontSizeLabel2'); if(lbl3) lbl3.textContent='Size: '+size;
+  let lbl2=document.getElementById('fontSizeLabelLearner'); if(lbl2) lbl2.textContent=size;
+  let s2=document.getElementById('drawerFontLearner'); if(s2) s2.value=size;
+  document.querySelectorAll('#pagesBox .editLine').forEach(t=>{
+    let s=parseInt(t.dataset.size||'0')||0;
+    if(s) t.style.fontSize=s+'px'; // keep your line size
+    else if(t.dataset.bold==='1') t.style.fontSize=(currentFontSize+4)+'px';
+    else t.style.fontSize=currentFontSize+'px';
+  });
+  document.querySelectorAll('#pagesBox textarea').forEach(t=>{ t.style.fontSize=size+'px'; });
+  let v=document.getElementById('vContent'); if(v) v.style.fontSize=size+'px';
+  let slider=document.getElementById('drawerFont'); if(slider) slider.value=size;
+}
+
+// 2. Undo / Redo must keep size + direction
+function visualSnapshot(){
+  let lines=[];
+  document.querySelectorAll('#pagesBox .editLine').forEach(el=>{
+    lines.push({text:el.innerText, bold:el.dataset.bold||'0', color:el.dataset.color||'', size:el.dataset.size||'0'});
+  });
+  return JSON.stringify(lines);
+}
+function visualRestore(json){
+  try{
+    let lines=JSON.parse(json);
+    let els=document.querySelectorAll('#pagesBox .editLine');
+    if(els.length!==lines.length){
+      let n=notes.find(x=>x.id===editingId); if(n) renderPages();
+      els=document.querySelectorAll('#pagesBox .editLine');
+    }
+    els.forEach((el,i)=>{
+      if(!lines[i]) return;
+      el.innerText=lines[i].text;
+      el.dataset.bold=lines[i].bold;
+      el.dataset.color=lines[i].color;
+      el.dataset.size=lines[i].size||'0';
+      el.style.fontWeight=lines[i].bold==='1'?'900':'400';
+      let s=parseInt(lines[i].size||'0')||0;
+      if(s) el.style.fontSize=s+'px';
+      else if(lines[i].bold==='1') el.style.fontSize=(currentFontSize+4)+'px';
+      else el.style.fontSize=currentFontSize+'px';
+      if(lines[i].color){ el.style.color=lines[i].color; el.style.borderRight='4px solid '+lines[i].color; el.style.paddingRight='8px'; }
+      else { el.style.color=''; el.style.borderRight=''; el.style.paddingRight=''; }
+      applyDirToEl(el, lines[i].text);
+    });
+    autoSaveVisual();
+  }catch(e){}
+}
+
+// 3. View Page must respect per-line size + dir
+let _oldView2 = renderViewPages;
+function renderViewPages(){
+  let n=notes.find(x=>x.id===viewingId); if(!n) return;
+  let lines=(n.content||'').split('\n');
+  let allPages=[]; let curLines=[]; let curLen=0;
+  let lineObjs=lines.map((raw,i)=>({raw, idx:i}));
+  lineObjs.forEach(lo=>{
+    let l=lo.raw.length+1;
+    if(curLen+l>500 && curLines.length>0){ allPages.push(curLines); curLines=[]; curLen=0; }
+    curLines.push(lo); curLen+=l;
+  });
+  if(curLines.length>0) allPages.push(curLines);
+  if(allPages.length===0) allPages=[[]];
+  document.getElementById('vContent').innerHTML = allPages.map((pageLines,pi)=>{
+    let inner=pageLines.map(lo=>{
+      let p=parseLineNew(lo.raw);
+      let dir=getLineDir(p.text);
+      let align=dir==='ltr'?'left':'right';
+      let fs = p.size ? p.size : (p.bold ? currentFontSize+4 : currentFontSize);
+      let style='font-size:'+fs+'px;text-align:'+align+';direction:'+dir+';';
+      if(p.bold) style+='font-weight:900;';
+      if(p.color){
+        if(dir==='ltr') style+='color:'+p.color+';border-left:4px solid '+p.color+';padding-left:8px;';
+        else style+='color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;';
+      }
+      return `<div class="vLine" data-line="${lo.idx}" dir="${dir}" style="${style}">${(p.text||'').replace(/</g,'&lt;')||'&nbsp;'}</div>`;
+    }).join('');
+    if(!inner) inner='<div class="vLine">صفحة فارغة</div>';
+    return `<div style="background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:420px;margin-bottom:10px"><div style="text-align:center;color:#888;font-size:11px">--- صفحة ${pi+1} / ${allPages.length} ---</div>${inner}</div>`;
+  }).join('') + (user?.role==='learner'?`<div style="display:flex;gap:6px;margin-top:8px;position:sticky;bottom:0;background:#fff;padding:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button></div>`:'');
+  document.querySelectorAll('#vContent .vLine').forEach(el=> attachLongPressToViewLine(el, parseInt(el.getAttribute('data-line'))));
+}
+
+// 4. Make sure toolbar A- / A+ always appears, even on long-press
+let _origAttach = attachLongPressToViewLine;
+function attachLongPressToViewLine(el, lineIndex){
+  _origAttach(el, lineIndex);
+  // Extra listener just to show size buttons
+  el.addEventListener('touchstart', ()=>{ setTimeout(ensureLineSizeButtons, 650); });
+  el.addEventListener('contextmenu', ()=>{ setTimeout(ensureLineSizeButtons, 50); });
+}
+</script>
+<script>
+// ===== FIX READ ALOUD: English lines in English, Arabic lines in Arabic =====
+async function readPdfAloud(){
+  let n=notes.find(x=>x.id===viewingId||x.id===editingId);
+  let raw=n ? (n.content||'') : '';
+  if(!raw.trim()) return alert('لا يوجد نص - No text');
+  stopReading();
+
+  // 1. Split by lines, clean @@ codes with parseLineNew
+  let lines=[];
+  raw.split('\n').forEach(r=>{
+    let p = (typeof parseLineNew==='function') ? parseLineNew(r) : {text:r};
+    let t=(p.text||'').trim();
+    if(t) lines.push(t);
+  });
+  if(!lines.length) return alert('لا يوجد نص - No text');
+  let fullText = lines.join(' ');
+
+  try{
+    if(window.Capacitor?.Plugins?.TextToSpeech){
+      isReading=true;
+      // Capacitor can only take one lang, so speak line by line is not possible there.
+      // We speak whole text, phone will auto-detect per sentence
+      await window.Capacitor.Plugins.TextToSpeech.speak({ text: fullText.substring(0,3500), lang: /[\u0600-\u06FF]/.test(fullText) ? 'ar-SA' : 'en-US', rate: 0.9, pitch: 1.0, volume: 1.0, category: 'ambient' });
+      isReading=false; return;
+    }
+  }catch(e){}
+
+  if(!('speechSynthesis' in window)) return alert('افتح في Chrome');
+
+  // 2. Speak line by line - each line gets its own lang
+  let i=0; isReading=true;
+  function speakNext(){
+    if(!isReading || i>=lines.length){ isReading=false; return; }
+    let line=lines[i];
+    let isAr = /[\u0600-\u06FF]/.test(line);
+    // Split long line into sentences so it does not stop
+    let parts = line.match(/[^.!?،\n]{1,120}[.!?،\n]?/g) || [line];
+    let j=0;
+    function speakPart(){
+      if(!isReading){ return; }
+      if(j>=parts.length){ i++; speakNext(); return; }
+      let u=new SpeechSynthesisUtterance(parts[j]);
+      u.lang = isAr ? 'ar-SA' : 'en-US';
+      u.rate=0.95; u.pitch=1;
+      if(isAr){
+        let ar = maleVoices.find(v=>v.lang.includes('ar'));
+        if(ar) u.voice=ar;
+      } else {
+        let en = maleVoices.find(v=>v.lang.includes('en'));
+        if(en) u.voice=en;
+      }
+      u.onend=()=>{ j++; speakPart(); };
+      u.onerror=()=>{ j++; speakPart(); };
+      speechSynthesis.speak(u);
+    }
+    speakPart();
+  }
+  speakNext();
+}
+</script>
 </body>
 </html>
