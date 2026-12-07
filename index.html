@@ -3,1729 +3,267 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daftari - دفتري | دفتر أبوبكر</title>
-<link rel="icon" type="image/png" sizes="192x192" href="logo.png">
-<link rel="icon" type="image/png" sizes="512x512" href="logo.png">
-<link rel="apple-touch-icon" href="logo.png">
-<link rel="apple-touch-icon" sizes="180x180" href="logo.png">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="logo.png">
-<link rel="manifest" href="manifest.json">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Daftari">
-<link rel="shortcut icon" href="logo.png">
+<link rel="icon" href="logo.png"><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0D5C3F">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#f8fafc}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#f8fafc;padding-top:48px}
 button,input,textarea,select{font:inherit}button{cursor:pointer}
 #topbar{position:fixed;top:0;left:0;right:0;z-index:100}
-.top{position:relative;background:#0D5C3F;color:#fff;padding:8px;display:flex;gap:6px;align-items:center;direction:ltr}
-body{padding-top:48px}
-.top button{background:rgba(255,255,255,.2);border:0;color:#fff;padding:6px 10px;border-radius:10px;min-width:38px;text-align:center;font-size:18px}
+.top{background:#0D5C3F;color:#fff;padding:8px;display:flex;gap:6px;align-items:center;direction:ltr}
+.top button{background:rgba(255,255,255,.2);border:0;color:#fff;padding:6px 10px;border-radius:10px;min-width:38px;font-size:18px}
 .top b{flex:1;text-align:center}
 .screen{display:none;padding:10px;max-width:900px;margin:auto;padding-bottom:340px}.screen.on{display:block}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin:8px 0}
 input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin:4px 0;background:#fff}
 .primary{width:100%;background:#0D5C3F;color:#fff;border:0;padding:11px;border-radius:12px;font-weight:800}
 .secondary{background:#dcfce7;border:0;padding:7px 11px;border-radius:10px;color:#166534;font-weight:700;margin:2px;font-size:13px}
-.chip{flex:1;background:#e2e8f0;border:0;padding:10px;border-radius:10px;font-weight:800}
-.chip.on{background:#0D5C3F;color:#fff}
+.chip{flex:1;background:#e2e8f0;border:0;padding:10px;border-radius:10px;font-weight:800}.chip.on{background:#0D5C3F;color:#fff}
 .logo{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #0D5C3F;background:#fff;display:block;margin:auto}
 .titleBar{display:flex;gap:6px;align-items:center;background:#fff;padding:8px;border-radius:12px;border:1px solid #e2e8f0;position:sticky;top:48px;z-index:30}
 .titleBar input{flex:1;border:0;font-weight:800;font-size:18px;color:#0D5C3F;text-align:center;padding:6px;outline:none}
-.menuBtn{width:38px;height:38px;min-width:38px;border-radius:10px;border:0;background:#0D5C3F;color:#fff;font-size:20px}
-.drawerOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none}
-.drawerOverlay.on{display:block}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:280px;max-width:85%;background:#fff;z-index:51;padding:16px;box-shadow:-4px 0 20px rgba(0,0,0,.2);transform:translateX(100%);transition:.25s;overflow-y:auto}
-.drawer.on{transform:translateX(0)}
-.drawer h3{margin:0 0 12px;color:#0D5C3F;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
-.drawer .section{font-size:12px;color:#888;margin:12px 0 4px;font-weight:800}
-.drawer button{width:100%;text-align:right;padding:12px;border:0;background:#f1f5f9;border-radius:12px;margin:4px 0;font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:space-between}
-.drawer button.active{background:#dcfce7;color:#166534}
-.drawer label{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f1f5f9;border-radius:12px;margin:4px 0;font-weight:700}
-.drawer label input{width:auto}
-.drawer .closeBtn{background:#0D5C3F;color:#fff;text-align:center;justify-content:center;margin-top:10px}
-/* FIXED: Page does NOT slide inside itself */
-.a4{background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:520px;margin:10px 0;overflow:visible;position:relative;transform:none !important;transition:none !important}
-.a4 textarea{overflow:hidden;transform:none !important}
-#pagesBox{overflow:visible;transform:none !important}
-.a4{isolation:isolate}
-.a4 textarea{
-  border:0;min-height:470px;line-height:1.8;font-size:17px;width:100%;resize:none;outline:none;
-  unicode-bidi:plaintext;text-align:start;
-  -webkit-user-select:text;user-select:text;
-  -webkit-touch-callout:default;
-}
-#vContent{isolation:isolate;-webkit-user-select:text;user-select:text}
+.menuBtn{width:38px;height:38px;border-radius:10px;border:0;background:#0D5C3F;color:#fff;font-size:20px}
+.drawerOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none}.drawerOverlay.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:280px;max-width:85%;background:#fff;z-index:51;padding:16px;transform:translateX(100%);transition:.25s;overflow-y:auto}.drawer.on{transform:translateX(0)}
+.drawer button{width:100%;text-align:right;padding:12px;border:0;background:#f1f5f9;border-radius:12px;margin:4px 0;font-size:15px;font-weight:700}
+.drawer label{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f1f5f9;border-radius:12px;margin:4px 0;font-weight:700}.drawer label input{width:auto}
+.a4{background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:520px;margin:10px 0}
+.vLine{padding:6px 8px;border-radius:8px;min-height:28px;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start;outline:none}
 .noteRow{display:flex;align-items:center;gap:6px;padding:12px 8px;border-bottom:1px solid #eef2f7}
-.noteRow b{flex:1;font-size:17px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;unicode-bidi:plaintext;text-align:start}
-.noteRow .dots{font-size:20px;border:0;background:transparent;padding:4px 8px;cursor:pointer}
-.noteMenu{position:absolute;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:100;padding:4px;display:none;min-width:140px}
-.noteMenu.on{display:block}
-.noteMenu button{width:100%;border:0;background:transparent;text-align:right;padding:10px;border-radius:8px;font-size:14px}
-.noteMenu button:hover{background:#f1f5f9}
+.noteRow b{flex:1;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;unicode-bidi:plaintext;text-align:start}
+.noteRow .dots{font-size:20px;border:0;background:transparent;padding:4px 8px}
+.noteMenu{position:fixed;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:9999;padding:4px;display:none;min-width:140px}
+.noteMenu.on{display:block}.noteMenu button{width:100%;border:0;background:transparent;text-align:right;padding:10px;border-radius:8px}
 .chatFixed{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;z-index:25;max-width:900px;margin:auto}
 .chatHead{display:flex;justify-content:space-between;padding:5px 10px;background:#0D5C3F;color:#fff;font-weight:800;font-size:13px}
-.chatHead button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px}
+.chatHead button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:2px 8px}
 .chatMsgs{height:220px;overflow-y:auto;padding:8px;background:#f1f5f9;display:flex;flex-direction:column;gap:6px}
-.msg{max-width:85%;padding:7px 10px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;font-size:13px;unicode-bidi:plaintext;text-align:start}
-.msg.mine{background:#dcfce7;margin-right:auto}
-.msg.teacher{background:#fff;margin-left:auto}
-.chatInput{display:flex;gap:5px;padding:6px}
-.chatInput input{flex:1;padding:8px;unicode-bidi:plaintext}
-.chatInput button{width:40px;height:40px;border-radius:50%;border:0;font-size:18px}
-#vContent{unicode-bidi:plaintext;text-align:start}
-#eTitle{unicode-bidi:plaintext}
-/* NEW: LINE TOOLBAR + GROUP PASS */
+.msg{max-width:85%;padding:7px 10px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;font-size:13px;unicode-bidi:plaintext;text-align:start}.msg.mine{background:#dcfce7;margin-right:auto}
+.chatInput{display:flex;gap:5px;padding:6px}.chatInput input{flex:1}.chatInput button{width:40px;height:40px;border-radius:50%;border:0;font-size:18px}
 #lineToolbar{position:fixed;z-index:9999;background:#111827;color:#fff;padding:10px;border-radius:14px;display:none;width:290px;max-width:92vw;left:50%;transform:translateX(-50%);bottom:120px;text-align:center}
 #lineToolbar button{border:0;padding:10px 12px;border-radius:10px;font-weight:800}
-.colorDot{width:38px;height:38px;border-radius:50%;border:3px solid #fff;display:inline-block;margin:3px}
-.vLine{padding:6px 8px;border-radius:8px;min-height:28px;white-space:pre-wrap}
+.colorDot{width:38px;height:38px;border-radius:50%;border:3px solid #fff;display:inline-block;margin:3px;cursor:pointer}
 .groupPassBox{background:#FFF7ED;border:2px solid #F59E0B;padding:14px;border-radius:14px;margin-top:12px;text-align:center}
+#eTitle,#vContent{unicode-bidi:plaintext}
 @keyframes blink{0%{opacity:1}50%{opacity:0.2}100%{opacity:1}}
 </style>
 </head>
 <body>
-
 <div id="splash" class="screen on" style="text-align:center;padding-top:80px"><img src="logo.png" class="logo" onerror="this.style.display='none'"><h1>Daftari - دفتري</h1><p>دفتر أبوبكر</p><p>Loading...</p></div>
-
 <div id="loginScreen" class="screen"><div style="text-align:center"><img src="logo.png" class="logo" onerror="this.style.display='none'"><h2>Daftari - دفتري</h2></div>
 <div class="card"><div style="display:flex;gap:8px"><button class="chip on" id="btnLearner" onclick="setRole('learner')">متعلم</button><button class="chip" id="btnAdmin" onclick="setRole('admin')">المعلم</button></div>
 <div id="learnerFields"><input id="lName" placeholder="الاسم الكامل"><input id="lContact" placeholder="رقم التواصل"></div>
 <div id="adminFields" style="display:none"><input id="aName" placeholder="اسم المعلم"><input id="aPin" type="password" placeholder="كلمة المرور"></div>
 <button class="primary" onclick="doLogin()">دخول</button></div></div>
-
-<div id="topbar" style="display:none"><div class="top" dir="ltr"><button onclick="goBack()" title="Back">←</button><b id="pageName">Daftari</b><span id="userName" style="margin-right:auto"></span><button id="topSaveBtn" onclick="saveNote()" title="Save">💾</button><button id="topReadBtn" onclick="readAloudMale()" title="Read">🔊</button><button id="topTeachBtn" onclick="openTeach()" title="Teach">👨‍🏫</button></div></div>
-<div id="home" class="screen">
-<div class="card" id="pendingBox" style="background:#FFF7ED;display:none" onclick="openDrawer('home')"></div>
-<div class="card"><h3>دفاتري</h3><input id="searchNote" placeholder="ابحث..." oninput="renderNotes()"><div id="notesList" style="position:relative"></div><button class="primary" id="newNoteBtn" onclick="newNote()">+ ملاحظة جديدة</button></div></div>
-
-<div id="teachScreen" class="screen"><div class="card">
-<h3 id="teachTitle">تعليم</h3>
-<p id="teachCount" style="background:#dcfce7;padding:10px;border-radius:10px;text-align:center;font-weight:800">0 متعلم مختار / Selected</p>
-<input id="teachSearch" placeholder="ابحث عن متعلم... Search learner" oninput="renderTeachStudents()">
-<div style="display:flex;gap:6px">
-<button class="secondary" onclick="selectAllTeach(true)" style="flex:1">✅ اختيار الكل Select All</button>
-<button class="secondary" onclick="selectAllTeach(false)" style="flex:1">❌ إلغاء الكل Clear</button>
-</div>
-<div id="teachStudents"></div>
-<button class="primary" onclick="startTeaching()">ابدأ التعليم ▶️ Start Teaching</button>
-<button class="secondary" onclick="goBack()" style="width:100%;margin-top:6px">⬅️ رجوع Back</button>
-</div></div>
-<div id="editor" class="screen">
-<div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><input type="text" id="eTitle" placeholder="اسم الدرس" oninput="autoSave()"></div>
-<div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="undoEdit()" style="background:#fff;color:#0D5C3F;border:0;padding:8px 10px;border-radius:10px;font-weight:900">↩️ Undo</button>
-<button onclick="redoEdit()" style="background:#fff;color:#0D5C3F;border:0;padding:8px 10px;border-radius:10px;font-weight:900">↪️ Redo</button><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A- تصغير</button><b id="fontSizeLabel" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+ تكبير</button></div>
-<div id="pagesBox"></div></div>
-<div id="viewNote" class="screen">
-<div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><b id="vTitle" style="flex:1;text-align:center;color:#0D5C3F"></b></div>
-<div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A- تصغير</button><b id="fontSizeLabel2" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+ تكبير</button></div>
-<div style="display:flex;gap:6px"><button class="secondary" onclick="readAloudMale()" style="flex:1">🔊 اقرأ / Read</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button><button class="secondary" onclick="stopReading()" style="flex:1">⏹️ إيقاف Stop</button></div>
-<div class="card"><div id="vContent" style="white-space:pre-wrap;line-height:1.9;font-size:18px"></div></div></div>
+<div id="topbar" style="display:none"><div class="top" dir="ltr"><button onclick="goBack()">←</button><b id="pageName">Daftari</b><span id="userName" style="margin-right:auto"></span><button id="topSaveBtn" onclick="saveNote()">💾</button><button id="topReadBtn" onclick="readAloudMale()">🔊</button><button id="topTeachBtn" onclick="openTeach()">👨‍🏫</button></div></div>
+<div id="home" class="screen"><div class="card" id="pendingBox" style="background:#FFF7ED;display:none" onclick="goFromDrawer('learners')"></div><div class="card"><h3>دفاتري</h3><input id="searchNote" placeholder="ابحث..." oninput="renderNotes()"><div id="notesList"></div><button class="primary" id="newNoteBtn" onclick="newNote()">+ ملاحظة جديدة</button></div></div>
+<div id="teachScreen" class="screen"><div class="card"><h3>تعليم</h3><p id="teachCount" style="background:#dcfce7;padding:10px;border-radius:10px;text-align:center;font-weight:800">0 متعلم مختار</p><input id="teachSearch" placeholder="ابحث عن متعلم..." oninput="renderTeachStudents()"><div style="display:flex;gap:6px"><button class="secondary" onclick="selectAllTeach(true)" style="flex:1">✅ اختيار الكل</button><button class="secondary" onclick="selectAllTeach(false)" style="flex:1">❌ إلغاء الكل</button></div><div id="teachStudents"></div><button class="primary" onclick="startTeaching()">ابدأ التعليم ▶️</button><button class="secondary" onclick="goBack()" style="width:100%;margin-top:6px">⬅️ رجوع</button></div></div>
+<div id="editor" class="screen"><div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><input type="text" id="eTitle" placeholder="اسم الدرس" oninput="autoSaveVisual()"></div>
+<div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="undoEdit()" style="background:#fff;color:#0D5C3F;border:0;padding:8px 10px;border-radius:10px;font-weight:900">↩️ Undo</button><button onclick="redoEdit()" style="background:#fff;color:#0D5C3F;border:0;padding:8px 10px;border-radius:10px;font-weight:900">↪️ Redo</button><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A-</button><b id="fontSizeLabel" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+</button></div><div id="pagesBox"></div></div>
+<div id="viewNote" class="screen"><div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><b id="vTitle" style="flex:1;text-align:center;color:#0D5C3F"></b></div>
+<div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A-</button><b id="fontSizeLabel2" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+</button></div>
+<div style="display:flex;gap:6px"><button class="secondary" onclick="readAloudMale()" style="flex:1">🔊 اقرأ</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button><button class="secondary" onclick="stopReading()" style="flex:1">⏹️ إيقاف</button></div><div class="card"><div id="vContent" style="white-space:pre-wrap;line-height:1.9;font-size:18px"></div></div></div>
 <div id="waiting" class="screen"><div class="card" style="text-align:center;padding:30px"><div style="font-size:55px">⏳</div><h2 id="waitName">أهلا</h2><p>انتظر موافقة المعلم</p><button class="secondary" onclick="checkApproval()">تحديث</button></div></div>
-<div id="groupScreen" class="screen"><div class="card" style="text-align:center">
-<h2>مجموعتك / Your Group</h2>
-<img id="groupPicPreview" src="logo.png" class="logo" style="width:140px;height:140px">
-<input type="file" accept="image/*" onchange="uploadGroupPic(event)">
-<input id="groupNameInput" placeholder="اسم المجموعة / Group Name">
-<textarea id="groupVirtuesInput" rows="3" style="unicode-bidi:plaintext">فضائل العلم / Virtues of Learning:
-طلب العلم فريضة، وخيركم من تعلم العلم وعلمه.
-Seeking knowledge is a duty. The best of you learn and teach.</textarea>
-<!-- GROUP PASSWORD GATE - START -->
-<div class="groupPassBox" id="groupPassBox">
-<b id="groupPassTitle">🔑 أدخل كلمة المرور / Enter Password</b>
-<p id="groupPassHint" style="font-size:13px">المعلم: PIN الأول - Learner: First time create, next times use same</p>
-<input id="groupPassInput" type="password" placeholder="Password" style="text-align:center;font-size:18px">
-<button class="primary" id="groupPassBtn" onclick="checkGroupPassword()">فتح / Unlock 🔓</button>
-<p id="groupPassError" style="color:#DC2626;font-weight:800;display:none">Wrong Password</p>
-</div>
-<!-- GROUP PASSWORD GATE - END -->
-<div style="margin-top:12px;background:#0F2027;padding:14px;border-radius:12px;text-align:center;color:#fff">
-<b style="font-size:18px">Ihsaan<span style="color:#00C9A7;">Tech</span></b><br>
-<span style="font-size:12px;opacity:0.9">Web • Software • Mobile Apps</span><br>
-<span style="font-size:13px">0709157254 / 0785831666</span><br>
-<button onclick="openDeveloper()" style="background:#00C9A7;color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:800;margin-top:8px;width:100%">DEVELOPER - IhsaanTech</button>
-</div>
-<button class="primary" onclick="saveGroupAndGo()">Save & Continue</button>
-<button class="secondary" onclick="openHowTo()" style="width:100%;margin-top:6px">How to Use Daftar</button>
-</div></div>
-
-<div id="learners" class="screen"><div class="card">
-<h3>👥 المتعلمون / Learners</h3>
-<p style="background:#FFF7ED;padding:10px;border-radius:10px">⏳ المتعلمون يظهرون هنا تلقائيا عندما يسجلون بـ Teacher ID الخاص بك.<br>لا تكتبهم يدويا - حتى لا تخطئ في الاسم.<br>Learners appear here automatically when they register with your ID.</p>
-<div id="learnersList"></div>
-</div></div>
-
-<div id="settings" class="screen"><div class="card">
-<h3>⚙️ الإعدادات / Settings</h3>
-<p><b>الاسم:</b> <span id="setName"></span></p>
-<p><b>التواصل:</b> <span id="setContact"></span></p>
-<!-- TEACHER ONLY -->
-<div id="teacherSettingsOnly">
-<div style="background:#dcfce7;padding:14px;border-radius:12px;text-align:center">
-<p style="margin:0">Your Teacher ID - أعطه لمتعلميك</p>
-<h1 id="setTeacherId" style="color:#0D5C3F;margin:5px">T-000000</h1>
-<button class="secondary" onclick="copyTeacherId()">نسخ Copy ID</button>
-</div>
-<button class="primary" onclick="show('groupScreen')">تغيير صورة المجموعة Change Group Picture</button>
-<button class="secondary" onclick="changePIN()">🔑 تغيير PIN Change PIN</button>
-</div>
-
-<!-- BOTH - Name / Contact -->
-<button class="secondary" onclick="changeName()">✏️ تغيير الاسم Change Name</button>
-<button class="secondary" onclick="changeContact()">✏️ تغيير التواصل Change Contact</button>
-
-<!-- LEARNER ONLY -->
-<div id="learnerSettingsOnly" style="display:none;background:#FFF7ED;padding:14px;border-radius:12px;text-align:center">
-<p style="margin:0">معلمك / Your Teacher ID</p>
-<h1 id="setLearnerTeacherId" style="color:#0D5C3F;margin:5px">T-000000</h1>
-<p style="font-size:12px">أنت متعلم في هذه المجموعة<br>You are a learner in this group</p>
-</div>
-<div id="backupSection" style="border-top:1px solid #e2e8f0;margin-top:10px;padding-top:10px">
-<h3>💾 نسخة احتياطية / Backup - مهم عند تغيير الهاتف</h3>
-<button class="secondary" onclick="exportBackup()" style="width:100%">⬇️ تحميل نسخة Backup Download</button>
-<button class="secondary" onclick="document.getElementById('importFile').click()" style="width:100%">⬆️ استعادة نسخة Restore Backup</button>
-<input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
-<button class="secondary" onclick="restoreFromCloud()" style="width:100%">☁️ استعادة من السحابة Restore from Cloud</button>
-<p style="font-size:12px;color:#666">عند تغيير الهاتف: سجّل بنفس الاسم + نفس رقم التواصل، ثم اضغط استعادة من السحابة. ستعود ملاحظاتك.</p>
-</div>
-<button class="secondary" onclick="doLogout()" style="width:100%;background:#fee2e2;color:#991b1b">🚪 خروج Logout</button>
-<p>كل معلم له ID خاص. لا أحد يرى معلم آخر.<br>Each teacher has own ID. No one sees other teachers.</p>
-</div></div>
-
+<div id="groupScreen" class="screen"><div class="card" style="text-align:center"><h2>مجموعتك / Your Group</h2><img id="groupPicPreview" src="logo.png" class="logo" style="width:140px;height:140px"><input type="file" accept="image/*" onchange="uploadGroupPic(event)"><input id="groupNameInput" placeholder="اسم المجموعة"><textarea id="groupVirtuesInput" rows="3" style="unicode-bidi:plaintext">فضائل العلم / Virtues of Learning: طلب العلم فريضة، وخيركم من تعلم العلم وعلمه.</textarea>
+<div class="groupPassBox" id="groupPassBox"><b id="groupPassTitle">🔑 أدخل كلمة المرور</b><p id="groupPassHint" style="font-size:13px"></p><input id="groupPassInput" type="password" placeholder="Password" style="text-align:center;font-size:18px"><button class="primary" id="groupPassBtn" onclick="checkGroupPassword()">فتح / Unlock 🔓</button><p id="groupPassError" style="color:#DC2626;font-weight:800;display:none">Wrong Password</p></div>
+<div style="margin-top:12px;background:#0F2027;padding:14px;border-radius:12px;text-align:center;color:#fff"><b>Ihsaan<span style="color:#00C9A7;">Tech</span></b><br><span style="font-size:12px">Web • Software • Mobile Apps</span><br><span>0709157254 / 0785831666</span><br><button onclick="openDeveloper()" style="background:#00C9A7;color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:800;margin-top:8px;width:100%">DEVELOPER - IhsaanTech</button></div>
+<button class="primary" onclick="saveGroupAndGo()">Save & Continue</button><button class="secondary" onclick="openHowTo()" style="width:100%;margin-top:6px">How to Use Daftar</button></div></div>
+<div id="learners" class="screen"><div class="card"><h3>👥 المتعلمون / Learners</h3><p style="background:#FFF7ED;padding:10px;border-radius:10px">المتعلمون يظهرون هنا تلقائيا عندما يسجلون بـ Teacher ID الخاص بك.</p><div id="learnersList"></div></div></div>
+<div id="settings" class="screen"><div class="card"><h3>⚙️ الإعدادات</h3><p><b>الاسم:</b> <span id="setName"></span></p><p><b>التواصل:</b> <span id="setContact"></span></p>
+<div id="teacherSettingsOnly"><div style="background:#dcfce7;padding:14px;border-radius:12px;text-align:center"><p style="margin:0">Your Teacher ID</p><h1 id="setTeacherId" style="color:#0D5C3F;margin:5px">T-000000</h1><button class="secondary" onclick="copyTeacherId()">نسخ Copy ID</button></div><button class="primary" onclick="show('groupScreen')">تغيير صورة المجموعة</button><button class="secondary" onclick="changePIN()">🔑 تغيير PIN</button></div>
+<button class="secondary" onclick="changeName()">✏️ تغيير الاسم</button><button class="secondary" onclick="changeContact()">✏️ تغيير التواصل</button>
+<div id="learnerSettingsOnly" style="display:none;background:#FFF7ED;padding:14px;border-radius:12px;text-align:center"><p>معلمك / Your Teacher ID</p><h1 id="setLearnerTeacherId" style="color:#0D5C3F;margin:5px">T-000000</h1></div>
+<div id="backupSection" style="border-top:1px solid #e2e8f0;margin-top:10px;padding-top:10px"><h3>💾 نسخة احتياطية</h3><button class="secondary" onclick="exportBackup()" style="width:100%">⬇️ Backup Download</button><button class="secondary" onclick="document.getElementById('importFile').click()" style="width:100%">⬆️ Restore Backup</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)"><button class="secondary" onclick="restoreFromCloud()" style="width:100%">☁️ Restore from Cloud</button></div>
+<button class="secondary" onclick="doLogout()" style="width:100%;background:#fee2e2;color:#991b1b">🚪 خروج Logout</button></div></div>
 <div id="drawerOverlay" class="drawerOverlay" onclick="closeDrawer()"></div>
-<div id="drawer" class="drawer">
-<h3>☰ القائمة</h3>
-<div class="section">التنقل</div>
-<button onclick="goFromDrawer('home')">📓 دفاتري</button>
-<button id="drawerLearnersBtn" onclick="goFromDrawer('learners')">👥 المتعلمون</button>
-<button onclick="goFromDrawer('settings')">⚙️ الإعدادات</button>
-<div id="drawerTeacherSection">
-<div id="drawerTeacherLesson"><div class="section">الدرس الحالي - المعلم</div></div>
-<div id="drawerTeacherSettings">
-<label>👁️ نشر للمتعلم <input type="checkbox" id="drawerPublished" onchange="syncDrawerToEditor()"></label>
-<label>📌 تثبيت في الأعلى <input type="checkbox" id="drawerPinned" onchange="syncDrawerToEditor()"></label>
-<div class="section">الإعدادات</div>
-<label>حجم الخط <input type="range" id="drawerFont" min="12" max="32" value="18" oninput="changeFont(this.value)" style="width:120px"></label>
-<label>PIN <input id="drawerPin" placeholder="PIN جديد" style="width:80px"></label>
-<button onclick="changePin()">تغيير PIN</button>
-</div>
-</div>
-<div id="drawerLearnerSection" style="display:none">
-<div id="drawerLearnerLesson">
-<div class="section">Learner</div>
-<button id="drawerLearnerSaveBtn" onclick="learnerSaveWork()">Save My Work</button>
-<button onclick="copyLesson()">Copy Lesson</button>
-<div class="section">Font Size</div>
-<label>Font Size <span id="fontSizeLabelLearner">18</span> <input type="range" id="drawerFontLearner" min="12" max="32" value="18" oninput="changeFont(this.value)" style="width:100px"></label>
-</div>
-</div>
-<button onclick="doLogout()" style="background:#fee2e2;color:#991b1b">Logout</button>
-<button onclick="openDeveloper()" style="background:#0F2027;color:#fff;">DEVELOPER - IhsaanTech</button>
-<button onclick="openSupport()" style="background:#25D366;color:#fff;">💬 Support - WhatsApp</button>
-<button class="closeBtn" onclick="closeDrawer()">Close</button>
-</div>
+<div id="drawer" class="drawer"><h3>☰ القائمة</h3><button onclick="goFromDrawer('home')">📓 دفاتري</button><button id="drawerLearnersBtn" onclick="goFromDrawer('learners')">👥 المتعلمون</button><button onclick="goFromDrawer('settings')">⚙️ الإعدادات</button>
+<div id="drawerTeacherSection"><label>👁️ نشر للمتعلم <input type="checkbox" id="drawerPublished" onchange="syncDrawerToEditor()"></label><label>📌 تثبيت <input type="checkbox" id="drawerPinned" onchange="syncDrawerToEditor()"></label><label>حجم الخط <input type="range" id="drawerFont" min="12" max="32" value="18" oninput="changeFont(this.value)" style="width:120px"></label><label>PIN <input id="drawerPin" placeholder="PIN جديد" style="width:80px"></label><button onclick="changePin()">تغيير PIN</button></div>
+<div id="drawerLearnerSection" style="display:none"><button id="drawerLearnerSaveBtn" onclick="learnerSaveWork()">Save My Work</button><button onclick="copyLesson()">Copy Lesson</button><label>Font Size <span id="fontSizeLabelLearner">18</span> <input type="range" id="drawerFontLearner" min="12" max="32" value="18" oninput="changeFont(this.value)" style="width:100px"></label></div>
+<button onclick="doLogout()" style="background:#fee2e2;color:#991b1b">Logout</button><button onclick="openDeveloper()" style="background:#0F2027;color:#fff;">DEVELOPER - IhsaanTech</button><button onclick="openSupport()" style="background:#25D366;color:#fff;">💬 Support - WhatsApp</button><button onclick="closeDrawer()" style="background:#0D5C3F;color:#fff;text-align:center">Close</button></div>
 <div id="noteMenu" class="noteMenu"></div>
-<!-- LINE TOOLBAR - START -->
-<div id="lineToolbar">
-<b>اجعله عنوان / Make Subheading</b><br>
-<button onclick="applyLineStyle('bold')" style="background:#fff;color:#111">B Bold</button>
-<button onclick="applyLineStyle('clear')" style="background:#fee2e2;color:#991b1b">✕ Clear</button><br><br>
-<div class="colorDot" style="background:#0D5C3F" onclick="applyLineStyle('#0D5C3F')"></div>
-<div class="colorDot" style="background:#DC2626" onclick="applyLineStyle('#DC2626')"></div>
-<div class="colorDot" style="background:#2563EB" onclick="applyLineStyle('#2563EB')"></div>
-<div class="colorDot" style="background:#D97706" onclick="applyLineStyle('#D97706')"></div>
-<div class="colorDot" style="background:#7C3AED" onclick="applyLineStyle('#7C3AED')"></div><br>
-<button onclick="hideLineToolbar()" style="background:transparent;color:#fff">Close</button>
-</div>
-<!-- LINE TOOLBAR - END -->
-<div id="chatFixed" class="chatFixed" style="display:none">
-<div class="chatHead"><span>💬 <span id="chatLessonName">الدرس</span> - <span id="chatCount">0</span></span><button onclick="toggleChat()">_ تصغير / تكبير</button></div>
-<div id="chatBody"><div class="chatMsgs" id="chatMsgs"></div>
-<div id="recBar" style="display:none;padding:8px;background:#fee2e2;align-items:center;gap:8px">
-<span style="width:12px;height:12px;background:red;border-radius:50%;animation:blink 0.8s infinite"></span>
-<b id="recTimer" style="color:#991b1b">00:00</b>
-<span style="flex:1;text-align:center;font-size:12px;color:#991b1b">🔴 يسجل... اسحب للإلغاء ←</span>
-<button onclick="cancelVoice()" style="background:#fff;border:1px solid red;color:red;padding:6px 12px;border-radius:20px">✕ إلغاء</button>
-</div>
-<div class="chatInput"><input id="chatText" placeholder="اكتب..." oninput="autoDir(this)"><button onclick="sendTextMsg()" style="background:#0D5C3F;color:#fff">➤</button><button id="recBtn" onclick="toggleChatVoice()" style="background:#dc2626;color:#fff">🎙️</button></div>
-<div id="recStatus" style="padding:2px;text-align:center;font-size:11px;color:#166534"></div></div>
-</div>
+<div id="lineToolbar"><b>اجعله عنوان / Make Subheading</b><br><button onclick="applyLineStyle('bold')" style="background:#fff;color:#111">B Bold</button><button onclick="applyLineStyle('clear')" style="background:#fee2e2;color:#991b1b">✕ Clear</button><br><br><div class="colorDot" style="background:#0D5C3F" onclick="applyLineStyle('#0D5C3F')"></div><div class="colorDot" style="background:#DC2626" onclick="applyLineStyle('#DC2626')"></div><div class="colorDot" style="background:#2563EB" onclick="applyLineStyle('#2563EB')"></div><div class="colorDot" style="background:#D97706" onclick="applyLineStyle('#D97706')"></div><div class="colorDot" style="background:#7C3AED" onclick="applyLineStyle('#7C3AED')"></div><br><button onclick="hideLineToolbar()" style="background:transparent;color:#fff">Close</button></div>
+<div id="chatFixed" class="chatFixed" style="display:none"><div class="chatHead"><span>💬 <span id="chatLessonName">الدرس</span> - <span id="chatCount">0</span></span><button onclick="toggleChat()">_ تصغير</button></div><div id="chatBody"><div class="chatMsgs" id="chatMsgs"></div>
+<div id="recBar" style="display:none;padding:8px;background:#fee2e2;align-items:center;gap:8px"><span style="width:12px;height:12px;background:red;border-radius:50%;animation:blink 0.8s infinite"></span><b id="recTimer" style="color:#991b1b">00:00</b><span style="flex:1;text-align:center;font-size:12px;color:#991b1b">🔴 يسجل...</span><button onclick="cancelVoice()" style="background:#fff;border:1px solid red;color:red;padding:6px 12px;border-radius:20px">✕ إلغاء</button></div>
+<div class="chatInput"><input id="chatText" placeholder="اكتب..."><button onclick="sendTextMsg()" style="background:#0D5C3F;color:#fff">➤</button><button id="recBtn" onclick="toggleChatVoice()" style="background:#dc2626;color:#fff">🎙️</button></div><div id="recStatus" style="padding:2px;text-align:center;font-size:11px;color:#166534"></div></div></div>
+<div id="howToModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:15px"><div style="background:#fff;border-radius:20px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;padding:20px"><h2 style="text-align:center;color:#0D5C3F">How to Use Daftar</h2><p><b>Teacher:</b> Register, copy Teacher ID, approve learners, create lesson, long-press line to make bold/color, Teach -> choose learners.</p><p><b>Learner:</b> Register with Teacher ID, wait approval, open lesson, read, copy, share.</p><p><b>Sharing:</b> Share as text. For picture: screenshot Power + Volume Down. No PDF.</p><p style="text-align:center;background:#f1f5f9;padding:10px;border-radius:10px"><b>Support IhsaanTech</b><br>0709157254 / 0785831666</p><button onclick="closeHowTo()" style="width:100%;background:#0D5C3F;color:#fff;border:0;padding:11px;border-radius:12px;font-weight:800">Close</button></div></div>
+<div id="developerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:15px"><div style="background:#fff;border-radius:20px;max-width:400px;width:100%;overflow:hidden;text-align:center"><div style="background:linear-gradient(135deg,#0F2027,#2C5364);padding:20px;color:#fff"><h2 style="margin:0">Ihsaan<span style="color:#00C9A7;">Tech</span></h2><p style="margin:5px 0 0;font-size:13px">Web • Software • Mobile Apps</p></div><div style="padding:20px"><p>Need Website, Software or Mobile App? <b>We Build It For You.</b></p><p>📞 0709157254<br>📞 0785831666</p><a href="tel:0709157254" style="display:block;background:#00C9A7;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-weight:bold;margin-bottom:10px">📞 CALL NOW</a><a href="https://wa.me/256709157254?text=Assalamu Alaikum IhsaanTech, I need a Website / App" target="_blank" style="display:block;background:#25D366;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-weight:bold;margin-bottom:10px">💬 WHATSAPP</a><button onclick="closeDeveloper()" style="background:none;border:none;color:#888">Close ✕</button></div></div></div>
+<div id="supportModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:15px"><div style="background:#fff;border-radius:20px;max-width:360px;width:100%;padding:20px;text-align:center"><h2 style="color:#0D5C3F;margin:0">💬 Support IhsaanTech</h2><p><b>0709157254</b><br><button onclick="copySupportNumber('0709157254')" style="background:#0D5C3F;color:#fff;border:0;padding:8px 14px;border-radius:10px;margin-top:6px">📋 Copy</button></p><p><b>0785831666</b><br><button onclick="copySupportNumber('0785831666')" style="background:#0D5C3F;color:#fff;border:0;padding:8px 14px;border-radius:10px;margin-top:6px">📋 Copy</button></p><button onclick="closeSupport()" style="width:100%;background:#0D5C3F;color:#fff;border:0;padding:11px;border-radius:12px;font-weight:800">Close</button></div></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, collection, addDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {apiKey: "AIzaSyA7GfN9G6FAnlz-ygZXTjexnddxEiIYNg8",authDomain: "daftar-abubakar.firebaseapp.com",projectId: "daftar-abubakar",storageBucket: "daftar-abubakar.firebasestorage.app",messagingSenderId: "843986289649",appId: "1:843986289649:web:693c6f1c9ccc9990263a50"};
-try{ const app=initializeApp(firebaseConfig); const db=getFirestore(app); window._db=db; window._useFirebase=true; window._fb={doc,setDoc,getDoc,getDocs,deleteDoc,onSnapshot,collection,addDoc,query,orderBy,serverTimestamp}; }catch(e){}
+try{ const app=initializeApp(firebaseConfig); const db=getFirestore(app); window._db=db; window._useFirebase=true; window._fb={doc,setDoc,getDoc,getDocs,deleteDoc,onSnapshot,collection,addDoc,query,orderBy,serverTimestamp}; }catch(e){ window._useFirebase=false; }
 </script>
-
 <script>
+// ===== STATE - ONCE =====
 let user=JSON.parse(localStorage.getItem('daftar_user')||'null');
 let _tid0=localStorage.getItem('daftar_teacherId')||'none';
 let notes=JSON.parse(localStorage.getItem('daftar_notes_'+_tid0)||localStorage.getItem('daftar_notes')||'[]');
 let learners=JSON.parse(localStorage.getItem('daftar_learners_'+_tid0)||localStorage.getItem('daftar_learners')||'[]');
-let pdfs=JSON.parse(localStorage.getItem('daftar_pdfs')||'[]');
 let chats=JSON.parse(localStorage.getItem('daftar_chats')||'{}');
-let role='learner',editingId=null,viewingId=null,pages=[''],historyStack=['home'],selectedStudents=[],unsubChat=null,unsubNotes=null;
-// ===== PATCH 4 START: GROUP PASS + LINE STYLE + UNDO/REDO =====
-let groupUnlocked=false;
-let undoStack=[], redoStack=[];
-let currentLineTarget={type:null,pageIndex:0,lineIndex:0,textarea:null};
-let longPressTimer=null;
-function getGroupPassKey(){
-  let tid=localStorage.getItem('daftar_teacherId')||'none';
-  if(user?.role==='admin') return 'daftar_pin_'+tid; // Teacher: FIRST PIN from login
-  return 'daftar_learner_pin_'+tid+'_'+(user?.id||user?.name||'learner'); // Learner: own
-}
-function updateGroupPassUI(){
-  let saved=localStorage.getItem(getGroupPassKey());
-  let title=document.getElementById('groupPassTitle'), hint=document.getElementById('groupPassHint'), btn=document.getElementById('groupPassBtn');
-  if(user?.role==='admin'){ title.textContent='🔑 Teacher PIN - PIN الأول'; hint.textContent='Use PIN you used first time at login'; btn.textContent='Unlock 🔓'; }
-  else if(!saved){ title.textContent='🔑 Create Your Password'; hint.textContent='First time: create, next times use same'; btn.textContent='Save & Enter ✅'; }
-  else { title.textContent='🔑 Enter Your Password'; hint.textContent='Use password you created first time'; btn.textContent='Unlock 🔓'; }
-  document.getElementById('groupPassInput').value=''; document.getElementById('groupPassError').style.display='none';
-}
-function checkGroupPassword(){
-  let val=document.getElementById('groupPassInput').value.trim(); if(!val) return alert('Enter password');
-  let key=getGroupPassKey(), saved=localStorage.getItem(key);
-  if(user?.role==='learner' && !saved){ localStorage.setItem(key,val); groupUnlocked=true; alert('Saved ✅ Next time use same: '+val); afterGroupUnlock(); return; }
-  if(val===saved){ groupUnlocked=true; document.getElementById('groupPassError').style.display='none'; afterGroupUnlock(); }
-  else { document.getElementById('groupPassError').style.display='block'; }
-}
-function afterGroupUnlock(){
-  document.getElementById('groupPassBox').style.display='none';
-  if(user?.role==='learner') checkApproval(true); else show('home');
-}
-function parseLine(raw){
-  if(!raw) return {bold:false,color:'',text:''};
-  if(raw.startsWith('@@')){ let parts=raw.split('@@'); let bold=parts.includes('B'); let c=parts.find(p=>p.startsWith('C:'))||''; return {bold,color:c.replace('C:',''),text:parts[parts.length-1]||''}; }
-  return {bold:false,color:'',text:raw};
-}
-function buildLine(bold,color,text){ if(!bold && !color) return text; let code='@@'; if(bold) code+='B@@'; if(color) code+='C:'+color+'@@'; return code+text; }
-function showLineToolbar(type,pageIndex,lineIndex,textarea){ currentLineTarget={type,pageIndex,lineIndex,textarea}; document.getElementById('lineToolbar').style.display='block'; }
-function hideLineToolbar(){ document.getElementById('lineToolbar').style.display='none'; }
-function applyLineStyle(style){
-  let t=currentLineTarget;
-  if(t.type==='editor'){
-    pushUndo(t.textarea.value);
-    let lines=t.textarea.value.split('\n'); let p=parseLine(lines[t.lineIndex]||'');
-    if(style==='bold') p.bold=!p.bold; else if(style==='clear'){p.bold=false;p.color='';} else {p.color=style;p.bold=true;}
-    lines[t.lineIndex]=buildLine(p.bold,p.color,p.text); t.textarea.value=lines.join('\n'); pages[t.pageIndex]=t.textarea.value; autoSave();
-  } else if(t.type==='view'){
-    let n=notes.find(x=>x.id===viewingId); if(!n) return;
-    let lines=(n.content||'').split('\n'); let p=parseLine(lines[t.lineIndex]||'');
-    if(style==='bold') p.bold=!p.bold; else if(style==='clear'){p.bold=false;p.color='';} else {p.color=style;p.bold=true;}
-    lines[t.lineIndex]=buildLine(p.bold,p.color,p.text); n.content=lines.join('\n'); saveAll(); syncNoteToFirebase(); renderViewPages();
-  }
-  hideLineToolbar(); alert('تم ✅');
-}
-function attachLongPressToTextarea(ta,pageIndex){
-  let sx=0,sy=0;
-  ta.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; longPressTimer=setTimeout(()=>{ let caret=ta.selectionStart||0; let line=ta.value.substring(0,caret).split('\n').length-1; showLineToolbar('editor',pageIndex,line,ta); if(navigator.vibrate) navigator.vibrate(80); },600); });
-  ta.addEventListener('touchend',()=>clearTimeout(longPressTimer));
-  ta.addEventListener('touchmove',e=>{ if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10) clearTimeout(longPressTimer); });
-  ta.addEventListener('contextmenu',e=>{ e.preventDefault(); let caret=ta.selectionStart||0; let line=ta.value.substring(0,caret).split('\n').length-1; showLineToolbar('editor',pageIndex,line,ta); });
-}
-function attachLongPressToViewLine(el,lineIndex){
-  let timer=null,sx=0,sy=0;
-  el.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; timer=setTimeout(()=>{ showLineToolbar('view',0,lineIndex,null); if(navigator.vibrate) navigator.vibrate(80); },600); });
-  el.addEventListener('touchend',()=>clearTimeout(timer));
-  el.addEventListener('touchmove',e=>{ if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10) clearTimeout(timer); });
-  el.addEventListener('contextmenu',e=>{ e.preventDefault(); showLineToolbar('view',0,lineIndex,null); });
-}
-// UNDO / REDO
-function pushUndo(val){ undoStack.push(val); if(undoStack.length>50) undoStack.shift(); redoStack=[]; }
-function undoEdit(){ alert('Undo is disabled in visual editor for now - use Backspace'); }
-function redoEdit(){ alert('Redo is disabled in visual editor for now'); }
-// ===== PATCH 4 END =====
-function saveAll(){
-  let tid = localStorage.getItem('daftar_teacherId')||'none';
-  localStorage.setItem('daftar_notes_'+tid, JSON.stringify(notes));
-  localStorage.setItem('daftar_learners_'+tid, JSON.stringify(learners));
-  localStorage.setItem('daftar_pdfs_'+tid, JSON.stringify(pdfs));
-  localStorage.setItem('daftar_chats', JSON.stringify(chats));
-  localStorage.setItem('daftar_notes', JSON.stringify(notes));
-}
-function uploadGroupPic(e){
-  let f=e.target.files[0]; if(!f) return;
-  let r=new FileReader(); r.onload=()=>{ document.getElementById('groupPicPreview').src=r.result; localStorage.setItem(getStorageKey('daftar_groupPic'), r.result); }; r.readAsDataURL(f);
-}
-function openHowTo(){ document.getElementById('howToModal').style.display='flex'; }
-function closeHowTo(){ document.getElementById('howToModal').style.display='none'; }
-function saveGroupAndGo(){
-  if(!groupUnlocked){ alert('Enter password first'); document.getElementById('groupPassInput').focus(); return; }
-  let g={name:document.getElementById('groupNameInput').value, virtues:document.getElementById('groupVirtuesInput').value};
-  localStorage.setItem(getStorageKey('daftar_group'), JSON.stringify(g));
-  // After group screen, go to approval/home
-  if(user?.role==='learner') checkApproval(true);
-  else show('home');
-}
-function updateGroupScreenForRole(){ let isAdmin=user?.role==='admin'; let f=document.querySelector('#groupScreen input[type=file]'); if(f) f.style.display=isAdmin?'block':'none'; document.getElementById('groupNameInput').disabled=!isAdmin; document.getElementById('groupVirtuesInput').disabled=!isAdmin; updateGroupPassUI(); }
-function copyTeacherId(){ let id=localStorage.getItem('daftar_teacherId'); navigator.clipboard.writeText(id); alert('Copied: '+id); }
-// BACKUP / RESTORE - NEW
-function exportBackup(){
-  let data={user:user,teacherId:localStorage.getItem('daftar_teacherId'),notes:notes,learners:learners,exportedAt:new Date().toISOString()};
-  let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Daftari-Backup-'+(user?.name||'backup')+'.json'; a.click();
-}
-function importBackup(e){
-  let f=e.target.files[0]; if(!f) return;
-  let r=new FileReader(); r.onload=()=>{ try{ let d=JSON.parse(r.result); if(d.notes) notes=d.notes; if(d.learners) learners=d.learners; if(d.teacherId) localStorage.setItem('daftar_teacherId',d.teacherId); saveAll(); renderNotes(); alert('تم الاستعادة ✅ Restored '+notes.length+' notes'); }catch(err){ alert('ملف غير صالح'); } }; r.readAsText(f);
-}
-async function restoreFromCloud(){
-  if(!window._useFirebase||!window._db) return alert('لا يوجد انترنت - No internet');
-  try{
-    let q=window._fb.query(window._fb.collection(window._db,"notes"));
-    let snap=await window._fb.getDocs(q);
-    let cloud=[]; snap.forEach(d=>{ let v=d.data(); if(v.teacherId && v.teacherId!==localStorage.getItem('daftar_teacherId')) return; if(!v.teacherId) return; cloud.push({id:d.id,title:v.title||'',content:v.content||'',pinned:!!v.pinned,published:!!v.published,visibleTo:v.visibleTo||[],assignedAt:v.assignedAt||'',createdAt:new Date().toISOString()}); });
-    if(!cloud.length) return alert('لا ملاحظات في السحابة - No cloud notes');
-    // Merge, keep cloud version if same id
-    let map={}; notes.forEach(n=>map[n.id]=n); cloud.forEach(n=>map[n.id]=n); notes=Object.values(map);
-    saveAll(); renderNotes(); alert('تمت الاستعادة من السحابة ✅ '+cloud.length+' notes');
-  }catch(e){ alert('فشل الاستعادة - Try again'); }
-}
-// --- JEMBA DEV PANEL ---
-function showDevPanel(){
-  // Jemba sees ALL groups - no teacher filter
-  show('home');
-  let box=document.getElementById('pendingBox');
-  box.style.display='block';
-  box.innerHTML=`<h3>👑 JEMBA DEV MODE - All Groups</h3><div id="devGroups"></div>`;
-  loadAllGroups();
-}
-async function loadAllGroups(){
-  let html='';
-  // Local groups
-  let keys=Object.keys(localStorage).filter(k=>k.startsWith('daftar_group_'));
-  keys.forEach(k=>{
-    let g=JSON.parse(localStorage.getItem(k)||'{}');
-    html+=`<div class="card"><b>${g.name||k}</b><br>
-    <button class="secondary" onclick="deleteGroup('${k}')">🗑️ Delete Group</button>
-    <button class="secondary" onclick="disableGroup('${k}')">🚫 Disable Group</button></div>`;
-  });
-  // Firebase groups - all teachers
-  if(window._useFirebase && window._db){
-    try{
-      let snap=await window._fb.getDocs(window._fb.collection(window._db,"notes"));
-      let tids=new Set(); snap.forEach(d=>{ if(d.data().teacherId) tids.add(d.data().teacherId); });
-      tids.forEach(tid=>{
-        html+=`<div class="card"><b>Teacher: ${tid}</b><br>
-        <button class="secondary" onclick="deleteTeacherGroup('${tid}')">🗑️ Delete This Teacher Group</button>
-        <button class="secondary" onclick="disableTeacherGroup('${tid}')">🚫 Disable Group</button></div>`;
-      });
-    }catch(e){}
-  }
-  document.getElementById('devGroups').innerHTML=html||'No groups yet';
-}
-function deleteGroup(key){ if(!confirm('Delete this group?'))return; localStorage.removeItem(key); localStorage.removeItem(key.replace('daftar_group','daftar_notes')); loadAllGroups(); }
-function disableGroup(key){ localStorage.setItem(key+'_disabled','1'); alert('Group Disabled 🚫'); loadAllGroups(); }
-async function deleteTeacherGroup(tid){ if(!confirm('Delete ALL for '+tid+'? Notes + Learners'))return; if(!window._useFirebase) return; let snap=await window._fb.getDocs(window._fb.collection(window._db,"notes")); for(let d of snap.docs){ if(d.data().teacherId===tid) await window._fb.deleteDoc(window._fb.doc(window._db,"notes",d.id)); } let lsnap=await window._fb.getDocs(window._fb.collection(window._db,"teachers",tid,"learners")); for(let d of lsnap.docs){ await window._fb.deleteDoc(window._fb.doc(window._db,"teachers",tid,"learners",d.id)); } alert('Deleted group '+tid); loadAllGroups(); }
-async function disableTeacherGroup(tid){ if(!window._useFirebase) return; await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid),{disabled:true},{merge:true}); alert('Disabled 🚫'); }
-function renderLearners(){
-  document.getElementById('learnersList').innerHTML = learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact||''}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'}
-  <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button>
-  <button class="secondary" onclick="toggleCanSave('${l.id}')">${l.canSave?'🔒 منع الحفظ':'✅ السماح بالحفظ'}</button>
-  <button class="secondary" onclick="joinLearner('${l.id}')">👁️ دخول / Join & Teach</button>
-  <button class="secondary" style="background:#fee2e2;color:#991b1b" onclick="teacherRemoveLearner('${l.id}')">❌ Remove Learner</button></div>`).join('')||'لا متعلمون';
-}
-async function teacherRemoveLearner(id){
-  let l=learners.find(x=>x.id===id); if(!l) return;
-  if(!confirm('Remove '+l.name+' from YOUR group?')) return;
-  learners=learners.filter(x=>x.id!==id); saveAll(); renderLearners();
-  if(window._useFirebase&&window._db){ let tid=localStorage.getItem('daftar_teacherId'); try{ await window._fb.deleteDoc(window._fb.doc(window._db,"teachers",tid,"learners",id)); await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"blocked",id),{name:l.name,blockedAt:window._fb.serverTimestamp()}); }catch(e){} }
-  alert('Removed ✅');
-}
-function joinLearner(id){
-  let l=learners.find(x=>x.id===id);
-  alert('أنت الآن تعلم: '+l.name+'\nYou are now teaching: '+l.name+'\nافتح أي درس وعلّمه');
-  show('home');
-}
-function renderSettings(){
-  let info=JSON.parse(localStorage.getItem('daftar_teacherInfo')||'{}');
-  let isAdmin = user?.role==='admin';
-  document.getElementById('setName').textContent=user?.name||'';
-  document.getElementById('setContact').textContent=user?.contact||info.contact||'';
-  document.getElementById('teacherSettingsOnly').style.display = isAdmin ? 'block' : 'none';
-  document.getElementById('learnerSettingsOnly').style.display = isAdmin ? 'none' : 'block';
-  document.getElementById('backupSection').style.display = isAdmin ? 'block' : 'none';
-  if(isAdmin) document.getElementById('setTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';
-  else document.getElementById('setLearnerTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';
-}
-function setRole(r){role=r;document.getElementById('btnLearner').classList.toggle('on',r==='learner');document.getElementById('btnAdmin').classList.toggle('on',r==='admin');document.getElementById('learnerFields').style.display=r==='learner'?'block':'none';document.getElementById('adminFields').style.display=r==='admin'?'block':'none';}
-function show(id){
-  if((id==='home'||id==='editor'||id==='viewNote') && user && !groupUnlocked){ id='groupScreen'; updateGroupPassUI(); }
-  currentScreen=id; if(id==='groupScreen' && typeof updateGroupScreenForRole==='function') updateGroupScreenForRole(); updateTopbarAndDrawer(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();
-}
-function go(id){historyStack.push(id);show(id);}
-function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
- let currentScreen='home';
-function updateTopbarAndDrawer(){
-  let isAdmin = user?.role==='admin';
-  let inEditor = (currentScreen==='editor');
-  let inView = (currentScreen==='viewNote');
-  let me = !isAdmin ? learners.find(l=>l.id===user.id) : null;
-  let canSave = me ? !!me.canSave : false;
-  let s=document.getElementById('topSaveBtn'),
-      r=document.getElementById('topReadBtn'),
-      t=document.getElementById('topTeachBtn');
-  [s,r,t].forEach(b=>{ if(b) b.style.display='none'; });
-  if(inEditor){
-    if(isAdmin || canSave) s.style.display='block';
-    r.style.display='block';
-    if(isAdmin) t.style.display='block';
-  } else if(inView){
-    r.style.display='block';
-  }
-  let tl=document.getElementById('drawerTeacherLesson');
-  let ts=document.getElementById('drawerTeacherSettings');
-  let ll=document.getElementById('drawerLearnerLesson');
-  if(tl) tl.style.display='none';
-  if(ts) ts.style.display = isAdmin ? 'block' : 'none';
-  if(ll) ll.style.display='none';
-  let lb=document.getElementById('drawerLearnersBtn');
-  if(lb) lb.style.display = isAdmin ? 'flex' : 'none';
-}
-function goFromDrawer(id){ closeDrawer(); if(id==='settings') renderSettings(); if(id==='learners') renderLearners(); go(id); }
-setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');document.getElementById('groupNameInput').value=g.name||'';document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;let pic=localStorage.getItem(getStorageKey('daftar_groupPic'));if(pic)document.getElementById('groupPicPreview').src=pic;groupUnlocked=false;
-document.getElementById('groupPassBox').style.display='block';
-updateGroupPassUI();
-show('groupScreen');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
-function makeTeacherId(name, contact){
-  let s = name + contact + '119955'; let h=0;
-  for(let i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))>>>0 }
-  return 'T-' + String(100000 + (h % 900000));
-}
-function getStorageKey(base){
-  let tid = localStorage.getItem('daftar_teacherId') || 'none';
-  return base + '_' + tid;
-}
-async function doLogin(){
-  if(role==='admin'){
-    let n=document.getElementById('aName').value.trim(), p=document.getElementById('aPin').value.trim(), c=prompt('رقم التواصل / Contact')||'';
-    if(n==='Jemba' && p==='2026_Dev'){ user={name:'Jemba',role:'admin',isJemba:true}; localStorage.setItem('daftar_teacherId','ALL'); localStorage.setItem('daftar_user', JSON.stringify(user)); document.getElementById('topbar').style.display='block'; document.getElementById('userName').textContent='👑 JEMBA - DEV'; document.getElementById('loginScreen').classList.remove('on'); startFirebaseListeners(); showDevPanel(); return; }
-    if(n==='IhsaanTech' && p==='2026_Dev'){ user={name:n,role:'admin'}; }
-    else {
-      if(!n||!c) return alert('أدخل الاسم والتواصل');
-      let tid = makeTeacherId(n, c);
-      let savedPin = localStorage.getItem('daftar_pin_'+tid);
-      if(!savedPin){
-        if(!p) return alert('اختر PIN خاص بك أول مرة - Choose your own PIN first time');
-        localStorage.setItem('daftar_pin_'+tid, p);
-        savedPin = p;
-        alert('تم حفظ PIN الخاص بك: '+p+'\nلا تعطه لأحد - Keep it private');
-      }
-      if(p !== savedPin) return alert('PIN خطأ - Wrong PIN for this teacher');
-      user={name:n||'المعلم', role:'admin', contact:c};
-      localStorage.setItem('daftar_teacherId', tid);
-      localStorage.setItem('daftar_teacherInfo', JSON.stringify({name:n, contact:c, teacherId:tid}));
-      notes = JSON.parse(localStorage.getItem('daftar_notes_'+tid)||'[]');
-      learners = JSON.parse(localStorage.getItem('daftar_learners_'+tid)||'[]');
-      alert('أهلا '+n+'\nYour Teacher ID is: '+tid+'\nأعطه لمتعلميك - Give it to your learners');
-    }
-  } else {
-    let n=document.getElementById('lName').value.trim(), c=document.getElementById('lContact').value.trim();
-    if(!n||!c) return alert('أدخل الاسم');
-    let tid = prompt('أدخل ID المعلم / Enter Teacher ID'); if(!tid) return alert('ID مطلوب');
-    tid = tid.toUpperCase();
-        localStorage.setItem('daftar_teacherId', tid);
-    notes = [];
-    learners = learners.filter(l=>l.teacherId===tid);
-    let ex=learners.find(l=>l.name===n && l.contact===c);
-    let isNew=false;
-    if(!ex){ ex={id:Date.now().toString(), name:n, contact:c, approved:false, teacherId:tid}; learners.push(ex); saveAll(); isNew=true; }
-    // Only create in Firebase if NEW - never overwrite approval on re-login
-    if(isNew && window._useFirebase && window._db){
-      try{ window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",ex.id), {name:n, contact:c, approved:false, canSave:false, createdAt:window._fb.serverTimestamp()}); }catch(e){}
-    }
-    user={name:n, role:'learner', id:ex.id, contact:c};
-  }
-  localStorage.setItem('daftar_user', JSON.stringify(user));
-  document.getElementById('topbar').style.display='block';
-  document.getElementById('userName').textContent=user.name;
-  document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';
-  document.getElementById('loginScreen').classList.remove('on');
-  startFirebaseListeners();
-  setTimeout(()=>{ restoreFromCloud(); },1500);
-    // FIRST TIME: setup group. SECOND TIME ONWARDS: show group welcome screen
-  localStorage.setItem('daftar_seen_'+(user.name||''),'1');
-  if(user.role==='admin'){
-    // Always show Group Picture + Name + Virtue after login
-    let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');
-    document.getElementById('groupNameInput').value=g.name||'';
-    document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;
-    let pic=localStorage.getItem(getStorageKey('daftar_groupPic')); if(pic) document.getElementById('groupPicPreview').src=pic;
-    // Change button text for returning user
-    document.querySelector('#groupScreen button.primary').textContent='متابعة Continue →';
-    show('groupScreen');
-  } else {
-    // Learner also sees group screen on 2nd time
-    let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');
-    document.getElementById('groupNameInput').value=g.name||''; document.getElementById('groupVirtuesInput').value=g.virtues||''; let pic=localStorage.getItem(getStorageKey('daftar_groupPic')); if(pic) document.getElementById('groupPicPreview').src=pic; show('groupScreen');
-  }
-}
-function doLogout(){
-  if(!confirm('خروج؟ Logout?')) return;
-  localStorage.removeItem('daftar_user');
-  localStorage.removeItem('daftar_notes');
-  localStorage.removeItem('daftar_teacherId');
-  location.reload();
-}
-function checkApproval(silent){let me=learners.find(l=>l.id===user.id);if(!me||!me.approved){document.getElementById('waitName').textContent='أهلا '+user.name;show('waiting');if(!silent)alert('لم يوافق بعد');return;}show('home');}
-function openDrawer(from){
-  updateTopbarAndDrawer();
-  let isAdmin = user?.role==='admin';
-  document.getElementById('drawerTeacherSection').style.display = isAdmin ? 'block' : 'none';
-  document.getElementById('drawerLearnerSection').style.display = isAdmin ? 'none' : 'block';
-  document.getElementById('drawerLearnersBtn').style.display = isAdmin ? 'flex' : 'none';
-  if(!isAdmin){
-    let me = learners.find(l=>l.id===user.id);
-    let btn = document.getElementById('drawerLearnerSaveBtn');
-    if(me && me.canSave){ btn.textContent='💾 حفظ عملي - مسموح'; btn.style.opacity='1'; }
-    else { btn.textContent='💾 حفظ عملي - غير مسموح، اطلب من المعلم'; btn.style.opacity='0.6'; }
-  }
-  let n=notes.find(x=>x.id===editingId);
-  if(n && document.getElementById('drawerPublished')){document.getElementById('drawerPublished').checked=n.published;document.getElementById('drawerPinned').checked=n.pinned;}
-  document.getElementById('drawer').classList.add('on');document.getElementById('drawerOverlay').classList.add('on');
-}
-function learnerSaveWork(){
-  let me = learners.find(l=>l.id===user.id);
-  if(!me || !me.canSave) return alert('المعلم لم يسمح لك بالحفظ بعد\nTeacher has not allowed you to save yet. Ask your teacher.');
-  saveNote();
-}
-// NO PDF, NO PNG - Share text only, screenshot is enough
-async function shareLesson(){
-  let n=notes.find(x=>x.id===viewingId||x.id===editingId);
-  if(!n) return alert('Open a lesson first');
-  let clean=(n.content||'').replace(/@@.*?@@/g,'');
-  let text=n.title+'\n\n'+clean+'\n\nDaftari - دفتري';
-  if(navigator.share){ try{ await navigator.share({title:n.title,text:text}); return; }catch(e){} }
-  await navigator.clipboard.writeText(text);
-  alert('Copied - For screenshot: Power + Volume Down');
-}
-function copyCurrentPage(i){
-  navigator.clipboard.writeText(pages[i]||'').then(()=>alert('تم نسخ الصفحة ✅'));
-}
-function copyLesson(){
-  let n=notes.find(x=>x.id===editingId||x.id===viewingId); if(!n) return alert('Open a lesson first');
-  let clean=(n.content||'').replace(/@@.*?@@/g,'');
-navigator.clipboard.writeText(n.title+'\n\n'+clean); alert('Copied');
-}
-let currentFontSize = parseInt(localStorage.getItem('daftar_font')||'18');
-function changeFontStep(step){ let ns=currentFontSize+step; if(ns<12)ns=12; if(ns>40)ns=40; changeFont(ns); }
-function changeFont(size){
-  currentFontSize = parseInt(size);
-  localStorage.setItem('daftar_font', size);
-let lbl=document.getElementById('fontSizeLabel'); if(lbl) lbl.textContent='Size: '+size;
-let lbl3=document.getElementById('fontSizeLabel2'); if(lbl3) lbl3.textContent='Size: '+size;
-let lbl2 = document.getElementById('fontSizeLabelLearner');
-if(lbl2) lbl2.textContent = size;
-let s2 = document.getElementById('drawerFontLearner');
-if(s2) s2.value = size;
-  
-  document.querySelectorAll('#pagesBox textarea').forEach(t=>{
-    t.style.fontSize = size+'px';
-  });
-  let v = document.getElementById('vContent');
-  if(v) v.style.fontSize = size+'px';
-  document.querySelectorAll('#vContent > div').forEach(d=>{
-    d.style.fontSize = size+'px';
-  });
-  let slider = document.getElementById('drawerFont');
-  if(slider) slider.value = size;
-}
-function applyFontSize(){
-  document.querySelectorAll('#pagesBox textarea').forEach(t=> t.style.fontSize = currentFontSize+'px');
-  let v = document.getElementById('vContent');
-  if(v) v.style.fontSize = currentFontSize+'px';
-}
+let role='learner',editingId=null,viewingId=null,historyStack=['home'],selectedStudents=[],unsubChat=null,unsubNotes=null;
+let groupUnlocked=false,currentLineTarget={type:null,lineIndex:0,el:null};
+let visualUndo=[],visualRedo=[],currentFontSize=parseInt(localStorage.getItem('daftar_font')||'18');
+let currentScreen='home',maleVoices=[],isReading=false;
+let mediaRec=null,audioChunks=[],recTimerInt=null,recSeconds=0,isRecording=false;
+function getStorageKey(b){return b+'_'+(localStorage.getItem('daftar_teacherId')||'none')}
+function saveAll(){let tid=localStorage.getItem('daftar_teacherId')||'none';localStorage.setItem('daftar_notes_'+tid,JSON.stringify(notes));localStorage.setItem('daftar_learners_'+tid,JSON.stringify(learners));localStorage.setItem('daftar_chats',JSON.stringify(chats));localStorage.setItem('daftar_notes',JSON.stringify(notes));}
+function makeTeacherId(n,c){let s=n+c+'119955',h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return 'T-'+String(100000+(h%900000));}
+function getDir(text){if(!text)return 'rtl';let f=text.trim()[0]||'';return /[A-Za-z0-9]/.test(f)?'ltr':'rtl';}
+// ===== NAV =====
+function show(id){if((id==='home'||id==='editor'||id==='viewNote')&&user&&!groupUnlocked){id='groupScreen';updateGroupPassUI();}currentScreen=id;if(id==='groupScreen')updateGroupScreenForRole();updateTopbarAndDrawer();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));let el=document.getElementById(id);if(el)el.classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();}
+function go(id){historyStack.push(id);show(id);} function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
+function goFromDrawer(id){closeDrawer();if(id==='settings')renderSettings();if(id==='learners')renderLearners();go(id);}
+function openDrawer(){updateTopbarAndDrawer();let isAdmin=user?.role==='admin';document.getElementById('drawerTeacherSection').style.display=isAdmin?'block':'none';document.getElementById('drawerLearnerSection').style.display=isAdmin?'none':'block';document.getElementById('drawerLearnersBtn').style.display=isAdmin?'flex':'none';if(!isAdmin){let me=learners.find(l=>l.id===user.id);let b=document.getElementById('drawerLearnerSaveBtn');if(b){b.textContent=me?.canSave?'💾 حفظ عملي - مسموح':'💾 حفظ عملي - غير مسموح';b.style.opacity=me?.canSave?'1':'0.6';}}let n=notes.find(x=>x.id===editingId);if(n&&document.getElementById('drawerPublished')){document.getElementById('drawerPublished').checked=n.published;document.getElementById('drawerPinned').checked=n.pinned;}document.getElementById('drawer').classList.add('on');document.getElementById('drawerOverlay').classList.add('on');}
 function closeDrawer(){document.getElementById('drawer').classList.remove('on');document.getElementById('drawerOverlay').classList.remove('on');}
-function syncDrawerToEditor(){let n=notes.find(x=>x.id===editingId);if(!n)return;n.published=document.getElementById('drawerPublished').checked;n.pinned=document.getElementById('drawerPinned').checked;saveAll();syncNoteToFirebase();}
-function doDrawerAction(a){closeDrawer();if(a==='save')saveNote();if(a==='read')readAloudMale();if(a==='teach')openTeach();}
-// AUTO DIRECTION - per line handled by unicode-bidi:plaintext in CSS
-function autoDir(el){ /* kept for chat, plaintext does per-line */ }
-function getDir(text){if(!text)return 'rtl';let first=text.trim()[0]||'';return /[\u0600-\u06FF]/.test(first)?'rtl':'ltr';}
-function renderNotes(){let isAdmin=user?.role==='admin';document.getElementById('newNoteBtn').style.display=isAdmin?'block':'none';let pending=learners.filter(l=>!l.approved).length;let pb=document.getElementById('pendingBox');if(isAdmin&&pending>0){pb.style.display='block';pb.textContent=`⏳ ${pending} بانتظار موافقتك`;}else pb.style.display='none';let q=(document.getElementById('searchNote').value||'').toLowerCase();let list=[...notes];if(!isAdmin)list=list.filter(n=>n.published&&(n.visibleTo.length===0||n.visibleTo.includes(user.id)));if(q)list=list.filter(n=>n.title.toLowerCase().includes(q)||n.content.toLowerCase().includes(q));list.sort((a,b)=>{if(a.pinned!==b.pinned)return a.pinned?-1:1;return new Date(b.createdAt)-new Date(a.createdAt);});document.getElementById('notesList').innerHTML=list.map(n=>`<div class="noteRow"><button class="dots" onclick="openNoteMenu(event,'${n.id}')">⋯</button><b onclick="viewNote('${n.id}')">${n.pinned?'📌 ':''}${n.title} ${!isAdmin && n.assignedAt ? ' 🆕 جديد' : ''}</b></div>`).join('')||'لا توجد ملاحظات';}
-function openNoteMenu(e,id){e.stopPropagation();let menu=document.getElementById('noteMenu');let n=notes.find(x=>x.id===id);let isAdmin=user?.role==='admin';menu.innerHTML=`<button onclick="viewNote('${id}');closeNoteMenu()">فتح</button>${isAdmin?`<button onclick="openEditor('${id}');closeNoteMenu()">تحرير</button><button onclick="openTeach('${id}');closeNoteMenu()">👨‍🏫 تعليم</button><button onclick="togglePublish('${id}');closeNoteMenu()">${n.published?'إخفاء':'نشر'}</button><button onclick="deleteNote('${id}');closeNoteMenu()">حذف</button>`:''}`;menu.style.left=e.clientX-140+'px';menu.style.top=e.clientY+10+'px';menu.classList.add('on');}
-function closeNoteMenu(){document.getElementById('noteMenu').classList.remove('on');}
-document.addEventListener('click',closeNoteMenu);
+function updateTopbarAndDrawer(){let isAdmin=user?.role==='admin',inE=currentScreen==='editor',inV=currentScreen==='viewNote',me=!isAdmin?learners.find(l=>l.id===user.id):null,canSave=me?!!me.canSave:false;let s=document.getElementById('topSaveBtn'),r=document.getElementById('topReadBtn'),t=document.getElementById('topTeachBtn');[s,r,t].forEach(b=>{if(b)b.style.display='none';});if(inE){if(isAdmin||canSave)s.style.display='block';r.style.display='block';if(isAdmin)t.style.display='block';}else if(inV){r.style.display='block';}let lb=document.getElementById('drawerLearnersBtn');if(lb)lb.style.display=isAdmin?'flex':'none';}
+function setRole(r){role=r;document.getElementById('btnLearner').classList.toggle('on',r==='learner');document.getElementById('btnAdmin').classList.toggle('on',r==='admin');document.getElementById('learnerFields').style.display=r==='learner'?'block':'none';document.getElementById('adminFields').style.display=r==='admin'?'block':'none';}
+// ===== GROUP PASS =====
+function getGroupPassKey(){let tid=localStorage.getItem('daftar_teacherId')||'none';if(user?.role==='admin')return 'daftar_pin_'+tid;return 'daftar_learner_pin_'+tid+'_'+(user?.id||user?.name||'learner');}
+function updateGroupPassUI(){let saved=localStorage.getItem(getGroupPassKey());let title=document.getElementById('groupPassTitle'),hint=document.getElementById('groupPassHint'),btn=document.getElementById('groupPassBtn');if(!title)return;if(user?.role==='admin'){title.textContent='🔑 Teacher PIN';hint.textContent='Use PIN you used first time at login';btn.textContent='Unlock 🔓';}else if(!saved){title.textContent='🔑 Create Your Password';hint.textContent='First time: create, next times use same';btn.textContent='Save & Enter ✅';}else{title.textContent='🔑 Enter Your Password';hint.textContent='Use password you created first time';btn.textContent='Unlock 🔓';}document.getElementById('groupPassInput').value='';document.getElementById('groupPassError').style.display='none';}
+function checkGroupPassword(){let val=document.getElementById('groupPassInput').value.trim();if(!val)return alert('Enter password');let key=getGroupPassKey(),saved=localStorage.getItem(key);if(user?.role==='learner'&&!saved){localStorage.setItem(key,val);groupUnlocked=true;alert('Saved ✅ Next time use same: '+val);afterGroupUnlock();return;}if(val===saved){groupUnlocked=true;document.getElementById('groupPassError').style.display='none';afterGroupUnlock();}else document.getElementById('groupPassError').style.display='block';}
+function afterGroupUnlock(){document.getElementById('groupPassBox').style.display='none';if(user?.role==='learner')checkApproval(true);else show('home');}
+function updateGroupScreenForRole(){let isAdmin=user?.role==='admin';let f=document.querySelector('#groupScreen input[type=file]');if(f)f.style.display=isAdmin?'block':'none';document.getElementById('groupNameInput').disabled=!isAdmin;document.getElementById('groupVirtuesInput').disabled=!isAdmin;updateGroupPassUI();}
+function saveGroupAndGo(){if(!groupUnlocked){alert('Enter password first');return;}let g={name:document.getElementById('groupNameInput').value,virtues:document.getElementById('groupVirtuesInput').value};localStorage.setItem(getStorageKey('daftar_group'),JSON.stringify(g));if(user?.role==='learner')checkApproval(true);else show('home');}
+function uploadGroupPic(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{document.getElementById('groupPicPreview').src=r.result;localStorage.setItem(getStorageKey('daftar_groupPic'),r.result);};r.readAsDataURL(f);}
+function openHowTo(){document.getElementById('howToModal').style.display='flex';} function closeHowTo(){document.getElementById('howToModal').style.display='none';}
+// ===== LOGIN =====
+async function doLogin(){
+ if(role==='admin'){let n=document.getElementById('aName').value.trim(),p=document.getElementById('aPin').value.trim(),c=prompt('رقم التواصل / Contact')||'';
+  if(n==='Jemba'&&p==='2026_Dev'){user={name:'Jemba',role:'admin',isJemba:true};localStorage.setItem('daftar_teacherId','ALL');localStorage.setItem('daftar_user',JSON.stringify(user));document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent='👑 JEMBA - DEV';document.getElementById('loginScreen').classList.remove('on');startFirebaseListeners();showDevPanel();return;}
+  if(n==='IhsaanTech'&&p==='2026_Dev'){user={name:n,role:'admin'};}
+  else{if(!n||!c)return alert('أدخل الاسم والتواصل');let tid=makeTeacherId(n,c);let saved=localStorage.getItem('daftar_pin_'+tid);if(!saved){if(!p)return alert('اختر PIN أول مرة');localStorage.setItem('daftar_pin_'+tid,p);saved=p;alert('تم حفظ PIN: '+p);}if(p!==saved)return alert('PIN خطأ');user={name:n,role:'admin',contact:c};localStorage.setItem('daftar_teacherId',tid);localStorage.setItem('daftar_teacherInfo',JSON.stringify({name:n,contact:c,teacherId:tid}));notes=JSON.parse(localStorage.getItem('daftar_notes_'+tid)||'[]');learners=JSON.parse(localStorage.getItem('daftar_learners_'+tid)||'[]');alert('أهلا '+n+'\nYour Teacher ID: '+tid);}
+ }else{let n=document.getElementById('lName').value.trim(),c=document.getElementById('lContact').value.trim();if(!n||!c)return alert('أدخل الاسم');let tid=prompt('أدخل ID المعلم');if(!tid)return alert('ID مطلوب');tid=tid.toUpperCase();localStorage.setItem('daftar_teacherId',tid);notes=[];learners=learners.filter(l=>l.teacherId===tid);let ex=learners.find(l=>l.name===n&&l.contact===c);let isNew=false;if(!ex){ex={id:Date.now().toString(),name:n,contact:c,approved:false,teacherId:tid};learners.push(ex);saveAll();isNew=true;}if(isNew&&window._useFirebase&&window._db){try{window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",ex.id),{name:n,contact:c,approved:false,canSave:false,createdAt:window._fb.serverTimestamp()});}catch(e){}}user={name:n,role:'learner',id:ex.id,contact:c};}
+ localStorage.setItem('daftar_user',JSON.stringify(user));document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';document.getElementById('loginScreen').classList.remove('on');startFirebaseListeners();setTimeout(()=>{restoreFromCloud();},1200);
+ let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');document.getElementById('groupNameInput').value=g.name||'';document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;let pic=localStorage.getItem(getStorageKey('daftar_groupPic'));if(pic)document.getElementById('groupPicPreview').src=pic;show('groupScreen');
+}
+function doLogout(){if(!confirm('خروج؟'))return;localStorage.removeItem('daftar_user');localStorage.removeItem('daftar_notes');localStorage.removeItem('daftar_teacherId');location.reload();}
+function checkApproval(silent){let me=learners.find(l=>l.id===user.id);if(!me||!me.approved){document.getElementById('waitName').textContent='أهلا '+user.name;show('waiting');if(!silent)alert('لم يوافق بعد');return;}show('home');}
+// ===== NOTES =====
+function renderNotes(){let isAdmin=user?.role==='admin';document.getElementById('newNoteBtn').style.display=isAdmin?'block':'none';let pending=learners.filter(l=>!l.approved).length;let pb=document.getElementById('pendingBox');if(isAdmin&&pending>0){pb.style.display='block';pb.textContent=`⏳ ${pending} بانتظار موافقتك`;}else pb.style.display='none';let q=(document.getElementById('searchNote').value||'').toLowerCase();let list=[...notes];if(!isAdmin)list=list.filter(n=>n.published&&(n.visibleTo.length===0||n.visibleTo.includes(user.id)));if(q)list=list.filter(n=>n.title.toLowerCase().includes(q)||n.content.toLowerCase().includes(q));list.sort((a,b)=>{if(a.pinned!==b.pinned)return a.pinned?-1:1;return new Date(b.createdAt)-new Date(a.createdAt);});document.getElementById('notesList').innerHTML=list.map(n=>`<div class="noteRow"><button class="dots" onclick="openNoteMenu(event,'${n.id}')">⋯</button><b onclick="viewNote('${n.id}')">${n.pinned?'📌 ':''}${n.title} ${!isAdmin&&n.assignedAt?' 🆕 جديد':''}</b></div>`).join('')||'لا توجد ملاحظات';}
+function openNoteMenu(e,id){e.stopPropagation();let menu=document.getElementById('noteMenu');let n=notes.find(x=>x.id===id);let isAdmin=user?.role==='admin';menu.innerHTML=`<button onclick="viewNote('${id}');closeNoteMenu()">فتح</button>${isAdmin?`<button onclick="openEditor('${id}');closeNoteMenu()">تحرير</button><button onclick="openTeach('${id}');closeNoteMenu()">👨‍🏫 تعليم</button><button onclick="togglePublish('${id}');closeNoteMenu()">${n.published?'إخفاء':'نشر'}</button><button onclick="deleteNote('${id}');closeNoteMenu()">حذف</button>`:''}`;menu.style.left=(e.clientX-140)+'px';menu.style.top=(e.clientY+10)+'px';menu.classList.add('on');}
+function closeNoteMenu(){document.getElementById('noteMenu').classList.remove('on');} document.addEventListener('click',closeNoteMenu);
 function newNote(){let t=prompt('اسم الدرس');if(!t)return;editingId=Date.now().toString();notes.unshift({id:editingId,title:t,content:'',pinned:false,published:false,visibleTo:[],createdAt:new Date().toISOString()});saveAll();syncNoteToFirebase();openEditor(editingId);}
-function openEditor(id){ if(user?.role==='learner'){ viewNote(id); return; } editingId=id;let n=notes.find(x=>x.id===id);document.getElementById('eTitle').value=n.title;pages=n.content?splitPages(n.content):[''];renderPages();document.getElementById('chatLessonName').textContent=n.title;show('editor');startChatListener(); }
+function createNote(){newNote();}
+function openEditor(id){if(user?.role==='learner'){viewNote(id);return;}editingId=id;viewingId=id;let n=notes.find(x=>x.id===id);if(!n)return;document.getElementById('eTitle').value=n.title;renderPages();document.getElementById('chatLessonName').textContent=n.title;show('editor');startChatListener();}
 function splitPages(txt){let a=[];for(let i=0;i<txt.length;i+=500)a.push(txt.substring(i,i+500));return a.length?a:[''];}
-// ===== VISUAL EDITOR FIX - Replaces textarea =====
-// Textarea cannot show bold/color, so we use divs like View Page
-
-function getEditorLines(){
-  let allLines = [];
-  document.querySelectorAll('#pagesBox .editLine').forEach(el=>{
-    let bold = el.dataset.bold === '1';
-    let color = el.dataset.color || '';
-    let text = el.innerText.replace(/\n/g,'');
-    // Keep empty line
-    if(text === '' && !bold && !color){
-      allLines.push('');
-    } else {
-      allLines.push(buildLine(bold, color, text));
-    }
-  });
-  return allLines;
-}
-
-function renderPages(){
-  let isLearner = user?.role === 'learner';
-  let n = notes.find(x=>x.id===editingId);
-  let fullText = n ? (n.content || '') : pages.join('');
-  let allLines = fullText.split('\n');
-  // Group lines into pages, 500 chars per page, never cut a line
-  let allPages = [];
-  let cur = [], curLen = 0;
-  allLines.forEach(raw=>{
-    let l = raw.length + 1;
-    if(curLen + l > 500 && cur.length > 0){ allPages.push(cur); cur=[]; curLen=0; }
-    cur.push(raw); curLen += l;
-  });
-  if(cur.length > 0) allPages.push(cur);
-  if(allPages.length === 0) allPages = [['']];
-  // Keep pages in sync for autoSave
-  pages = allPages.map(p=>p.join('\n'));
-
-  document.getElementById('pagesBox').innerHTML = allPages.map((pageLines, pi)=>{
-    let inner = pageLines.map((raw, li)=>{
-      let p = parseLine(raw);
-      let style = '';
-      if(p.bold) style += 'font-weight:900;font-size:'+(currentFontSize+4)+'px;';
-      if(p.color) style += 'color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;';
-      let safe = (p.text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      if(isLearner){
-        return `<div class="vLine" style="${style}">${safe || '&nbsp;'}</div>`;
-      }
-      // Visual editable line - NO @@ codes shown
-      return `<div class="vLine editLine" contenteditable="true" data-bold="${p.bold?1:0}" data-color="${p.color||''}" data-page="${pi}" style="${style} min-height:28px; outline:none;" oninput="onVisualInput(this)" onkeydown="onVisualKey(event,this)">${safe || ''}</div>`;
-    }).join('');
-    return `<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${pi+1} - A4</b><span>${pageLines.join('\n').length} / 500</span>${pi>0 && !isLearner?`<button onclick="deletePage(${pi})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr>${inner}<div style="display:flex;gap:6px;margin-top:8px"><button class="secondary" onclick="addVisualLine(${pi})" style="flex:1">+ سطر جديد / New Line</button></div></div>`;
-  }).join('');
-
-  // Long-press on visual lines still opens toolbar
-  document.querySelectorAll('#pagesBox .editLine').forEach((el, idx)=>{
-    // Find global line index
-    let all = document.querySelectorAll('#pagesBox .editLine');
-    let globalIdx = Array.from(all).indexOf(el);
-    attachLongPressToViewLine(el, globalIdx);
-    // Fix toolbar type: we handle visual lines as 'editor-visual'
-    el.addEventListener('contextmenu', (e)=>{
-      e.preventDefault();
-      currentLineTarget = {type:'editor-visual', lineIndex:globalIdx, el:el};
-      document.getElementById('lineToolbar').style.display='block';
-    });
-  });
-  setTimeout(applyFontSize, 50);
-}
-
-// When user types in visual line, save instantly - no re-render, no jump
-function onVisualInput(el){
-  // Update style live if user changed text only, style stays
-  autoSaveVisual();
-}
-
-function onVisualKey(e, el){
-  if(e.key === 'Enter'){
-    e.preventDefault();
-    let next = document.createElement('div');
-    next.className = 'vLine editLine';
-    next.contentEditable = 'true';
-    next.dataset.bold = '0';
-    next.dataset.color = '';
-    next.style.minHeight = '28px';
-    next.style.outline = 'none';
-    next.setAttribute('oninput','onVisualInput(this)');
-    next.setAttribute('onkeydown','onVisualKey(event,this)');
-    el.after(next);
-    next.focus();
-    autoSaveVisual();
-  }
-  if(e.key === 'Backspace' && el.innerText === ''){
-    e.preventDefault();
-    let prev = el.previousElementSibling;
-    if(prev && prev.classList.contains('editLine')){
-      prev.focus();
-      // Move cursor to end
-      let r = document.createRange(); r.selectNodeContents(prev); r.collapse(false);
-      let s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-    }
-    el.remove();
-    autoSaveVisual();
-  }
-}
-
-function addVisualLine(pageIndex){
-  let pageDivs = document.querySelectorAll('#pagesBox .a4');
-  let page = pageDivs[pageIndex];
-  if(!page) return;
-  let div = document.createElement('div');
-  div.className = 'vLine editLine';
-  div.contentEditable = 'true';
-  div.dataset.bold = '0';
-  div.dataset.color = '';
-  div.style.minHeight = '28px';
-  div.style.outline = 'none';
-  div.setAttribute('oninput','onVisualInput(this)');
-  div.setAttribute('onkeydown','onVisualKey(event,this)');
-  // Insert before the button row
-  let btnRow = page.querySelector('div[style*="display:flex"][style*="gap:6px"]');
-  if(btnRow) page.insertBefore(div, btnRow);
-  else page.appendChild(div);
-  div.focus();
-}
-
-function autoSaveVisual(){
-  let n = notes.find(x=>x.id===editingId);
-  if(!n) return;
-  let lines = getEditorLines();
-  n.content = lines.join('\n');
-  n.title = document.getElementById('eTitle').value;
-  pages = splitPages(n.content);
-  saveAll();
-  syncNoteToFirebase();
-}
-function autoSave(){
-  // Old autoSave called from title input - now use visual
-  if(document.querySelector('#pagesBox .editLine')){
-    autoSaveVisual();
-    return;
-  }
-  let n = notes.find(x=>x.id===editingId);
-  if(!n) return;
-  n.content = pages.join('');
-  n.title = document.getElementById('eTitle').value;
-  saveAll();
-  syncNoteToFirebase();
-}
-
-// Override applyLineStyle for visual editor
-let _oldApplyLineStyle = applyLineStyle;
-function applyLineStyle(style){
-  let t = currentLineTarget;
-  // Visual editor line
-  if(t.type === 'editor-visual' && t.el){
-    let el = t.el;
-    let bold = el.dataset.bold === '1';
-    let color = el.dataset.color || '';
-    if(style === 'bold') bold = !bold;
-    else if(style === 'clear'){ bold=false; color=''; }
-    else { color = style; bold = true; }
-    el.dataset.bold = bold ? '1' : '0';
-    el.dataset.color = color;
-    el.style.fontWeight = bold ? '900' : '400';
-    if(bold) el.style.fontSize = (currentFontSize+4)+'px';
-    else el.style.fontSize = currentFontSize+'px';
-    if(color){ el.style.color = color; el.style.borderRight = '4px solid '+color; el.style.paddingRight = '8px'; }
-    else { el.style.color=''; el.style.borderRight=''; el.style.paddingRight=''; }
-    autoSaveVisual();
-    hideLineToolbar();
-    alert('تم ✅');
-    return;
-  }
-  // Fallback to old logic for View Page
-  _oldApplyLineStyle(style);
-}
-
-// Disable old textarea helpers that break visual editor
-function onPageInput(){ return; }
-function attachLongPressToTextarea(){ return; }
-function deletePage(i){pages.splice(i,1);renderPages();}
-function saveNote(){
-  if(user?.role==='learner'){
-    let me = learners.find(l=>l.id===user.id);
-    if(!me || !me.canSave) return alert('غير مسموح بالحفظ - اطلب إذن المعلم\nNot allowed to save yet');
-  }
-  autoSave(); show('home'); alert('تم الحفظ ✅ Saved');
-}
+function deletePage(i){let n=notes.find(x=>x.id===editingId);if(!n)return;let lines=(n.content||'').split('\n');lines.splice(i,1);n.content=lines.join('\n');saveAll();renderPages();}
+function saveNote(){if(user?.role==='learner'){let me=learners.find(l=>l.id===user.id);if(!me||!me.canSave)return alert('غير مسموح بالحفظ - اطلب إذن المعلم');}autoSaveVisual();show('home');alert('تم الحفظ ✅');}
 function togglePublish(id){let n=notes.find(x=>x.id===id);n.published=!n.published;saveAll();syncNoteToFirebase();renderNotes();}
-async function deleteNote(id){if(confirm('حذف؟')){notes=notes.filter(x=>x.id!==id);saveAll();renderNotes(); if(window._useFirebase&&window._db){ try{ await window._fb.deleteDoc(window._fb.doc(window._db,"notes",id)); }catch(e){} } }}
-let viewPage=0;
-function viewNote(id){
-  viewingId=id; editingId=id; viewPage=0;
-  let n=notes.find(x=>x.id===id);
-  document.getElementById('vTitle').textContent=n.title;
-  document.getElementById('chatLessonName').textContent=n.title;
-  renderViewPages(); show('viewNote'); startChatListener();
-}
-function renderViewPages(){
-  let n=notes.find(x=>x.id===viewingId); if(!n) return;
-  let lines=(n.content||'').split('\n');
-  // Group lines into A4 pages - 500 chars per page, but never cut a line in half
-  let allPages=[]; let curLines=[]; let curLen=0; let globalIdx=0;
-  // We need to keep global line number for each line
-  let lineObjs=lines.map((raw,i)=>({raw, idx:i}));
-  lineObjs.forEach(lo=>{
-    let l=lo.raw.length+1;
-    if(curLen+l>500 && curLines.length>0){ allPages.push(curLines); curLines=[]; curLen=0; }
-    curLines.push(lo); curLen+=l;
-  });
-  if(curLines.length>0) allPages.push(curLines);
-  if(allPages.length===0) allPages=[[]];
-
-  document.getElementById('vContent').innerHTML = allPages.map((pageLines,pi)=>{
-    let inner=pageLines.map(lo=>{
-      let p=parseLine(lo.raw); let style='';
-      if(p.bold) style+='font-weight:900;font-size:'+(currentFontSize+4)+'px;';
-      if(p.color) style+='color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;';
-      return `<div class="vLine" data-line="${lo.idx}" style="${style}">${p.text.replace(/</g,'&lt;')||'&nbsp;'}</div>`;
-    }).join('');
-    if(!inner) inner='<div class="vLine">صفحة فارغة</div>';
-    return `<div style="background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:420px;margin-bottom:10px"><div style="text-align:center;color:#888;font-size:11px">--- صفحة ${pi+1} / ${allPages.length} ---</div>${inner}</div>`;
-  }).join('') + (user?.role==='learner'?`<div style="display:flex;gap:6px;margin-top:8px;position:sticky;bottom:0;background:#fff;padding:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button></div>`:'');
-  document.querySelectorAll('.vLine').forEach(el=> attachLongPressToViewLine(el, parseInt(el.getAttribute('data-line'))));
-  setTimeout(applyFontSize, 50);
-}
-function changeViewPage(d){ let n=notes.find(x=>x.id===viewingId); let total=splitPages(n.content||'').length; viewPage=Math.max(0,Math.min(total-1,viewPage+d)); renderViewPages(); window.scrollTo(0,0); }
-function openTeach(id){ if(id){ editingId=id; } selectedStudents=[]; renderTeachStudents(); show('teachScreen'); }
-function renderTeachStudents(){  
-  let q=(document.getElementById('teachSearch')?.value||'').toLowerCase();
-  let list = learners.filter(l=>l.approved);
-  if(q) list = list.filter(l=>l.name.toLowerCase().includes(q));
-  document.getElementById('teachCount').textContent = selectedStudents.length + ' متعلم مختار / Selected - ' + list.length + ' متعلم مقبول';
-  document.getElementById('teachStudents').innerHTML = list.map(l=>{
-    let checked = selectedStudents.includes(l.id) ? 'checked' : '';
-    let hasIt = notes.find(x=>x.id===editingId)?.visibleTo?.includes(l.id) ? ' 📖 لديه الدرس' : '';
-    return `<label style="display:flex;gap:8px;align-items:center;padding:12px;border:2px solid ${checked?'#0D5C3F':'#e2e8f0'};background:${checked?'#dcfce7':'#fff'};border-radius:12px;margin:5px 0"><input type="checkbox" style="width:22px;height:22px" ${checked} onchange="toggleStudent('${l.id}',this.checked)"> <b style="flex:1">${l.name}${hasIt}</b><span>${l.contact||''}</span></label>`;
-  }).join('') || '<p style="text-align:center">لا متعلمون مقبولون بعد<br>No approved learners yet. Approve them first in Learners.</p>';
-}
-function selectAllTeach(all){
-  let approved = learners.filter(l=>l.approved).map(l=>l.id);
-  selectedStudents = all ? [...approved] : [];
-  renderTeachStudents();
-}
-function toggleStudent(id,checked){
-  if(checked){ if(!selectedStudents.includes(id)) selectedStudents.push(id); }
-  else selectedStudents=selectedStudents.filter(x=>x!==id);
-  renderTeachStudents();
-}
-function startTeaching(){
-  if(selectedStudents.length===0) return alert('اختر متعلم واحد على الأقل\nSelect at least 1 learner');
-  let n=notes.find(x=>x.id===editingId); if(!n) return;
-  n.visibleTo=[...selectedStudents];
-  n.published=true;
-  n.assignedAt = new Date().toISOString();
-  saveAll(); syncNoteToFirebase();
-  let names = learners.filter(l=>selectedStudents.includes(l.id)).map(l=>l.name).join('، ');
-  pushChat({type:'text', text:'📖 بدأ المعلم الدرس: '+n.title+'\nلـ: '+names});
-  alert('تم إرسال الدرس ✅\nLesson sent to:\n'+names+'\n\nفقط هؤلاء سيرون الدرس.\nOnly they will see this lesson.');
-  openEditor(editingId);
-}
-function approveLearner(id){
-  let l=learners.find(x=>x.id===id); if(!l) return;
-  l.approved=true; syncLearnerToFirebase(l); saveAll(); renderLearners();
-  alert('تم قبول: '+l.name+'\nApproved: '+l.name);
-}
-function toggleCanSave(id){
-  let l=learners.find(x=>x.id===id); if(!l) return;
-  l.canSave = !l.canSave; syncLearnerToFirebase(l); saveAll(); renderLearners();
-  alert((l.canSave?'تم السماح لـ ':'تم منع ')+l.name+' من الحفظ');
-}
-async function removeLearner(id){ if(!confirm('حذف المتعلم؟')) return; learners=learners.filter(l=>l.id!==id); saveAll(); renderLearners(); if(window._useFirebase&&window._db){ let tid=localStorage.getItem('daftar_teacherId'); try{ await window._fb.deleteDoc(window._fb.doc(window._db,"teachers",tid,"learners",id)); }catch(e){} } }
-function clearAllLearners(){ if(!confirm('حذف كل المتعلمين؟')) return; learners=[]; saveAll(); renderLearners(); }
-function addManualLearner(){
-  let n=document.getElementById('manualLearnerName')?.value?.trim();
-  if(!n) return alert('اسم المتعلم');
-  learners.push({id:Date.now().toString(), name:n, contact:'', approved:true});
-  saveAll(); renderLearners();
-}
-let maleVoices=[]; let isReading=false;
-function loadMaleVoices(){
-  if(!('speechSynthesis' in window)) return;
-  let all=speechSynthesis.getVoices();
-  if(!all.length) return;
-  // DEFAULT ONE: Use phone default voice first, no male/female filter
-  let def = all.find(v=>v.default) || all[0];
-  // Prefer Arabic if text is Arabic, else English, but always DEFAULT first
-  let ar = all.find(v=>v.lang.includes('ar') && v.default) || all.find(v=>v.lang.includes('ar'));
-  let en = all.find(v=>v.lang.includes('en') && v.default) || all.find(v=>v.lang.includes('en'));
-  maleVoices = [];
-  if(ar) maleVoices.push(ar);
-  if(en) maleVoices.push(en);
-  if(def && !maleVoices.includes(def)) maleVoices.unshift(def);
-  if(maleVoices.length===0) maleVoices=all;
-}
-if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=loadMaleVoices; loadMaleVoices(); }
-function stopReading(){
-  try{ if(window.Capacitor?.Plugins?.TextToSpeech) window.Capacitor.Plugins.TextToSpeech.stop(); }catch(e){}
-  if('speechSynthesis' in window) speechSynthesis.cancel();
-  isReading=false;
-}
-function readAloudMale(){ readPdfAloud(); }
-async function readPdfAloud(){
-  let txt='';
-  let n=notes.find(x=>x.id===viewingId||x.id===editingId); txt=n?n.content:''; txt=txt.replace(/@@.*?@@/g,'');
-  if(!txt.trim()) return alert('لا يوجد نص - No text');
-  stopReading();
-  try{
-    if(window.Capacitor?.Plugins?.TextToSpeech){
-      isReading=true;
-       await window.Capacitor.Plugins.TextToSpeech.speak({ text: txt.substring(0, 3500), lang: /[\u0600-\u06FF]/.test(txt) ? 'ar-SA' : 'en-US', rate: 0.9, pitch: 1.0, volume: 1.0, category: 'ambient' });
-      isReading=false; return;
-    }
-  }catch(e){}
-  if(!('speechSynthesis' in window)) return alert('افتح في Chrome');
-  // Fast start - no alert, small chunks
-  let chunks = txt.match(/[^.!?،\n]{1,120}[.!?،\n]?/g) || [txt];
-  let i=0; isReading=true;
-  function speakNext(){
-    if(!isReading || i>=chunks.length){ isReading=false; return; }
-    let u=new SpeechSynthesisUtterance(chunks[i]);
-    u.lang=/[\u0600-\u06FF]/.test(chunks[i]) ? 'ar-SA' : 'en-US';
-       u.rate=0.95; u.pitch=1; // Default pitch = 1, not 0.5
-    // DEFAULT: If Arabic text use first Arabic default, if English use English default
-    if(/[\u0600-\u06FF]/.test(chunks[i])){
-      let ar = maleVoices.find(v=>v.lang.includes('ar'));
-      if(ar) u.voice=ar;
-    } else {
-      let en = maleVoices.find(v=>v.lang.includes('en'));
-      if(en) u.voice=en;
-    }
-    // If no voice found, leave u.voice empty = phone will use its DEFAULT
-    u.onend=()=>{ i++; speakNext(); };
-    u.onerror=()=>{ i++; speakNext(); };
-    speechSynthesis.speak(u);
-  }
-  speakNext();
-}
-function toggleChat(){let b=document.getElementById('chatBody');b.style.display=b.style.display==='none'?'block':'none';}
-let mediaRec=null, audioChunks=[], recTimerInt=null, recSeconds=0, isRecording=false;
-function formatTime(s){let m=Math.floor(s/60), sec=s%60; return (m<10?'0'+m:m)+':'+(sec<10?'0'+sec:sec);}
-async function toggleChatVoice(){ if(isRecording){ stopVoiceAndSend(); return; } try{ let stream = await navigator.mediaDevices.getUserMedia({audio:true}); mediaRec = new MediaRecorder(stream); audioChunks = []; mediaRec.ondataavailable = e => audioChunks.push(e.data); mediaRec.onstop = () => { stream.getTracks().forEach(t=>t.stop()); if(audioChunks.length===0) return; let blob = new Blob(audioChunks,{type:'audio/webm'}); let reader = new FileReader(); reader.onload = () => { pushChat({type:'voice', audio:reader.result}); document.getElementById('recStatus').textContent = '✅ تم إرسال الصوت'; setTimeout(()=>document.getElementById('recStatus').textContent='',3000); }; reader.readAsDataURL(blob); }; mediaRec.start(); isRecording = true; recSeconds = 0; document.getElementById('recBar').style.display='flex'; document.getElementById('recBtn').textContent='⏹️'; document.getElementById('recBtn').style.background='#991b1b'; document.getElementById('recBtn').style.animation='blink 0.8s infinite'; document.getElementById('recStatus').textContent='🔴 يسجل الآن - اضغط ⏹️ للإرسال'; recTimerInt = setInterval(()=>{ recSeconds++; document.getElementById('recTimer').textContent = formatTime(recSeconds); if(navigator.vibrate && recSeconds===1) navigator.vibrate(100); },1000); if(navigator.vibrate) navigator.vibrate(100); }catch(e){ alert('اسمح بالميكروفون - Allow Microphone'); } }
-function stopVoiceAndSend(){ if(!isRecording) return; clearInterval(recTimerInt); isRecording = false; document.getElementById('recBar').style.display='none'; document.getElementById('recBtn').textContent='🎙️'; document.getElementById('recBtn').style.background='#dc2626'; document.getElementById('recBtn').style.animation='none'; if(mediaRec && mediaRec.state==='recording') mediaRec.stop(); }
-function cancelVoice(){ if(!isRecording) return; clearInterval(recTimerInt); isRecording = false; document.getElementById('recBar').style.display='none'; document.getElementById('recBtn').textContent='🎙️'; document.getElementById('recBtn').style.background='#dc2626'; document.getElementById('recBtn').style.animation='none'; audioChunks = []; if(mediaRec && mediaRec.state==='recording'){ mediaRec.onstop = null; mediaRec.stop(); } document.getElementById('recStatus').textContent='❌ تم الإلغاء'; }
-function getChatId(){return editingId||viewingId||'general';}
-async function syncNoteToFirebase(){ if(!window._useFirebase||!window._db) return; try{ let n=notes.find(x=>x.id===editingId); if(!n) return; await window._fb.setDoc(window._fb.doc(window._db,"notes",n.id), {title:n.title,content:n.content,pinned:n.pinned,published:n.published,visibleTo:n.visibleTo,assignedAt:n.assignedAt||'',teacherId:localStorage.getItem('daftar_teacherId')||'',updatedAt:window._fb.serverTimestamp()}); }catch(e){} }
-function startChatListener(){ let id=getChatId(); if(unsubChat){try{unsubChat();}catch(e){} unsubChat=null;} if(window._useFirebase && window._db){ try{ let q=window._fb.query(window._fb.collection(window._db,"chats",id,"messages"), window._fb.orderBy("createdAt","asc")); unsubChat=window._fb.onSnapshot(q,(snap)=>{ let msgs=[]; snap.forEach(d=>{ let m=d.data(); msgs.push({id:d.id,sender:m.sender,type:m.type,text:m.text,audio:m.audio,time:m.time||''}); }); renderChatMsgs(msgs); }); return; }catch(e){} } renderChat(); }
-function renderChatMsgs(msgs){ document.getElementById('chatCount').textContent=msgs.length; document.getElementById('chatMsgs').innerHTML=msgs.map(m=>{let isMine=m.sender===user?.name; let dir = getDir(m.text||''); let align = dir==='rtl' ? 'right' : 'left'; if(m.type==='voice') return `<div class="msg ${isMine?'mine':'teacher'}" dir="rtl"><b>${m.sender}</b><br>🎙️ <button onclick="playChatVoiceData('${encodeURIComponent(m.audio||'')}')" style="background:#0D5C3F;color:#fff;border:0;padding:5px 10px;border-radius:20px">▶️ تشغيل</button><br><small>${m.time}</small></div>`; return `<div class="msg ${isMine?'mine':'teacher'}" dir="${dir}" style="text-align:${align}"><b>${m.sender}</b><br>${m.text}<br><small>${m.time}</small></div>`;}).join('')||'<p style="text-align:center;color:#888">ابدأ الدردشة</p>'; setTimeout(()=>{document.getElementById('chatMsgs').scrollTop=9999;},100); }
-function renderChat(){ let id=getChatId(); let msgs=chats[id]||[]; renderChatMsgs(msgs.map(m=>({...m}))); }
-async function pushChat(msg){ let id=getChatId(); if(window._useFirebase && window._db){ try{ await window._fb.addDoc(window._fb.collection(window._db,"chats",id,"messages"), {sender:user?.name||'ضيف',type:msg.type,text:msg.text||'',audio:msg.audio||'',time:new Date().toLocaleTimeString('ar'),createdAt:window._fb.serverTimestamp()}); return; }catch(e){} } if(!chats[id]) chats[id]=[]; chats[id].push({id:Date.now().toString(),sender:user?.name||'ضيف',time:new Date().toLocaleTimeString('ar'),...msg}); saveAll(); renderChat(); }
-function sendTextMsg(){let inp=document.getElementById('chatText');let txt=inp.value.trim();if(!txt)return;pushChat({type:'text',text:txt});inp.value='';}
-function playChatVoiceData(enc){ let a=new Audio(decodeURIComponent(enc)); a.play(); }
-function changeName(){
-  let v=prompt('الاسم الجديد / New name', user.name); if(!v) return;
-  user.name=v;
-  let info=JSON.parse(localStorage.getItem('daftar_teacherInfo')||'{}'); info.name=v;
-  localStorage.setItem('daftar_teacherInfo', JSON.stringify(info));
-  localStorage.setItem('daftar_user', JSON.stringify(user));
-  document.getElementById('userName').textContent=v;
-  renderSettings();
-}
-function changeContact(){
-  let v=prompt('رقم جديد / New contact', user.contact||''); if(v===null) return;
-  user.contact=v;
-  let info=JSON.parse(localStorage.getItem('daftar_teacherInfo')||'{}'); info.contact=v;
-  localStorage.setItem('daftar_teacherInfo', JSON.stringify(info));
-  localStorage.setItem('daftar_user', JSON.stringify(user));
-  renderSettings();
-}
-function changePIN(){
-  let v=prompt('PIN جديد / New PIN'); if(!v) return;
-  let tid=localStorage.getItem('daftar_teacherId');
-  localStorage.setItem('daftar_pin_'+tid, v);
-  alert('تم تغيير PIN - PIN Changed');
-}
+async function deleteNote(id){if(confirm('حذف؟')){notes=notes.filter(x=>x.id!==id);saveAll();renderNotes();if(window._useFirebase&&window._db){try{await window._fb.deleteDoc(window._fb.doc(window._db,"notes",id));}catch(e){}}}}
+// ===== LINE FORMAT: @@B@@ + @@C:color@@ + @@S:size@@ =====
+function parseLine(raw){if(!raw)return{bold:false,color:'',text:'',size:0};if(raw.startsWith('@@')){let parts=raw.split('@@');let bold=parts.includes('B');let c=parts.find(p=>p.startsWith('C:'))||'';let s=parts.find(p=>p.startsWith('S:'))||'';return{bold,color:c.replace('C:',''),text:parts[parts.length-1]||'',size:s?parseInt(s.replace('S:','')):0};}return{bold:false,color:'',text:raw,size:0};}
+function buildLine(bold,color,text,size){if(!bold&&!color&&!size)return text;let code='@@';if(bold)code+='B@@';if(color)code+='C:'+color+'@@';if(size)code+='S:'+size+'@@';return code+text;}
+function getLineDir(text){let t=(text||'').trim();if(!t)return 'rtl';return /[A-Za-z0-9]/.test(t[0])?'ltr':'rtl';}
+function applyDirToEl(el,text){let d=getLineDir(text);el.dir=d;el.style.direction=d;el.style.textAlign=d==='ltr'?'left':'right';}
+// ===== VISUAL EDITOR - ONE VERSION =====
+function getEditorLines(){let arr=[];document.querySelectorAll('#pagesBox .editLine').forEach(el=>{let bold=el.dataset.bold==='1',color=el.dataset.color||'',size=parseInt(el.dataset.size||'0')||0,text=el.innerText.replace(/\n/g,'');arr.push((!bold&&!color&&!size&&text==='')?'':buildLine(bold,color,text,size));});return arr;}
+function renderPages(){let isLearner=user?.role==='learner';let n=notes.find(x=>x.id===editingId);let fullText=n?(n.content||''):'';let allLines=fullText?fullText.split('\n'):[''];let allPages=[],cur=[],curLen=0;allLines.forEach(raw=>{let l=raw.length+1;if(curLen+l>500&&cur.length>0){allPages.push(cur);cur=[];curLen=0;}cur.push(raw);curLen+=l;});if(cur.length>0)allPages.push(cur);if(allPages.length===0)allPages=[['']];
+ document.getElementById('pagesBox').innerHTML=allPages.map((pageLines,pi)=>{let inner=pageLines.map(raw=>{let p=parseLine(raw);let dir=getLineDir(p.text);let align=dir==='ltr'?'left':'right';let fs=p.size?p.size:(p.bold?currentFontSize+4:currentFontSize);let st='font-size:'+fs+'px;text-align:'+align+';direction:'+dir+';';if(p.bold)st+='font-weight:900;';if(p.color){if(dir==='ltr')st+='color:'+p.color+';border-left:4px solid '+p.color+';padding-left:8px;';else st+='color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;'}let safe=(p.text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');if(isLearner)return `<div class="vLine" dir="${dir}" style="${st}">${safe||'&nbsp;'}</div>`;return `<div class="vLine editLine" contenteditable="true" dir="${dir}" data-bold="${p.bold?1:0}" data-color="${p.color||''}" data-size="${p.size||0}" style="${st}min-height:28px;" oninput="onVisualInput(this)" onkeydown="onVisualKey(event,this)">${safe}</div>`;}).join('');return `<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${pi+1} - A4</b><span>${pageLines.join('\n').length} / 500</span>${pi>0?`<button onclick="deletePage(${pi})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr>${inner}</div>`;}).join('');
+ document.querySelectorAll('#pagesBox .editLine').forEach((el,idx)=>{attachLongPressToViewLine(el,idx);});
+ setTimeout(applyFontSize,50);}
+function onVisualInput(el){applyDirToEl(el,el.innerText);autoSaveVisual();}
+function onVisualKey(e,el){if(e.key==='Enter'){e.preventDefault();let nxt=document.createElement('div');nxt.className='vLine editLine';nxt.contentEditable='true';nxt.dataset.bold='0';nxt.dataset.color='';nxt.dataset.size='0';nxt.style.minHeight='28px';nxt.style.fontSize=currentFontSize+'px';nxt.dir='rtl';nxt.style.textAlign='right';nxt.setAttribute('oninput','onVisualInput(this)');nxt.setAttribute('onkeydown','onVisualKey(event,this)');el.after(nxt);nxt.focus();autoSaveVisual();}if(e.key==='Backspace'&&el.innerText===''){e.preventDefault();let prev=el.previousElementSibling;if(prev&&prev.classList.contains('editLine')){prev.focus();let r=document.createRange();r.selectNodeContents(prev);r.collapse(false);let s=window.getSelection();s.removeAllRanges();s.addRange(r);}el.remove();autoSaveVisual();}}
+function addVisualLine(pi){let page=document.querySelectorAll('#pagesBox .a4')[pi];if(!page)return;let div=document.createElement('div');div.className='vLine editLine';div.contentEditable='true';div.dataset.bold='0';div.dataset.color='';div.dataset.size='0';div.style.minHeight='28px';div.setAttribute('oninput','onVisualInput(this)');div.setAttribute('onkeydown','onVisualKey(event,this)');page.appendChild(div);div.focus();}
+function autoSaveVisual(){let n=notes.find(x=>x.id===editingId);if(!n)return;let lines=getEditorLines();n.content=lines.join('\n');let t=document.getElementById('eTitle');if(t)n.title=t.value;saveAll();syncNoteToFirebase();}
+function autoSave(){autoSaveVisual();}
+function showLineToolbar(type,pageIndex,lineIndex,textarea){if(typeof type==='string')currentLineTarget={type,lineIndex:lineIndex||0,el:null};document.getElementById('lineToolbar').style.display='block';ensureLineSizeButtons();let t=currentLineTarget;let lbl=document.getElementById('lineSizeLabel');if(lbl&&t.el){let s=parseInt(t.el.dataset.size||'0')||0;lbl.textContent=s?'This line: '+s+'px':'This line: Normal ('+currentFontSize+'px)';}}
+function hideLineToolbar(){document.getElementById('lineToolbar').style.display='none';}
+function ensureLineSizeButtons(){let tb=document.getElementById('lineToolbar');if(!tb||document.getElementById('lineSizeRow'))return;let div=document.createElement('div');div.id='lineSizeRow';div.style.margin='8px 0';div.innerHTML=`<b>حجم هذا السطر فقط / This Line Size Only</b><br><button onclick="changeLineSize(-2)" style="background:#fff;color:#111">A- Smaller</button><button onclick="changeLineSize(2)" style="background:#fff;color:#111">A+ Bigger</button><button onclick="resetLineSize()" style="background:#fee2e2;color:#991b1b">Reset</button><div id="lineSizeLabel" style="font-size:12px;margin-top:4px"></div>`;tb.insertBefore(div,tb.firstChild);}
+function changeLineSize(step){let t=currentLineTarget;if(!t||!t.el)return alert('Long-press a line first');let el=t.el;let cur=parseInt(el.dataset.size||'0')||0;if(!cur)cur=el.dataset.bold==='1'?currentFontSize+4:currentFontSize;let ns=cur+step;if(ns<12)ns=12;if(ns>40)ns=40;el.dataset.size=ns;el.style.fontSize=ns+'px';let lbl=document.getElementById('lineSizeLabel');if(lbl)lbl.textContent='This line: '+ns+'px';autoSaveVisual();}
+function resetLineSize(){let t=currentLineTarget;if(!t||!t.el)return;t.el.dataset.size='0';t.el.style.fontSize=t.el.dataset.bold==='1'?(currentFontSize+4)+'px':currentFontSize+'px';autoSaveVisual();hideLineToolbar();}
+function applyLineStyle(style){let t=currentLineTarget;if(t.type==='editor-visual'&&t.el){let el=t.el;let bold=el.dataset.bold==='1',color=el.dataset.color||'',size=parseInt(el.dataset.size||'0')||0;if(style==='bold')bold=!bold;else if(style==='clear'){bold=false;color='';size=0;}else{color=style;bold=true;}el.dataset.bold=bold?'1':'0';el.dataset.color=color;el.dataset.size=size;el.style.fontWeight=bold?'900':'400';if(size)el.style.fontSize=size+'px';else if(bold)el.style.fontSize=(currentFontSize+4)+'px';else el.style.fontSize=currentFontSize+'px';if(color){let d=getLineDir(el.innerText);if(d==='ltr'){el.style.color=color;el.style.borderLeft='4px solid '+color;el.style.paddingLeft='8px';el.style.borderRight='';}else{el.style.color=color;el.style.borderRight='4px solid '+color;el.style.paddingRight='8px';}}else{el.style.color='';el.style.borderRight='';el.style.borderLeft='';el.style.paddingRight='';}autoSaveVisual();hideLineToolbar();alert('تم ✅');return;}if(t.type==='view'){let n=notes.find(x=>x.id===viewingId);if(!n)return;let lines=(n.content||'').split('\n');let p=parseLine(lines[t.lineIndex]||'');if(style==='bold')p.bold=!p.bold;else if(style==='clear'){p.bold=false;p.color='';p.size=0;}else{p.color=style;p.bold=true;}lines[t.lineIndex]=buildLine(p.bold,p.color,p.text,p.size);n.content=lines.join('\n');saveAll();syncNoteToFirebase();renderViewPages();hideLineToolbar();alert('تم ✅');}}
+function attachLongPressToViewLine(el,lineIndex){if(el.dataset.lp==='1')return;el.dataset.lp='1';let timer=null,sx=0,sy=0;let isEdit=el.classList.contains('editLine');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;timer=setTimeout(()=>{currentLineTarget=isEdit?{type:'editor-visual',lineIndex,el}:{type:'view',lineIndex,el};document.getElementById('lineToolbar').style.display='block';ensureLineSizeButtons();if(navigator.vibrate)navigator.vibrate(80);},600);});el.addEventListener('touchend',()=>clearTimeout(timer));el.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10)clearTimeout(timer);});el.addEventListener('contextmenu',e=>{e.preventDefault();currentLineTarget=isEdit?{type:'editor-visual',lineIndex,el}:{type:'view',lineIndex,el};document.getElementById('lineToolbar').style.display='block';ensureLineSizeButtons();});}
+// ===== UNDO / REDO - keeps size + dir =====
+function visualSnapshot(){let lines=[];document.querySelectorAll('#pagesBox .editLine').forEach(el=>{lines.push({text:el.innerText,bold:el.dataset.bold||'0',color:el.dataset.color||'',size:el.dataset.size||'0'});});return JSON.stringify(lines);}
+function visualRestore(json){try{let lines=JSON.parse(json);let els=document.querySelectorAll('#pagesBox .editLine');if(els.length!==lines.length){renderPages();els=document.querySelectorAll('#pagesBox .editLine');}els.forEach((el,i)=>{if(!lines[i])return;el.innerText=lines[i].text;el.dataset.bold=lines[i].bold;el.dataset.color=lines[i].color;el.dataset.size=lines[i].size||'0';el.style.fontWeight=lines[i].bold==='1'?'900':'400';let s=parseInt(lines[i].size||'0')||0;if(s)el.style.fontSize=s+'px';else if(lines[i].bold==='1')el.style.fontSize=(currentFontSize+4)+'px';else el.style.fontSize=currentFontSize+'px';if(lines[i].color){el.style.color=lines[i].color;el.style.borderRight='4px solid '+lines[i].color;el.style.paddingRight='8px';}else{el.style.color='';el.style.borderRight='';el.style.paddingRight='';}applyDirToEl(el,lines[i].text);});autoSaveVisual();}catch(e){}}
+function undoEdit(){if(!visualUndo.length)return alert('Nothing to undo');visualRedo.push(visualSnapshot());visualRestore(visualUndo.pop());}
+function redoEdit(){if(!visualRedo.length)return alert('Nothing to redo');visualUndo.push(visualSnapshot());visualRestore(visualRedo.pop());}
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('editLine')){let snap=visualSnapshot();if(!visualUndo.length||visualUndo[visualUndo.length-1]!==snap){visualUndo.push(snap);if(visualUndo.length>50)visualUndo.shift();visualRedo=[];}}});
+// ===== VIEW =====
+function viewNote(id){viewingId=id;editingId=id;let n=notes.find(x=>x.id===id);if(!n)return;document.getElementById('vTitle').textContent=n.title;document.getElementById('chatLessonName').textContent=n.title;renderViewPages();show('viewNote');startChatListener();}
+function renderViewPages(){let n=notes.find(x=>x.id===viewingId);if(!n)return;let lines=(n.content||'').split('\n');let allPages=[],cur=[],curLen=0;let objs=lines.map((raw,i)=>({raw,idx:i}));objs.forEach(lo=>{let l=lo.raw.length+1;if(curLen+l>500&&cur.length>0){allPages.push(cur);cur=[];curLen=0;}cur.push(lo);curLen+=l;});if(cur.length>0)allPages.push(cur);if(allPages.length===0)allPages=[[]];
+ document.getElementById('vContent').innerHTML=allPages.map((pageLines,pi)=>{let inner=pageLines.map(lo=>{let p=parseLine(lo.raw);let dir=getLineDir(p.text);let align=dir==='ltr'?'left':'right';let fs=p.size?p.size:(p.bold?currentFontSize+4:currentFontSize);let st='font-size:'+fs+'px;text-align:'+align+';direction:'+dir+';';if(p.bold)st+='font-weight:900;';if(p.color){if(dir==='ltr')st+='color:'+p.color+';border-left:4px solid '+p.color+';padding-left:8px;';else st+='color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;'}return `<div class="vLine" data-line="${lo.idx}" dir="${dir}" style="${st}">${(p.text||'').replace(/</g,'&lt;')||'&nbsp;'}</div>`;}).join('');return `<div style="background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:420px;margin-bottom:10px"><div style="text-align:center;color:#888;font-size:11px">--- صفحة ${pi+1} / ${allPages.length} ---</div>${inner}</div>`;}).join('')+(user?.role==='learner'?`<div style="display:flex;gap:6px;margin-top:8px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button></div>`:'');
+ document.querySelectorAll('#vContent .vLine').forEach(el=>attachLongPressToViewLine(el,parseInt(el.getAttribute('data-line'))));}
+// ===== TEACH / LEARNERS =====
+function openTeach(id){if(id)editingId=id;selectedStudents=[];renderTeachStudents();show('teachScreen');}
+function renderTeachStudents(){let q=(document.getElementById('teachSearch')?.value||'').toLowerCase();let list=learners.filter(l=>l.approved);if(q)list=list.filter(l=>l.name.toLowerCase().includes(q));document.getElementById('teachCount').textContent=selectedStudents.length+' متعلم مختار - '+list.length+' مقبول';document.getElementById('teachStudents').innerHTML=list.map(l=>{let checked=selectedStudents.includes(l.id)?'checked':'';let hasIt=notes.find(x=>x.id===editingId)?.visibleTo?.includes(l.id)?' 📖 لديه الدرس':'';return `<label style="display:flex;gap:8px;align-items:center;padding:12px;border:2px solid ${checked?'#0D5C3F':'#e2e8f0'};background:${checked?'#dcfce7':'#fff'};border-radius:12px;margin:5px 0"><input type="checkbox" style="width:22px;height:22px" ${checked} onchange="toggleStudent('${l.id}',this.checked)"> <b style="flex:1">${l.name}${hasIt}</b><span>${l.contact||''}</span></label>`;}).join('')||'<p style="text-align:center">لا متعلمون مقبولون بعد</p>';}
+function selectAllTeach(all){selectedStudents=all?learners.filter(l=>l.approved).map(l=>l.id):[];renderTeachStudents();}
+function toggleStudent(id,checked){if(checked){if(!selectedStudents.includes(id))selectedStudents.push(id);}else selectedStudents=selectedStudents.filter(x=>x!==id);renderTeachStudents();}
+function startTeaching(){if(!selectedStudents.length)return alert('اختر متعلم واحد على الأقل');let n=notes.find(x=>x.id===editingId);if(!n)return;n.visibleTo=[...selectedStudents];n.published=true;n.assignedAt=new Date().toISOString();saveAll();syncNoteToFirebase();let names=learners.filter(l=>selectedStudents.includes(l.id)).map(l=>l.name).join('، ');pushChat({type:'text',text:'📖 بدأ المعلم الدرس: '+n.title+' لـ: '+names});alert('تم إرسال الدرس ✅\n'+names);openEditor(editingId);}
+function renderLearners(){document.getElementById('learnersList').innerHTML=learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact||''}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'} <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button><button class="secondary" onclick="toggleCanSave('${l.id}')">${l.canSave?'🔒 منع الحفظ':'✅ السماح بالحفظ'}</button><button class="secondary" onclick="joinLearner('${l.id}')">👁️ دخول</button><button class="secondary" style="background:#fee2e2;color:#991b1b" onclick="teacherRemoveLearner('${l.id}')">❌ Remove</button></div>`).join('')||'لا متعلمون';}
+async function teacherRemoveLearner(id){let l=learners.find(x=>x.id===id);if(!l)return;if(!confirm('Remove '+l.name+'?'))return;learners=learners.filter(x=>x.id!==id);saveAll();renderLearners();if(window._useFirebase&&window._db){let tid=localStorage.getItem('daftar_teacherId');try{await window._fb.deleteDoc(window._fb.doc(window._db,"teachers",tid,"learners",id));await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"blocked",id),{name:l.name,blockedAt:window._fb.serverTimestamp()});}catch(e){}}alert('Removed ✅');}
+function joinLearner(id){let l=learners.find(x=>x.id===id);alert('أنت الآن تعلم: '+l.name);show('home');}
+function approveLearner(id){let l=learners.find(x=>x.id===id);if(!l)return;l.approved=true;syncLearnerToFirebase(l);saveAll();renderLearners();alert('تم قبول: '+l.name);}
+function toggleCanSave(id){let l=learners.find(x=>x.id===id);if(!l)return;l.canSave=!l.canSave;syncLearnerToFirebase(l);saveAll();renderLearners();alert((l.canSave?'تم السماح لـ ':'تم منع ')+l.name);}
+function learnerSaveWork(){let me=learners.find(l=>l.id===user.id);if(!me||!me.canSave)return alert('المعلم لم يسمح لك بالحفظ بعد');saveNote();}
+// ===== SETTINGS / BACKUP =====
+function renderSettings(){let info=JSON.parse(localStorage.getItem('daftar_teacherInfo')||'{}');let isAdmin=user?.role==='admin';document.getElementById('setName').textContent=user?.name||'';document.getElementById('setContact').textContent=user?.contact||info.contact||'';document.getElementById('teacherSettingsOnly').style.display=isAdmin?'block':'none';document.getElementById('learnerSettingsOnly').style.display=isAdmin?'none':'block';document.getElementById('backupSection').style.display=isAdmin?'block':'none';if(isAdmin)document.getElementById('setTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';else document.getElementById('setLearnerTeacherId').textContent=localStorage.getItem('daftar_teacherId')||'T-000000';}
+function copyTeacherId(){let id=localStorage.getItem('daftar_teacherId');navigator.clipboard.writeText(id);alert('Copied: '+id);}
+function changeName(){let v=prompt('الاسم الجديد / New name',user.name);if(!v)return;user.name=v;let info=JSON.parse(localStorage.getItem('daftar_teacherInfo')||'{}');info.name=v;localStorage.setItem('daftar_teacherInfo',JSON.stringify(info));localStorage.setItem('daftar_user',JSON.stringify(user));document.getElementById('userName').textContent=v;renderSettings();}
+function changeContact(){let v=prompt('رقم جديد / New contact',user.contact||'');if(v===null)return;user.contact=v;let info=JSON.parse(localStorage.getItem('daftar_teacherInfo')||'{}');info.contact=v;localStorage.setItem('daftar_teacherInfo',JSON.stringify(info));localStorage.setItem('daftar_user',JSON.stringify(user));renderSettings();}
+function changePIN(){let v=prompt('PIN جديد / New PIN');if(!v)return;let tid=localStorage.getItem('daftar_teacherId');localStorage.setItem('daftar_pin_'+tid,v);alert('تم تغيير PIN');}
 function changePin(){let p=document.getElementById('drawerPin').value;if(p.length<4)return alert('PIN 4');let tid=localStorage.getItem('daftar_teacherId');localStorage.setItem('daftar_pin_'+tid,p);alert('تم');}
-function startFirebaseListeners(){
-  if(!window._useFirebase || !window._db) return;
-  let tid = localStorage.getItem('daftar_teacherId'); if(!tid) return;
-  if(user?.role==='admin'){
-    try{
-      let q = window._fb.query(window._fb.collection(window._db,"teachers",tid,"learners"));
-      window._fb.onSnapshot(q,(snap)=>{
-        let changed=false;
-        snap.forEach(d=>{
-          let data=d.data();
-          let ex=learners.find(l=>l.id===d.id);
-          if(!ex){ learners.push({id:d.id, name:data.name, contact:data.contact, approved:!!data.approved, canSave:!!data.canSave, teacherId:tid}); changed=true; }
-          else { if(ex.approved!==data.approved || ex.canSave!==data.canSave){ ex.approved=data.approved; ex.canSave=data.canSave; changed=true; } }
-        });
-        if(changed){ saveAll(); renderLearners(); renderNotes(); }
-      });
-    }catch(e){}
-  }
-  // LEARNER: listen to my own approval - so waiting screen opens when teacher approves
-  if(user?.role==='learner' && user.id){
-    try{
-      window._fb.onSnapshot(window._fb.doc(window._db,"teachers",tid,"learners",user.id),(docSnap)=>{
-        if(!docSnap.exists()) return;
-                let data=docSnap.data();
-        let me=learners.find(l=>l.id===user.id);
-        if(!me){ me={id:user.id,name:user.name,contact:user.contact||'',approved:!!data.approved,canSave:!!data.canSave,teacherId:tid}; learners.push(me); }
-        else { me.approved=!!data.approved; me.canSave=!!data.canSave; }
-        saveAll();
-if(groupUnlocked) checkApproval(true);
-      });
-    }catch(e){}
-  }
-  // BOTH: listen notes for THIS teacher only - this makes learner receive lesson
-  try{
-    let nq = window._fb.query(window._fb.collection(window._db,"notes"));
-    if(unsubNotes) try{unsubNotes();}catch(e){}
-    unsubNotes = window._fb.onSnapshot(nq,(snap)=>{
-      let hasNew=false;
-      snap.forEach(d=>{
-        let v=d.data();
-       if(user?.isJemba){ /* Jemba sees ALL - no filter */ } else if(v.teacherId && v.teacherId!==tid) return;
-        if(!v.teacherId) return;
-        let ex=notes.find(n=>n.id===d.id);
-        let newNote={id:d.id,title:v.title||'',content:v.content||'',pinned:!!v.pinned,published:!!v.published,visibleTo:v.visibleTo||[],assignedAt:v.assignedAt||'',createdAt:new Date().toISOString()};
-        if(!ex){ notes.push(newNote); hasNew=true; }
-        else if(ex.content!==v.content || ex.published!==v.published || JSON.stringify(ex.visibleTo)!==JSON.stringify(newNote.visibleTo)){
-          Object.assign(ex, newNote); hasNew=true;
-        }
-      });
-      if(hasNew){
-        saveAll();
-if(user?.role==='learner' && groupUnlocked) checkApproval(true);
-        if(currentScreen==='home') renderNotes();
-        if(user?.role==='learner' && currentScreen==='waiting'){
-          let me=learners.find(l=>l.id===user.id);
-          if(me && me.approved && groupUnlocked) show('home');
-        }
-      }
-    });
-  }catch(e){}
-}
-function syncLearnerToFirebase(l){
-  if(!window._useFirebase || !window._db) return;
-  let tid = localStorage.getItem('daftar_teacherId'); if(!tid) return;
-  try{ window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",l.id), {name:l.name, contact:l.contact||'', approved:!!l.approved, canSave:!!l.canSave}, {merge:true}); }catch(e){}
-}
-</script>
-<div id="howToModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:15px">
-<div style="background:#fff;border-radius:20px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;padding:20px">
-<h2 style="text-align:center;color:#0D5C3F">How to Use Daftar</h2>
-<p><b>For Teacher:</b></p>
-<p>1. Register as Teacher. Copy your Teacher ID and give it to learners.</p>
-<p>2. Approve learners from Learners.</p>
-<p>3. Create a new lesson and write it.</p>
-<p>4. Tick Publish for Learner, or press Teach and choose learners.</p>
-<p>5. Learners will see the lesson instantly.</p>
-<p><b>For Learner:</b></p>
-<p>1. Register with your name, contact, and Teacher ID.</p>
-<p>2. Wait for teacher approval.</p>
-<p>3. Open the lesson, read, copy, share as text.</p>
-<p>4. Tap A+ to make font BIG, A- to make it SMALL - on top of lesson.</p>
-<p>5. To save, ask your teacher to allow saving.</p>
-<p><b>Sharing:</b></p>
-<p>Share button shares lesson as text. For picture: take phone screenshot - Power + Volume Down. No PDF, No PNG.</p>
-<p><b>Backup:</b></p>
-<p>From Settings, download backup. On a new phone, restore it.</p>
-<p style="text-align:center;background:#f1f5f9;padding:10px;border-radius:10px"><b>Support IhsaanTech</b><br>0709157254 / 0785831666</p>
-<button onclick="closeHowTo()" style="width:100%;background:#0D5C3F;color:#fff;border:0;padding:11px;border-radius:12px;font-weight:800">Close</button>
-</div>
-</div>
-<div id="developerModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:9999; align-items:center; justify-content:center; padding:15px;">
-  <div style="background:white; border-radius:20px; max-width:400px; width:100%; overflow:hidden; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.3);">
-    <div style="background:linear-gradient(135deg,#0F2027,#2C5364); padding:20px; color:white;">
-      <h2 style="margin:0; font-size:24px; letter-spacing:1px;">Ihsaan<span style="color:#00C9A7;">Tech</span></h2>
-      <p style="margin:5px 0 0; font-size:13px; opacity:0.9;">Web • Software • Mobile Apps</p>
-    </div>
-    <div style="padding:20px;">
-      <p style="font-size:14px; color:#333; line-height:1.6; margin:0 0 15px;">Need a Website, Software or Mobile App for your School, Business or Mosque?<br><b>We Build It For You.</b></p>
-      <p style="font-size:13px; color:#555; margin:0 0 5px;">📞 0709157254</p>
-      <p style="font-size:13px; color:#555; margin:0 0 15px;">📞 0785831666</p>
-      <a href="tel:0709157254" style="display:block; background:#00C9A7; color:white; padding:13px; border-radius:12px; text-decoration:none; font-weight:bold; margin-bottom:10px;">📞 CALL NOW</a>
-      <a href="https://wa.me/256709157254?text=Assalamu Alaikum IhsaanTech, I need a Website / App" target="_blank" style="display:block; background:#25D366; color:white; padding:13px; border-radius:12px; text-decoration:none; font-weight:bold; margin-bottom:10px;">💬 WHATSAPP</a>
-      <a href="tel:0785831666" style="display:block; background:#0F2027; color:white; padding:13px; border-radius:12px; text-decoration:none; font-weight:bold; margin-bottom:15px;">📞 CALL 0785831666</a>
-      <button onclick="closeDeveloper()" style="background:none; border:none; color:#888; font-size:14px; cursor:pointer;">Close ✕</button>
-    </div>
-  </div>
-</div>
-<script>
-function openDeveloper(){ closeDrawer(); document.getElementById('developerModal').style.display = 'flex'; }
-function closeDeveloper(){ document.getElementById('developerModal').style.display = 'none'; }
-function openSupport(){ closeDrawer(); document.getElementById('supportModal').style.display='flex'; }
-function closeSupport(){ document.getElementById('supportModal').style.display='none'; }
-function copySupportNumber(n){ navigator.clipboard.writeText(n); alert('Copied: '+n); }
-document.getElementById('developerModal').addEventListener('click', function(e){ if(e.target.id === 'developerModal') closeDeveloper(); });
-</script>
-<div id="supportModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:15px">
-<div style="background:#fff;border-radius:20px;max-width:360px;width:100%;padding:20px;text-align:center">
-<h2 style="color:#0D5C3F;margin:0">💬 Support IhsaanTech</h2>
-<p style="color:#666;font-size:13px">We are here to help you with Daftari</p>
-<p style="background:#f1f5f9;padding:12px;border-radius:12px"><b>0709157254</b><br><button onclick="copySupportNumber('0709157254')" style="background:#0D5C3F;color:#fff;border:0;padding:8px 14px;border-radius:10px;margin-top:6px">📋 Copy</button></p>
-<p style="background:#f1f5f9;padding:12px;border-radius:12px"><b>0785831666</b><br><button onclick="copySupportNumber('0785831666')" style="background:#0D5C3F;color:#fff;border:0;padding:8px 14px;border-radius:10px;margin-top:6px">📋 Copy</button></p>
-<button onclick="closeSupport()" style="width:100%;background:#0D5C3F;color:#fff;border:0;padding:11px;border-radius:12px;font-weight:800">Close</button>
-</div>
-</div>
-<script>
-// ===== FIX ALL 4 =====
-function changeFont(size){
-  currentFontSize = parseInt(size);
-  localStorage.setItem('daftar_font', size);
-  let lbl=document.getElementById('fontSizeLabel'); if(lbl) lbl.textContent='Size: '+size;
-  let lbl3=document.getElementById('fontSizeLabel2'); if(lbl3) lbl3.textContent='Size: '+size;
-  let lbl2=document.getElementById('fontSizeLabelLearner'); if(lbl2) lbl2.textContent=size;
-  let s2=document.getElementById('drawerFontLearner'); if(s2) s2.value=size;
-  document.querySelectorAll('#pagesBox .editLine').forEach(t=>{
-    if(t.dataset.bold==='1') t.style.fontSize=(currentFontSize+4)+'px';
-    else t.style.fontSize=currentFontSize+'px';
-  });
-  document.querySelectorAll('#pagesBox textarea').forEach(t=>{ t.style.fontSize=size+'px'; });
-  let v=document.getElementById('vContent'); if(v) v.style.fontSize=size+'px';
-  document.querySelectorAll('#vContent > div').forEach(d=>{ d.style.fontSize=size+'px'; });
-  let slider=document.getElementById('drawerFont'); if(slider) slider.value=size;
-}
-function applyFontSize(){
-  document.querySelectorAll('#pagesBox .editLine').forEach(t=>{
-    if(t.dataset.bold==='1') t.style.fontSize=(currentFontSize+4)+'px';
-    else t.style.fontSize=currentFontSize+'px';
-  });
-  document.querySelectorAll('#pagesBox textarea').forEach(t=> t.style.fontSize=currentFontSize+'px');
-  let v=document.getElementById('vContent'); if(v) v.style.fontSize=currentFontSize+'px';
-}
-let visualUndo=[], visualRedo=[];
-function visualSnapshot(){
-  let lines=[];
-  document.querySelectorAll('#pagesBox .editLine').forEach(el=>{
-    lines.push({text:el.innerText, bold:el.dataset.bold||'0', color:el.dataset.color||''});
-  });
-  return JSON.stringify(lines);
-}
-function visualRestore(json){
-  try{
-    let lines=JSON.parse(json);
-    let els=document.querySelectorAll('#pagesBox .editLine');
-    if(els.length!==lines.length){
-      let n=notes.find(x=>x.id===editingId); if(n) renderPages();
-      els=document.querySelectorAll('#pagesBox .editLine');
-    }
-    els.forEach((el,i)=>{
-      if(!lines[i]) return;
-      el.innerText=lines[i].text;
-      el.dataset.bold=lines[i].bold;
-      el.dataset.color=lines[i].color;
-      el.style.fontWeight=lines[i].bold==='1'?'900':'400';
-      if(lines[i].bold==='1') el.style.fontSize=(currentFontSize+4)+'px';
-      else el.style.fontSize=currentFontSize+'px';
-      if(lines[i].color){ el.style.color=lines[i].color; el.style.borderRight='4px solid '+lines[i].color; el.style.paddingRight='8px'; }
-      else { el.style.color=''; el.style.borderRight=''; el.style.paddingRight=''; }
-    });
-    autoSaveVisual();
-  }catch(e){}
-}
-function undoEdit(){
-  if(!visualUndo.length) return alert('Nothing to undo');
-  visualRedo.push(visualSnapshot());
-  let prev=visualUndo.pop();
-  visualRestore(prev);
-}
-function redoEdit(){
-  if(!visualRedo.length) return alert('Nothing to redo');
-  visualUndo.push(visualSnapshot());
-  let next=visualRedo.pop();
-  visualRestore(next);
-}
-document.addEventListener('focusin', function(e){
-  if(e.target.classList && e.target.classList.contains('editLine')){
-    let snap=visualSnapshot();
-    if(visualUndo.length===0 || visualUndo[visualUndo.length-1]!==snap){
-      visualUndo.push(snap);
-      if(visualUndo.length>50) visualUndo.shift();
-      visualRedo=[];
-    }
-  }
-});
-function attachLongPressToViewLine(el, lineIndex){
-  if(el.classList.contains('editLine')){
-    let timer=null, sx=0, sy=0;
-    el.addEventListener('touchstart', e=>{
-      sx=e.touches[0].clientX; sy=e.touches[0].clientY;
-      timer=setTimeout(()=>{
-        currentLineTarget={type:'editor-visual', lineIndex:lineIndex, el:el};
-        document.getElementById('lineToolbar').style.display='block';
-        if(navigator.vibrate) navigator.vibrate(80);
-      },600);
-    });
-    el.addEventListener('touchend', ()=>clearTimeout(timer));
-    el.addEventListener('touchmove', e=>{ if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10) clearTimeout(timer); });
-    el.addEventListener('contextmenu', e=>{
-      e.preventDefault();
-      currentLineTarget={type:'editor-visual', lineIndex:lineIndex, el:el};
-      document.getElementById('lineToolbar').style.display='block';
-    });
-    return;
-  }
-  let timer2=null, sx2=0, sy2=0;
-  el.addEventListener('touchstart', e=>{ sx2=e.touches[0].clientX; sy2=e.touches[0].clientY; timer2=setTimeout(()=>{ showLineToolbar('view',0,lineIndex,null); if(navigator.vibrate) navigator.vibrate(80); },600); });
-  el.addEventListener('touchend', ()=>clearTimeout(timer2));
-  el.addEventListener('touchmove', e=>{ if(Math.abs(e.touches[0].clientX-sx2)>10||Math.abs(e.touches[0].clientY-sy2)>10) clearTimeout(timer2); });
-  el.addEventListener('contextmenu', e=>{ e.preventDefault(); showLineToolbar('view',0,lineIndex,null); });
-}
-</script>
-<script>
-// ===== FIX 3: Dir per line + Remove New Line + Per-line Font Size =====
-
-// 1. Per-line size storage: @@S:24@@ + @@B@@ + @@C:color@@
-function parseLineNew(raw){
-  if(!raw) return {bold:false,color:'',text:'',size:0};
-  if(raw.startsWith('@@')){
-    let parts=raw.split('@@');
-    let bold=parts.includes('B');
-    let c=parts.find(p=>p.startsWith('C:'))||'';
-    let s=parts.find(p=>p.startsWith('S:'))||'';
-    let size = s ? parseInt(s.replace('S:','')) : 0;
-    return {bold, color:c.replace('C:',''), text:parts[parts.length-1]||'', size:size};
-  }
-  return {bold:false,color:'',text:raw,size:0};
-}
-function buildLineNew(bold,color,text,size){
-  if(!bold && !color && !size) return text;
-  let code='@@';
-  if(bold) code+='B@@';
-  if(color) code+='C:'+color+'@@';
-  if(size) code+='S:'+size+'@@';
-  return code+text;
-}
-// Override old ones
-parseLine = parseLineNew;
-buildLine = buildLineNew;
-
-function getLineDir(text){
-  let t=(text||'').trim();
-  if(!t) return 'rtl';
-  let first=t[0];
-  // English / numbers / latin = left
-  if(/[A-Za-z0-9]/.test(first)) return 'ltr';
-  return 'rtl';
-}
-function applyDirToEl(el, text){
-  let d=getLineDir(text);
-  el.dir=d;
-  el.style.direction=d;
-  el.style.textAlign = d==='ltr' ? 'left' : 'right';
-  el.style.unicodeBidi='plaintext';
-}
-
-// 2. Override getEditorLines to keep per-line size
-function getEditorLines(){
-  let all=[];
-  document.querySelectorAll('#pagesBox .editLine').forEach(el=>{
-    let bold=el.dataset.bold==='1';
-    let color=el.dataset.color||'';
-    let size=parseInt(el.dataset.size||'0')||0;
-    let text=el.innerText.replace(/\n/g,'');
-    if(text==='' && !bold && !color && !size) all.push('');
-    else all.push(buildLineNew(bold,color,text,size));
-  });
-  return all;
-}
-
-// 3. Override renderPages: dir per line + NO New Line button
-function renderPages(){
-  let n=notes.find(x=>x.id===editingId);
-  let fullText=n ? (n.content||'') : pages.join('');
-  let allLines=fullText.split('\n');
-  let allPages=[]; let cur=[], curLen=0;
-  allLines.forEach(raw=>{
-    let l=raw.length+1;
-    if(curLen+l>500 && cur.length>0){ allPages.push(cur); cur=[]; curLen=0; }
-    cur.push(raw); curLen+=l;
-  });
-  if(cur.length>0) allPages.push(cur);
-  if(allPages.length===0) allPages=[['']];
-  pages=allPages.map(p=>p.join('\n'));
-
-  document.getElementById('pagesBox').innerHTML = allPages.map((pageLines, pi)=>{
-    let inner=pageLines.map((raw)=>{
-      let p=parseLineNew(raw);
-      let dir=getLineDir(p.text);
-      let align=dir==='ltr'?'left':'right';
-      let fs = p.size ? p.size : (p.bold ? currentFontSize+4 : currentFontSize);
-      let style='font-size:'+fs+'px;text-align:'+align+';direction:'+dir+';';
-      if(p.bold) style+='font-weight:900;';
-      if(p.color) style+='color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;';
-      if(dir==='ltr' && p.color) style+='border-right:none;border-left:4px solid '+p.color+';padding-left:8px;padding-right:8px;';
-      let safe=(p.text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      if(user?.role==='learner'){
-        return `<div class="vLine" dir="${dir}" style="${style}">${safe||'&nbsp;'}</div>`;
-      }
-      return `<div class="vLine editLine" contenteditable="true" dir="${dir}" data-bold="${p.bold?1:0}" data-color="${p.color||''}" data-size="${p.size||0}" data-page="${pi}" style="${style} min-height:28px; outline:none;" oninput="onVisualInput(this)" onkeydown="onVisualKey(event,this)">${safe||''}</div>`;
-    }).join('');
-    // NO New Line button anymore - Enter creates new line
-    return `<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${pi+1} - A4</b><span>${pageLines.join('\n').length} / 500</span>${pi>0?`<button onclick="deletePage(${pi})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr>${inner}</div>`;
-  }).join('');
-
-  document.querySelectorAll('#pagesBox .editLine').forEach((el, idx)=>{
-    let all=document.querySelectorAll('#pagesBox .editLine');
-    let globalIdx=Array.from(all).indexOf(el);
-    attachLongPressToViewLine(el, globalIdx);
-    el.addEventListener('contextmenu', (e)=>{
-      e.preventDefault();
-      currentLineTarget={type:'editor-visual', lineIndex:globalIdx, el:el};
-      document.getElementById('lineToolbar').style.display='block';
-    });
-  });
-  setTimeout(applyFontSize, 50);
-}
-
-// 4. Live direction while typing
-let _oldVisualInput2 = onVisualInput;
-function onVisualInput(el){
-  applyDirToEl(el, el.innerText);
-  _oldVisualInput2(el);
-}
-function onVisualKey(e, el){
-  if(e.key==='Enter'){
-    e.preventDefault();
-    let next=document.createElement('div');
-    next.className='vLine editLine';
-    next.contentEditable='true';
-    next.dataset.bold='0'; next.dataset.color=''; next.dataset.size='0';
-    next.style.minHeight='28px'; next.style.outline='none';
-    next.style.fontSize=currentFontSize+'px';
-    next.dir='rtl'; next.style.textAlign='right';
-    next.setAttribute('oninput','onVisualInput(this)');
-    next.setAttribute('onkeydown','onVisualKey(event,this)');
-    el.after(next);
-    next.focus();
-    autoSaveVisual();
-  }
-  if(e.key==='Backspace' && el.innerText===''){
-    e.preventDefault();
-    let prev=el.previousElementSibling;
-    if(prev && prev.classList.contains('editLine')){
-      prev.focus();
-      let r=document.createRange(); r.selectNodeContents(prev); r.collapse(false);
-      let s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
-    }
-    el.remove();
-    autoSaveVisual();
-  }
-}
-
-// 5. Per-line A- / A+ in toolbar
-function ensureLineSizeButtons(){
-  let tb=document.getElementById('lineToolbar');
-  if(!tb || document.getElementById('lineSizeRow')) return;
-  let div=document.createElement('div');
-  div.id='lineSizeRow';
-  div.style.margin='8px 0';
-  div.innerHTML=`<b>حجم هذا السطر فقط / This Line Size Only</b><br>
-  <button onclick="changeLineSize(-2)" style="background:#fff;color:#111">A- Smaller</button>
-  <button onclick="changeLineSize(2)" style="background:#fff;color:#111">A+ Bigger</button>
-  <button onclick="resetLineSize()" style="background:#fee2e2;color:#991b1b">Reset</button>
-  <div id="lineSizeLabel" style="font-size:12px;margin-top:4px"></div>`;
-  // Insert at top of toolbar
-  tb.insertBefore(div, tb.firstChild);
-}
-function changeLineSize(step){
-  let t=currentLineTarget;
-  if(!t || !t.el) return alert('Long-press a line first');
-  let el=t.el;
-  let cur=parseInt(el.dataset.size||'0')||0;
-  if(!cur) cur = el.dataset.bold==='1' ? currentFontSize+4 : currentFontSize;
-  let ns=cur+step;
-  if(ns<12) ns=12; if(ns>40) ns=40;
-  el.dataset.size=ns;
-  el.style.fontSize=ns+'px';
-  let lbl=document.getElementById('lineSizeLabel'); if(lbl) lbl.textContent='This line: '+ns+'px';
-  autoSaveVisual();
-}
-function resetLineSize(){
-  let t=currentLineTarget;
-  if(!t || !t.el) return;
-  t.el.dataset.size='0';
-  t.el.style.fontSize = t.el.dataset.bold==='1' ? (currentFontSize+4)+'px' : currentFontSize+'px';
-  autoSaveVisual();
-  hideLineToolbar();
-}
-// Show size buttons when toolbar opens
-let _oldShowToolbar = showLineToolbar;
-function showLineToolbar(type,pageIndex,lineIndex,textarea){
-  _oldShowToolbar(type,pageIndex,lineIndex,textarea);
-  ensureLineSizeButtons();
-  let t=currentLineTarget;
-  let lbl=document.getElementById('lineSizeLabel');
-  if(lbl && t.el){
-    let s=parseInt(t.el.dataset.size||'0')||0;
-    lbl.textContent = s ? 'This line: '+s+'px' : 'This line: Normal ('+currentFontSize+'px)';
-  }
-}
-// Also when editor-visual toolbar opens via contextmenu, ensure buttons
-document.addEventListener('click', function(e){
-  if(e.target.closest && e.target.closest('#lineToolbar')) ensureLineSizeButtons();
-});
-
-// 6. Override applyLineStyle to keep size when changing color/bold
-let _oldApplyVisual = applyLineStyle;
-function applyLineStyle(style){
-  let t=currentLineTarget;
-  if(t.type==='editor-visual' && t.el){
-    let el=t.el;
-    let bold=el.dataset.bold==='1';
-    let color=el.dataset.color||'';
-    let size=parseInt(el.dataset.size||'0')||0;
-    if(style==='bold') bold=!bold;
-    else if(style==='clear'){ bold=false; color=''; size=0; }
-    else { color=style; bold=true; }
-    el.dataset.bold=bold?'1':'0';
-    el.dataset.color=color;
-    el.dataset.size=size;
-    el.style.fontWeight=bold?'900':'400';
-    if(size) el.style.fontSize=size+'px';
-    else if(bold) el.style.fontSize=(currentFontSize+4)+'px';
-    else el.style.fontSize=currentFontSize+'px';
-    if(color){ el.style.color=color; el.style.borderRight='4px solid '+color; el.style.paddingRight='8px'; }
-    else { el.style.color=''; el.style.borderRight=''; el.style.paddingRight=''; }
-    autoSaveVisual();
-    hideLineToolbar();
-    alert('تم ✅');
-    return;
-  }
-  _oldApplyVisual(style);
-}
-
-// 7. View Page also needs dir per line
-let _oldRenderView = renderViewPages;
-function renderViewPages(){
-  _oldRenderView();
-  document.querySelectorAll('#vContent .vLine').forEach(el=>{
-    let txt=el.innerText||'';
-    let d=getLineDir(txt);
-    el.dir=d;
-    el.style.direction=d;
-    el.style.textAlign=d==='ltr'?'left':'right';
-  });
-}
-
-// 8. Fix global Size to NOT overwrite per-line size
-function applyFontSize(){
-  document.querySelectorAll('#pagesBox .editLine').forEach(t=>{
-    let s=parseInt(t.dataset.size||'0')||0;
-    if(s) t.style.fontSize=s+'px';
-    else if(t.dataset.bold==='1') t.style.fontSize=(currentFontSize+4)+'px';
-    else t.style.fontSize=currentFontSize+'px';
-  });
-  document.querySelectorAll('#pagesBox textarea').forEach(t=> t.style.fontSize=currentFontSize+'px');
-  let v=document.getElementById('vContent'); if(v) v.style.fontSize=currentFontSize+'px';
-}
-</script>
-<script>
-// ===== FINAL FIX: Keep per-line size in ChangeFont + Undo + View =====
-
-// 1. Global A+ / A- must NOT overwrite lines you already made bigger
-function changeFont(size){
-  currentFontSize = parseInt(size);
-  localStorage.setItem('daftar_font', size);
-  let lbl=document.getElementById('fontSizeLabel'); if(lbl) lbl.textContent='Size: '+size;
-  let lbl3=document.getElementById('fontSizeLabel2'); if(lbl3) lbl3.textContent='Size: '+size;
-  let lbl2=document.getElementById('fontSizeLabelLearner'); if(lbl2) lbl2.textContent=size;
-  let s2=document.getElementById('drawerFontLearner'); if(s2) s2.value=size;
-  document.querySelectorAll('#pagesBox .editLine').forEach(t=>{
-    let s=parseInt(t.dataset.size||'0')||0;
-    if(s) t.style.fontSize=s+'px'; // keep your line size
-    else if(t.dataset.bold==='1') t.style.fontSize=(currentFontSize+4)+'px';
-    else t.style.fontSize=currentFontSize+'px';
-  });
-  document.querySelectorAll('#pagesBox textarea').forEach(t=>{ t.style.fontSize=size+'px'; });
-  let v=document.getElementById('vContent'); if(v) v.style.fontSize=size+'px';
-  let slider=document.getElementById('drawerFont'); if(slider) slider.value=size;
-}
-
-// 2. Undo / Redo must keep size + direction
-function visualSnapshot(){
-  let lines=[];
-  document.querySelectorAll('#pagesBox .editLine').forEach(el=>{
-    lines.push({text:el.innerText, bold:el.dataset.bold||'0', color:el.dataset.color||'', size:el.dataset.size||'0'});
-  });
-  return JSON.stringify(lines);
-}
-function visualRestore(json){
-  try{
-    let lines=JSON.parse(json);
-    let els=document.querySelectorAll('#pagesBox .editLine');
-    if(els.length!==lines.length){
-      let n=notes.find(x=>x.id===editingId); if(n) renderPages();
-      els=document.querySelectorAll('#pagesBox .editLine');
-    }
-    els.forEach((el,i)=>{
-      if(!lines[i]) return;
-      el.innerText=lines[i].text;
-      el.dataset.bold=lines[i].bold;
-      el.dataset.color=lines[i].color;
-      el.dataset.size=lines[i].size||'0';
-      el.style.fontWeight=lines[i].bold==='1'?'900':'400';
-      let s=parseInt(lines[i].size||'0')||0;
-      if(s) el.style.fontSize=s+'px';
-      else if(lines[i].bold==='1') el.style.fontSize=(currentFontSize+4)+'px';
-      else el.style.fontSize=currentFontSize+'px';
-      if(lines[i].color){ el.style.color=lines[i].color; el.style.borderRight='4px solid '+lines[i].color; el.style.paddingRight='8px'; }
-      else { el.style.color=''; el.style.borderRight=''; el.style.paddingRight=''; }
-      applyDirToEl(el, lines[i].text);
-    });
-    autoSaveVisual();
-  }catch(e){}
-}
-
-// 3. View Page must respect per-line size + dir
-let _oldView2 = renderViewPages;
-function renderViewPages(){
-  let n=notes.find(x=>x.id===viewingId); if(!n) return;
-  let lines=(n.content||'').split('\n');
-  let allPages=[]; let curLines=[]; let curLen=0;
-  let lineObjs=lines.map((raw,i)=>({raw, idx:i}));
-  lineObjs.forEach(lo=>{
-    let l=lo.raw.length+1;
-    if(curLen+l>500 && curLines.length>0){ allPages.push(curLines); curLines=[]; curLen=0; }
-    curLines.push(lo); curLen+=l;
-  });
-  if(curLines.length>0) allPages.push(curLines);
-  if(allPages.length===0) allPages=[[]];
-  document.getElementById('vContent').innerHTML = allPages.map((pageLines,pi)=>{
-    let inner=pageLines.map(lo=>{
-      let p=parseLineNew(lo.raw);
-      let dir=getLineDir(p.text);
-      let align=dir==='ltr'?'left':'right';
-      let fs = p.size ? p.size : (p.bold ? currentFontSize+4 : currentFontSize);
-      let style='font-size:'+fs+'px;text-align:'+align+';direction:'+dir+';';
-      if(p.bold) style+='font-weight:900;';
-      if(p.color){
-        if(dir==='ltr') style+='color:'+p.color+';border-left:4px solid '+p.color+';padding-left:8px;';
-        else style+='color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;';
-      }
-      return `<div class="vLine" data-line="${lo.idx}" dir="${dir}" style="${style}">${(p.text||'').replace(/</g,'&lt;')||'&nbsp;'}</div>`;
-    }).join('');
-    if(!inner) inner='<div class="vLine">صفحة فارغة</div>';
-    return `<div style="background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:14px;min-height:420px;margin-bottom:10px"><div style="text-align:center;color:#888;font-size:11px">--- صفحة ${pi+1} / ${allPages.length} ---</div>${inner}</div>`;
-  }).join('') + (user?.role==='learner'?`<div style="display:flex;gap:6px;margin-top:8px;position:sticky;bottom:0;background:#fff;padding:6px"><button class="secondary" onclick="copyLesson()" style="flex:1">📋 Copy</button><button class="secondary" onclick="learnerSaveWork()" style="flex:1">💾 Save</button><button class="secondary" onclick="shareLesson()" style="flex:1">📤 Share</button></div>`:'');
-  document.querySelectorAll('#vContent .vLine').forEach(el=> attachLongPressToViewLine(el, parseInt(el.getAttribute('data-line'))));
-}
-
-// 4. Make sure toolbar A- / A+ always appears, even on long-press
-let _origAttach = attachLongPressToViewLine;
-function attachLongPressToViewLine(el, lineIndex){
-  _origAttach(el, lineIndex);
-  // Extra listener just to show size buttons
-  el.addEventListener('touchstart', ()=>{ setTimeout(ensureLineSizeButtons, 650); });
-  el.addEventListener('contextmenu', ()=>{ setTimeout(ensureLineSizeButtons, 50); });
-}
-</script>
-<script>
-// ===== FIX READ ALOUD: English lines in English, Arabic lines in Arabic =====
+function exportBackup(){let data={user:user,teacherId:localStorage.getItem('daftar_teacherId'),notes:notes,learners:learners,exportedAt:new Date().toISOString()};let blob=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Daftari-Backup-'+(user?.name||'backup')+'.json';a.click();}
+function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(d.notes)notes=d.notes;if(d.learners)learners=d.learners;if(d.teacherId)localStorage.setItem('daftar_teacherId',d.teacherId);saveAll();renderNotes();alert('تم الاستعادة ✅ '+notes.length);}catch(err){alert('ملف غير صالح');}};r.readAsText(f);}
+async function restoreFromCloud(){if(!window._useFirebase||!window._db)return alert('لا يوجد انترنت');try{let q=window._fb.query(window._fb.collection(window._db,"notes"));let snap=await window._fb.getDocs(q);let cloud=[];snap.forEach(d=>{let v=d.data();if(!v.teacherId||v.teacherId!==localStorage.getItem('daftar_teacherId'))return;cloud.push({id:d.id,title:v.title||'',content:v.content||'',pinned:!!v.pinned,published:!!v.published,visibleTo:v.visibleTo||[],assignedAt:v.assignedAt||'',createdAt:new Date().toISOString()});});if(!cloud.length)return alert('لا ملاحظات في السحابة');let map={};notes.forEach(n=>map[n.id]=n);cloud.forEach(n=>map[n.id]=n);notes=Object.values(map);saveAll();renderNotes();alert('تمت الاستعادة ✅ '+cloud.length);}catch(e){alert('فشل الاستعادة');}}
+function openDeveloper(){closeDrawer();document.getElementById('developerModal').style.display='flex';}
+function closeDeveloper(){document.getElementById('developerModal').style.display='none';}
+function openSupport(){closeDrawer();document.getElementById('supportModal').style.display='flex';}
+function closeSupport(){document.getElementById('supportModal').style.display='none';}
+function copySupportNumber(n){navigator.clipboard.writeText(n);alert('Copied: '+n);}
+document.getElementById('developerModal').addEventListener('click',e=>{if(e.target.id==='developerModal')closeDeveloper();});
+// ===== FONT / SHARE =====
+function changeFontStep(s){let ns=currentFontSize+s;if(ns<12)ns=12;if(ns>40)ns=40;changeFont(ns);}
+function changeFont(size){currentFontSize=parseInt(size);localStorage.setItem('daftar_font',size);let l1=document.getElementById('fontSizeLabel');if(l1)l1.textContent='Size: '+size;let l2=document.getElementById('fontSizeLabel2');if(l2)l2.textContent='Size: '+size;let l3=document.getElementById('fontSizeLabelLearner');if(l3)l3.textContent=size;let s2=document.getElementById('drawerFontLearner');if(s2)s2.value=size;document.querySelectorAll('#pagesBox .editLine').forEach(t=>{let s=parseInt(t.dataset.size||'0')||0;if(s)t.style.fontSize=s+'px';else if(t.dataset.bold==='1')t.style.fontSize=(currentFontSize+4)+'px';else t.style.fontSize=currentFontSize+'px';});let v=document.getElementById('vContent');if(v)v.style.fontSize=size+'px';let sl=document.getElementById('drawerFont');if(sl)sl.value=size;}
+function applyFontSize(){document.querySelectorAll('#pagesBox .editLine').forEach(t=>{let s=parseInt(t.dataset.size||'0')||0;if(s)t.style.fontSize=s+'px';else if(t.dataset.bold==='1')t.style.fontSize=(currentFontSize+4)+'px';else t.style.fontSize=currentFontSize+'px';});let v=document.getElementById('vContent');if(v)v.style.fontSize=currentFontSize+'px';}
+function syncDrawerToEditor(){let n=notes.find(x=>x.id===editingId);if(!n)return;n.published=document.getElementById('drawerPublished').checked;n.pinned=document.getElementById('drawerPinned').checked;saveAll();syncNoteToFirebase();}
+function copyLesson(){let n=notes.find(x=>x.id===editingId||x.id===viewingId);if(!n)return alert('Open a lesson first');let clean=(n.content||'').replace(/@@.*?@@/g,'');navigator.clipboard.writeText(n.title+'\n\n'+clean);alert('Copied');}
+async function shareLesson(){let n=notes.find(x=>x.id===viewingId||x.id===editingId);if(!n)return alert('Open a lesson first');let clean=(n.content||'').replace(/@@.*?@@/g,'');let text=n.title+'\n\n'+clean+'\n\nDaftari - دفتري';if(navigator.share){try{await navigator.share({title:n.title,text:text});return;}catch(e){}}await navigator.clipboard.writeText(text);alert('Copied');}
+// ===== READ ALOUD - ONE VERSION: per-line lang + chunks + Capacitor =====
+function loadMaleVoices(){if(!('speechSynthesis' in window))return;let all=speechSynthesis.getVoices();if(!all.length)return;let def=all.find(v=>v.default)||all[0];let ar=all.find(v=>v.lang.includes('ar'));let en=all.find(v=>v.lang.includes('en'));maleVoices=[];if(def)maleVoices.push(def);if(ar&&!maleVoices.includes(ar))maleVoices.push(ar);if(en&&!maleVoices.includes(en))maleVoices.push(en);if(!maleVoices.length)maleVoices=all;}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=loadMaleVoices;loadMaleVoices();}
+function stopReading(){isReading=false;try{if(window.Capacitor?.Plugins?.TextToSpeech)window.Capacitor.Plugins.TextToSpeech.stop();}catch(e){}if('speechSynthesis' in window)speechSynthesis.cancel();}
+function readAloudMale(){readPdfAloud();}
 async function readPdfAloud(){
-  let n=notes.find(x=>x.id===viewingId||x.id===editingId);
-  let raw=n ? (n.content||'') : '';
-  if(!raw.trim()) return alert('لا يوجد نص - No text');
-  stopReading();
-
-  // 1. Split by lines, clean @@ codes with parseLineNew
-  let lines=[];
-  raw.split('\n').forEach(r=>{
-    let p = (typeof parseLineNew==='function') ? parseLineNew(r) : {text:r};
-    let t=(p.text||'').trim();
-    if(t) lines.push(t);
-  });
-  if(!lines.length) return alert('لا يوجد نص - No text');
-  let fullText = lines.join(' ');
-
-  try{
-    if(window.Capacitor?.Plugins?.TextToSpeech){
-      isReading=true;
-      // Capacitor can only take one lang, so speak line by line is not possible there.
-      // We speak whole text, phone will auto-detect per sentence
-      await window.Capacitor.Plugins.TextToSpeech.speak({ text: fullText.substring(0,3500), lang: /[\u0600-\u06FF]/.test(fullText) ? 'ar-SA' : 'en-US', rate: 0.9, pitch: 1.0, volume: 1.0, category: 'ambient' });
-      isReading=false; return;
-    }
-  }catch(e){}
-
-  if(!('speechSynthesis' in window)) return alert('افتح في Chrome');
-
-  // 2. Speak line by line - each line gets its own lang
-  let i=0; isReading=true;
-  function speakNext(){
-    if(!isReading || i>=lines.length){ isReading=false; return; }
-    let line=lines[i];
-    let isAr = /[\u0600-\u06FF]/.test(line);
-    // Split long line into sentences so it does not stop
-    let parts = line.match(/[^.!?،\n]{1,120}[.!?،\n]?/g) || [line];
-    let j=0;
-    function speakPart(){
-      if(!isReading){ return; }
-      if(j>=parts.length){ i++; speakNext(); return; }
-      let u=new SpeechSynthesisUtterance(parts[j]);
-      u.lang = isAr ? 'ar-SA' : 'en-US';
-      u.rate=0.95; u.pitch=1;
-      if(isAr){
-        let ar = maleVoices.find(v=>v.lang.includes('ar'));
-        if(ar) u.voice=ar;
-      } else {
-        let en = maleVoices.find(v=>v.lang.includes('en'));
-        if(en) u.voice=en;
-      }
-      u.onend=()=>{ j++; speakPart(); };
-      u.onerror=()=>{ j++; speakPart(); };
-      speechSynthesis.speak(u);
-    }
-    speakPart();
-  }
-  speakNext();
+ let n=notes.find(x=>x.id===viewingId||x.id===editingId);let raw=n?(n.content||''):'';if(!raw.trim())return alert('لا يوجد نص - No text');stopReading();
+ let lines=[];raw.split('\n').forEach(r=>{let p=parseLine(r);let t=(p.text||'').trim();if(t)lines.push(t);});if(!lines.length)return alert('لا يوجد نص - No text');let fullText=lines.join(' ');
+ try{if(window.Capacitor?.Plugins?.TextToSpeech){isReading=true;await window.Capacitor.Plugins.TextToSpeech.speak({text:fullText.substring(0,3500),lang:/[\u0600-\u06FF]/.test(fullText)?'ar-SA':'en-US',rate:0.9,pitch:1.0,volume:1.0,category:'ambient'});isReading=false;return;}}catch(e){}
+ if(!('speechSynthesis' in window))return alert('افتح في Chrome');
+ let i=0;isReading=true;
+ function speakNext(){if(!isReading||i>=lines.length){isReading=false;return;}let line=lines[i];let isAr=/[\u0600-\u06FF]/.test(line);let parts=line.match(/[^.!?،\n]{1,120}[.!?،\n]?/g)||[line];let j=0;function speakPart(){if(!isReading)return;if(j>=parts.length){i++;speakNext();return;}let u=new SpeechSynthesisUtterance(parts[j]);u.lang=isAr?'ar-SA':'en-US';u.rate=0.95;u.pitch=1;if(isAr){let ar=maleVoices.find(v=>v.lang.includes('ar'));if(ar)u.voice=ar;}else{let en=maleVoices.find(v=>v.lang.includes('en'));if(en)u.voice=en;}u.onend=()=>{j++;speakPart();};u.onerror=()=>{j++;speakPart();};speechSynthesis.speak(u);}speakPart();}
+ speakNext();
 }
-</script>
-<script>
-// ===== FIX: + New Note button not opening =====
-function createNote(){
-  try{
-    let id = Date.now().toString();
-    let newNote = {
-      id: id,
-      title: 'درس جديد - New Lesson',
-      content: '',
-      pinned: false,
-      published: false,
-      visibleTo: [],
-      assignedAt: '',
-      createdAt: new Date().toISOString()
-    };
-    if(typeof notes==='undefined') window.notes=[];
-    notes.unshift(newNote);
-    editingId = id;
-    viewingId = id;
-    if(typeof saveAll==='function') saveAll();
-    // Open editor screen - try all possible screen names
-    if(typeof show==='function'){
-      try{ show('editor'); }catch(e){}
-      // If editor screen not found, try editorScreen
-      let ed = document.getElementById('editor') || document.getElementById('editorScreen') || document.getElementById('editScreen');
-      if(ed){
-        document.querySelectorAll('.screen').forEach(s=>s.style.display='none');
-        ed.style.display='block';
-        currentScreen='editor';
-      }
-    }
-    // Put title in input
-    let t = document.getElementById('eTitle');
-    if(t){ t.value = newNote.title; t.focus(); }
-    // Render pages
-    if(typeof renderPages==='function') renderPages();
-    // Make sure toolbar is visible
-    window.scrollTo(0,0);
-  }catch(e){
-    alert('Error opening editor: '+e.message);
-  }
+// ===== CHAT + VOICE - ONE VERSION =====
+function getChatId(){return editingId||viewingId||'general';}
+function chatKey(){return getChatId()+'_'+(localStorage.getItem('daftar_teacherId')||'none');}
+function formatTime(s){let m=Math.floor(s/60),sec=s%60;return (m<10?'0'+m:m)+':'+(sec<10?'0'+sec:sec);}
+function toggleChat(){let b=document.getElementById('chatBody');b.style.display=b.style.display==='none'?'block':'none';}
+function startChatListener(){let id=getChatId();if(unsubChat){try{unsubChat();}catch(e){}unsubChat=null;}if(window._useFirebase&&window._db){try{let q=window._fb.query(window._fb.collection(window._db,"chats",id,"messages"),window._fb.orderBy("createdAt","asc"));unsubChat=window._fb.onSnapshot(q,snap=>{let msgs=[];snap.forEach(d=>{let m=d.data();msgs.push({id:d.id,sender:m.sender,type:m.type,text:m.text,audio:m.audio,time:m.time||''});});renderChatMsgs(msgs);});return;}catch(e){}}renderChat();}
+function renderChat(){let id=getChatId();let msgs=chats[id]||[];renderChatMsgs(msgs.map(m=>({...m})));}
+function renderChatMsgs(msgs){document.getElementById('chatCount').textContent=msgs.length;document.getElementById('chatMsgs').innerHTML=msgs.map(m=>{let isMine=m.sender===user?.name;let dir=getDir(m.text||'');let align=dir==='rtl'?'right':'left';if(m.type==='voice')return `<div class="msg ${isMine?'mine':'teacher'}" dir="rtl"><b>${m.sender}</b><br>🎙️ <button onclick="playChatVoiceData('${encodeURIComponent(m.audio||'')}')" style="background:#0D5C3F;color:#fff;border:0;padding:5px 10px;border-radius:20px">▶️ تشغيل</button><br><small>${m.time||''}</small></div>`;return `<div class="msg ${isMine?'mine':'teacher'}" dir="${dir}" style="text-align:${align}"><b>${m.sender}</b><br>${(m.text||'').replace(/</g,'&lt;')}<br><small>${m.time||''}</small></div>`;}).join('')||'<p style="text-align:center;color:#888">ابدأ الدردشة</p>';setTimeout(()=>{document.getElementById('chatMsgs').scrollTop=9999;},100);}
+async function pushChat(msg){let id=getChatId();if(window._useFirebase&&window._db){try{await window._fb.addDoc(window._fb.collection(window._db,"chats",id,"messages"),{sender:user?.name||'ضيف',type:msg.type,text:msg.text||'',audio:msg.audio||'',time:new Date().toLocaleTimeString('ar'),createdAt:window._fb.serverTimestamp()});return;}catch(e){}}if(!chats[id])chats[id]=[];chats[id].push({id:Date.now().toString(),sender:user?.name||'ضيف',time:new Date().toLocaleTimeString('ar'),...msg});saveAll();renderChat();}
+function sendTextMsg(){let inp=document.getElementById('chatText');let txt=inp.value.trim();if(!txt)return;pushChat({type:'text',text:txt});inp.value='';}
+function playChatVoiceData(enc){let a=new Audio(decodeURIComponent(enc));a.play();}
+async function toggleChatVoice(){if(isRecording){stopVoiceAndSend();return;}try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});mediaRec=new MediaRecorder(stream);audioChunks=[];mediaRec.ondataavailable=e=>audioChunks.push(e.data);mediaRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(audioChunks.length===0)return;let blob=new Blob(audioChunks,{type:'audio/webm'});let reader=new FileReader();reader.onload=()=>{pushChat({type:'voice',audio:reader.result});document.getElementById('recStatus').textContent='✅ تم إرسال الصوت';setTimeout(()=>document.getElementById('recStatus').textContent='',3000);};reader.readAsDataURL(blob);};mediaRec.start();isRecording=true;recSeconds=0;document.getElementById('recBar').style.display='flex';document.getElementById('recBtn').textContent='⏹️';document.getElementById('recBtn').style.background='#991b1b';document.getElementById('recBtn').style.animation='blink 0.8s infinite';document.getElementById('recStatus').textContent='🔴 يسجل الآن - اضغط ⏹️ للإرسال';recTimerInt=setInterval(()=>{recSeconds++;document.getElementById('recTimer').textContent=formatTime(recSeconds);if(navigator.vibrate&&recSeconds===1)navigator.vibrate(100);},1000);if(navigator.vibrate)navigator.vibrate(100);}catch(e){alert('اسمح بالميكروفون - Allow Microphone');}}
+function stopVoiceAndSend(){if(!isRecording)return;clearInterval(recTimerInt);isRecording=false;document.getElementById('recBar').style.display='none';document.getElementById('recBtn').textContent='🎙️';document.getElementById('recBtn').style.background='#dc2626';document.getElementById('recBtn').style.animation='none';if(mediaRec&&mediaRec.state==='recording')mediaRec.stop();}
+function cancelVoice(){if(!isRecording)return;clearInterval(recTimerInt);isRecording=false;document.getElementById('recBar').style.display='none';document.getElementById('recBtn').textContent='🎙️';document.getElementById('recBtn').style.background='#dc2626';document.getElementById('recBtn').style.animation='none';audioChunks=[];if(mediaRec&&mediaRec.state==='recording'){mediaRec.onstop=null;mediaRec.stop();}document.getElementById('recStatus').textContent='❌ تم الإلغاء';}
+// ===== FIREBASE SYNC - ONE VERSION =====
+async function syncNoteToFirebase(){if(!window._useFirebase||!window._db)return;try{let n=notes.find(x=>x.id===editingId);if(!n)return;await window._fb.setDoc(window._fb.doc(window._db,"notes",n.id),{title:n.title,content:n.content,pinned:n.pinned,published:n.published,visibleTo:n.visibleTo,assignedAt:n.assignedAt||'',teacherId:localStorage.getItem('daftar_teacherId')||'',updatedAt:window._fb.serverTimestamp()});}catch(e){}}
+function syncLearnerToFirebase(l){if(!window._useFirebase||!window._db)return;let tid=localStorage.getItem('daftar_teacherId');if(!tid)return;try{window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",l.id),{name:l.name,contact:l.contact||'',approved:!!l.approved,canSave:!!l.canSave},{merge:true});}catch(e){}}
+function startFirebaseListeners(){
+ if(!window._useFirebase||!window._db)return;let tid=localStorage.getItem('daftar_teacherId');if(!tid)return;
+ if(user?.role==='admin'){try{let q=window._fb.query(window._fb.collection(window._db,"teachers",tid,"learners"));window._fb.onSnapshot(q,snap=>{let changed=false;snap.forEach(d=>{let data=d.data();let ex=learners.find(l=>l.id===d.id);if(!ex){learners.push({id:d.id,name:data.name,contact:data.contact,approved:!!data.approved,canSave:!!data.canSave,teacherId:tid});changed=true;}else if(ex.approved!==data.approved||ex.canSave!==data.canSave){ex.approved=data.approved;ex.canSave=data.canSave;changed=true;}});if(changed){saveAll();renderLearners();renderNotes();}});}catch(e){}}
+ if(user?.role==='learner'&&user.id){try{window._fb.onSnapshot(window._fb.doc(window._db,"teachers",tid,"learners",user.id),docSnap=>{if(!docSnap.exists())return;let data=docSnap.data();let me=learners.find(l=>l.id===user.id);if(!me){me={id:user.id,name:user.name,contact:user.contact||'',approved:!!data.approved,canSave:!!data.canSave,teacherId:tid};learners.push(me);}else{me.approved=!!data.approved;me.canSave=!!data.canSave;}saveAll();if(groupUnlocked)checkApproval(true);});}catch(e){}}
+ try{let nq=window._fb.query(window._fb.collection(window._db,"notes"));if(unsubNotes)try{unsubNotes();}catch(e){}unsubNotes=window._fb.onSnapshot(nq,snap=>{let hasNew=false;snap.forEach(d=>{let v=d.data();if(user?.isJemba){}else if(v.teacherId&&v.teacherId!==tid)return;if(!v.teacherId)return;let ex=notes.find(n=>n.id===d.id);let newNote={id:d.id,title:v.title||'',content:v.content||'',pinned:!!v.pinned,published:!!v.published,visibleTo:v.visibleTo||[],assignedAt:v.assignedAt||'',createdAt:new Date().toISOString()};if(!ex){notes.push(newNote);hasNew=true;}else if(ex.content!==v.content||ex.published!==v.published||JSON.stringify(ex.visibleTo)!==JSON.stringify(newNote.visibleTo)){Object.assign(ex,newNote);hasNew=true;}});if(hasNew){saveAll();if(user?.role==='learner'&&groupUnlocked)checkApproval(true);if(currentScreen==='home')renderNotes();if(user?.role==='learner'&&currentScreen==='waiting'){let me=learners.find(l=>l.id===user.id);if(me&&me.approved&&groupUnlocked)show('home');}}});}catch(e){}
 }
-function openEditor(id){
-  if(id){ editingId=id; viewingId=id; }
-  let n = notes.find(x=>x.id===editingId);
-  if(!n) return createNote();
-  if(typeof show==='function') show('editor');
-  let t=document.getElementById('eTitle');
-  if(t) t.value=n.title||'';
-  if(typeof renderPages==='function') renderPages();
-  window.scrollTo(0,0);
-}
-// Force the + button to use this new function
-document.addEventListener('DOMContentLoaded', ()=>{
-  let btns = document.querySelectorAll('button');
-  btns.forEach(b=>{
-    if(b.textContent.includes('ملاحظة جديدة')){
-      b.onclick = function(){ createNote(); };
-    }
-  });
-});
+// ===== DEV PANEL =====
+function showDevPanel(){show('home');let box=document.getElementById('pendingBox');box.style.display='block';box.innerHTML=`<h3>👑 JEMBA DEV MODE - All Groups</h3><div id="devGroups"></div>`;loadAllGroups();}
+async function loadAllGroups(){let html='';if(window._useFirebase&&window._db){try{let snap=await window._fb.getDocs(window._fb.collection(window._db,"notes"));let tids=new Set();snap.forEach(d=>{if(d.data().teacherId)tids.add(d.data().teacherId);});tids.forEach(tid=>{html+=`<div class="card"><b>Teacher: ${tid}</b><br><button class="secondary" onclick="deleteTeacherGroup('${tid}')">🗑️ Delete</button><button class="secondary" onclick="disableTeacherGroup('${tid}')">🚫 Disable</button></div>`;});}catch(e){}}let el=document.getElementById('devGroups');if(el)el.innerHTML=html||'No groups yet';}
+async function deleteTeacherGroup(tid){if(!confirm('Delete ALL for '+tid+'?'))return;if(!window._useFirebase)return;let snap=await window._fb.getDocs(window._fb.collection(window._db,"notes"));for(let d of snap.docs){if(d.data().teacherId===tid)await window._fb.deleteDoc(window._fb.doc(window._db,"notes",d.id));}alert('Deleted '+tid);loadAllGroups();}
+async function disableTeacherGroup(tid){if(!window._useFirebase)return;await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid),{disabled:true},{merge:true});alert('Disabled 🚫');}
+// ===== STARTUP =====
+setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');document.getElementById('groupNameInput').value=g.name||'';document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;let pic=localStorage.getItem(getStorageKey('daftar_groupPic'));if(pic)document.getElementById('groupPicPreview').src=pic;groupUnlocked=false;document.getElementById('groupPassBox').style.display='block';updateGroupPassUI();show('groupScreen');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
 </script>
 </body>
 </html>
