@@ -1665,5 +1665,67 @@ async function readPdfAloud(){
   speakNext();
 }
 </script>
+<script>
+// ===== FIX: + New Note button not opening =====
+function createNote(){
+  try{
+    let id = Date.now().toString();
+    let newNote = {
+      id: id,
+      title: 'درس جديد - New Lesson',
+      content: '',
+      pinned: false,
+      published: false,
+      visibleTo: [],
+      assignedAt: '',
+      createdAt: new Date().toISOString()
+    };
+    if(typeof notes==='undefined') window.notes=[];
+    notes.unshift(newNote);
+    editingId = id;
+    viewingId = id;
+    if(typeof saveAll==='function') saveAll();
+    // Open editor screen - try all possible screen names
+    if(typeof show==='function'){
+      try{ show('editor'); }catch(e){}
+      // If editor screen not found, try editorScreen
+      let ed = document.getElementById('editor') || document.getElementById('editorScreen') || document.getElementById('editScreen');
+      if(ed){
+        document.querySelectorAll('.screen').forEach(s=>s.style.display='none');
+        ed.style.display='block';
+        currentScreen='editor';
+      }
+    }
+    // Put title in input
+    let t = document.getElementById('eTitle');
+    if(t){ t.value = newNote.title; t.focus(); }
+    // Render pages
+    if(typeof renderPages==='function') renderPages();
+    // Make sure toolbar is visible
+    window.scrollTo(0,0);
+  }catch(e){
+    alert('Error opening editor: '+e.message);
+  }
+}
+function openEditor(id){
+  if(id){ editingId=id; viewingId=id; }
+  let n = notes.find(x=>x.id===editingId);
+  if(!n) return createNote();
+  if(typeof show==='function') show('editor');
+  let t=document.getElementById('eTitle');
+  if(t) t.value=n.title||'';
+  if(typeof renderPages==='function') renderPages();
+  window.scrollTo(0,0);
+}
+// Force the + button to use this new function
+document.addEventListener('DOMContentLoaded', ()=>{
+  let btns = document.querySelectorAll('button');
+  btns.forEach(b=>{
+    if(b.textContent.includes('ملاحظة جديدة')){
+      b.onclick = function(){ createNote(); };
+    }
+  });
+});
+</script>
 </body>
 </html>
