@@ -62,15 +62,16 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <div id="teachScreen" class="screen"><div class="card"><h3>تعليم</h3><p id="teachCount" style="background:#dcfce7;padding:10px;border-radius:10px;text-align:center;font-weight:800">0 متعلم مختار</p><input id="teachSearch" placeholder="ابحث عن متعلم..." oninput="renderTeachStudents()"><div style="display:flex;gap:6px"><button class="secondary" onclick="selectAllTeach(true)" style="flex:1">✅ اختيار الكل</button><button class="secondary" onclick="selectAllTeach(false)" style="flex:1">❌ إلغاء الكل</button></div><div id="teachStudents"></div><button class="primary" onclick="startTeaching()">ابدأ التعليم ▶️</button><button class="secondary" onclick="goBack()" style="width:100%;margin-top:6px">⬅️ رجوع</button></div></div>
 <div id="editor" class="screen"><div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><input type="text" id="eTitle" placeholder="اسم الدرس" oninput="autoSaveVisual()"></div>
 <div id="formatBar">
-<button onclick="formatSelected('bold')" id="fmtBoldBtn">B Bold</button>
+<button onclick="formatSelected('bold')" id="fmtBoldBtn">B</button>
+
+<button onclick="changeLineSize(-2)">A-</button>
+<button onclick="changeLineSize(2)">A+</button>
 <button onclick="formatSelected('#0D5C3F')">🟢</button>
 <button onclick="formatSelected('#DC2626')">🔴</button>
 <button onclick="formatSelected('#2563EB')">🔵</button>
 <button onclick="formatSelected('#D97706')">🟠</button>
-<button onclick="formatSelected('clear')">✕ Clear</button>
-<button onclick="changeLineSize(-2)">A-</button>
-<button onclick="changeLineSize(2)">A+</button>
-<button onclick="showLineToolbar()" style="background:#0D5C3F;color:#fff">🎨 All Colors</button>
+<button onclick="formatSelected('clear')">✕</button>
+<button onclick="showLineToolbar()" style="background:#0D5C3F;color:#fff">🎨</button>
 </div>
 <div id="teachingPanel" style="display:none;background:#FFF7ED;border:2px solid #F59E0B;padding:10px;border-radius:12px;margin:6px 0">
 <b>👨‍🏫 Teaching Now: <span id="teachingCount">0</span></b>
