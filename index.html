@@ -119,13 +119,15 @@ let role='learner',editingId=null,viewingId=null,historyStack=['home'],selectedS
 let groupUnlocked=false,currentLineTarget={type:null,lineIndex:0,el:null};
 let visualUndo=[],visualRedo=[],currentFontSize=parseInt(localStorage.getItem('daftar_font')||'18');
 let currentScreen='home',maleVoices=[],isReading=false;
+let activeTeachingLearnerId = localStorage.getItem('daftar_activeTeaching')||null;
 let mediaRec=null,audioChunks=[],recTimerInt=null,recSeconds=0,isRecording=false;
 function getStorageKey(b){return b+'_'+(localStorage.getItem('daftar_teacherId')||'none')}
 function saveAll(){let tid=localStorage.getItem('daftar_teacherId')||'none';localStorage.setItem('daftar_notes_'+tid,JSON.stringify(notes));localStorage.setItem('daftar_learners_'+tid,JSON.stringify(learners));localStorage.setItem('daftar_chats',JSON.stringify(chats));localStorage.setItem('daftar_notes',JSON.stringify(notes));}
 function makeTeacherId(n,c){let s=n+c+'119955',h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return 'T-'+String(100000+(h%900000));}
 function getDir(text){if(!text)return 'rtl';let f=text.trim()[0]||'';return /[A-Za-z0-9]/.test(f)?'ltr':'rtl';}
 // ===== NAV =====
-function show(id){if((id==='home'||id==='editor'||id==='viewNote')&&user&&!groupUnlocked){id='groupScreen';updateGroupPassUI();}currentScreen=id;if(id==='groupScreen')updateGroupScreenForRole();updateTopbarAndDrawer();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));let el=document.getElementById(id);if(el)el.classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);document.getElementById('chatFixed').style.display=(id==='editor'||id==='viewNote')?'block':'none';if(id==='home')renderNotes();}
+function show(id){if((id==='home'||id==='editor'||id==='viewNote')&&user&&!groupUnlocked){id='groupScreen';updateGroupPassUI();}currentScreen=id;if(id==='groupScreen')updateGroupScreenForRole();updateTopbarAndDrawer();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));let el=document.getElementById(id);if(el)el.classList.add('on');document.getElementById('pageName').textContent=id;window.scrollTo(0,0);let keepChat = (id==='editor'||id==='viewNote') || (activeTeachingLearnerId && id==='home');
+document.getElementById('chatFixed').style.display=keepChat?'block':'none';if(id==='home')renderNotes();}
 function go(id){historyStack.push(id);show(id);} function goBack(){if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1]);}else show('home');}
 function goFromDrawer(id){closeDrawer();if(id==='settings')renderSettings();if(id==='learners')renderLearners();go(id);}
 function openDrawer(){updateTopbarAndDrawer();let isAdmin=user?.role==='admin';document.getElementById('drawerTeacherSection').style.display=isAdmin?'block':'none';document.getElementById('drawerLearnerSection').style.display=isAdmin?'none':'block';document.getElementById('drawerLearnersBtn').style.display=isAdmin?'flex':'none';if(!isAdmin){let me=learners.find(l=>l.id===user.id);let b=document.getElementById('drawerLearnerSaveBtn');if(b){b.textContent=me?.canSave?'💾 حفظ عملي - مسموح':'💾 حفظ عملي - غير مسموح';b.style.opacity=me?.canSave?'1':'0.6';}}let n=notes.find(x=>x.id===editingId);if(n&&document.getElementById('drawerPublished')){document.getElementById('drawerPublished').checked=n.published;document.getElementById('drawerPinned').checked=n.pinned;}document.getElementById('drawer').classList.add('on');document.getElementById('drawerOverlay').classList.add('on');}
@@ -263,7 +265,31 @@ function toggleStudent(id,checked){if(checked){if(!selectedStudents.includes(id)
 function startTeaching(){if(!selectedStudents.length)return alert('اختر متعلم واحد على الأقل');let n=notes.find(x=>x.id===editingId);if(!n)return;n.visibleTo=[...selectedStudents];n.published=true;n.assignedAt=new Date().toISOString();saveAll();syncNoteToFirebase();let names=learners.filter(l=>selectedStudents.includes(l.id)).map(l=>l.name).join('، ');pushChat({type:'text',text:'📖 بدأ المعلم الدرس: '+n.title+' لـ: '+names});alert('تم إرسال الدرس ✅\n'+names);openEditor(editingId);}
 function renderLearners(){document.getElementById('learnersList').innerHTML=learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact||''}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'} <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button><button class="secondary" onclick="toggleCanSave('${l.id}')">${l.canSave?'🔒 منع الحفظ':'✅ السماح بالحفظ'}</button><button class="secondary" onclick="joinLearner('${l.id}')">👁️ دخول</button><button class="secondary" style="background:#fee2e2;color:#991b1b" onclick="teacherRemoveLearner('${l.id}')">❌ Remove</button></div>`).join('')||'لا متعلمون';}
 async function teacherRemoveLearner(id){let l=learners.find(x=>x.id===id);if(!l)return;if(!confirm('Remove '+l.name+'?'))return;learners=learners.filter(x=>x.id!==id);saveAll();renderLearners();if(window._useFirebase&&window._db){let tid=localStorage.getItem('daftar_teacherId');try{await window._fb.deleteDoc(window._fb.doc(window._db,"teachers",tid,"learners",id));await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"blocked",id),{name:l.name,blockedAt:window._fb.serverTimestamp()});}catch(e){}}alert('Removed ✅');}
-function joinLearner(id){let l=learners.find(x=>x.id===id);alert('أنت الآن تعلم: '+l.name);show('home');}
+function joinLearner(id){
+  let l=learners.find(x=>x.id===id);
+  if(!l) return;
+  activeTeachingLearnerId=id;
+  localStorage.setItem('daftar_activeTeaching', id);
+  localStorage.setItem('daftar_activeTeachingName', l.name);
+  alert('أنت الآن تعلم: '+l.name+' - سيبقى متصل حتى تضغط إنهاء');
+  setTimeout(()=>{
+    let bar=document.getElementById('formatBar');
+    if(bar && !document.getElementById('teachingBanner')){
+      let d=document.createElement('div');
+      d.id='teachingBanner';
+      d.style.cssText='background:#FFF7ED;border:2px solid #F59E0B;padding:8px;border-radius:10px;text-align:center;font-weight:800;margin:6px 0';
+      d.innerHTML='👨‍🏫 تعلم الآن: '+l.name+' <button onclick="endTeaching()" style="background:#DC2626;color:#fff;border:0;padding:6px 12px;border-radius:8px">إنهاء End</button>';
+      bar.after(d);
+    }
+  },300);
+  show('home');
+}
+function endTeaching(){
+  activeTeachingLearnerId=null;
+  localStorage.removeItem('daftar_activeTeaching');
+  let b=document.getElementById('teachingBanner'); if(b) b.remove();
+  alert('تم إنهاء التعليم');
+}
 function approveLearner(id){let l=learners.find(x=>x.id===id);if(!l)return;l.approved=true;syncLearnerToFirebase(l);saveAll();renderLearners();alert('تم قبول: '+l.name);}
 function toggleCanSave(id){let l=learners.find(x=>x.id===id);if(!l)return;l.canSave=!l.canSave;syncLearnerToFirebase(l);saveAll();renderLearners();alert((l.canSave?'تم السماح لـ ':'تم منع ')+l.name);}
 function learnerSaveWork(){let me=learners.find(l=>l.id===user.id);if(!me||!me.canSave)return alert('المعلم لم يسمح لك بالحفظ بعد');saveNote();}
