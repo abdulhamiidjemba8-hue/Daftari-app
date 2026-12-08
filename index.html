@@ -39,7 +39,10 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 .chatMsgs{height:220px;overflow-y:auto;padding:8px;background:#f1f5f9;display:flex;flex-direction:column;gap:6px}
 .msg{max-width:85%;padding:7px 10px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;font-size:13px;unicode-bidi:plaintext;text-align:start}.msg.mine{background:#dcfce7;margin-right:auto}
 .chatInput{display:flex;gap:5px;padding:6px}.chatInput input{flex:1}.chatInput button{width:40px;height:40px;border-radius:50%;border:0;font-size:18px}
-#lineToolbar{position:fixed;z-index:9999;background:#111827;color:#fff;padding:10px;border-radius:14px;display:none;width:290px;max-width:92vw;left:50%;transform:translateX(-50%);bottom:120px;text-align:center}
+#lineToolbar{position:fixed;z-index:9999;background:#111827;color:#fff;padding:10px;border-radius:14px;display:none;width:290px;max-width:92vw;left:50%;transform:translateX(-50%);top:110px;bottom:auto;text-align:center;max-height:60vh;overflow-y:auto}
+#formatBar{display:flex;gap:6px;align-items:center;justify-content:center;background:#fff;padding:6px;border-radius:12px;border:1px solid #e2e8f0;margin:8px 0;position:sticky;top:96px;z-index:35}
+#formatBar button{border:0;padding:8px 10px;border-radius:10px;font-weight:900;background:#f1f5f9}
+#formatBar button.on{background:#0D5C3F;color:#fff}
 #lineToolbar button{border:0;padding:10px 12px;border-radius:10px;font-weight:800}
 .colorDot{width:38px;height:38px;border-radius:50%;border:3px solid #fff;display:inline-block;margin:3px;cursor:pointer}
 .groupPassBox{background:#FFF7ED;border:2px solid #F59E0B;padding:14px;border-radius:14px;margin-top:12px;text-align:center}
@@ -58,6 +61,17 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <div id="home" class="screen"><div class="card" id="pendingBox" style="background:#FFF7ED;display:none" onclick="goFromDrawer('learners')"></div><div class="card"><h3>دفاتري</h3><input id="searchNote" placeholder="ابحث..." oninput="renderNotes()"><div id="notesList"></div><button class="primary" id="newNoteBtn" onclick="newNote()">+ ملاحظة جديدة</button></div></div>
 <div id="teachScreen" class="screen"><div class="card"><h3>تعليم</h3><p id="teachCount" style="background:#dcfce7;padding:10px;border-radius:10px;text-align:center;font-weight:800">0 متعلم مختار</p><input id="teachSearch" placeholder="ابحث عن متعلم..." oninput="renderTeachStudents()"><div style="display:flex;gap:6px"><button class="secondary" onclick="selectAllTeach(true)" style="flex:1">✅ اختيار الكل</button><button class="secondary" onclick="selectAllTeach(false)" style="flex:1">❌ إلغاء الكل</button></div><div id="teachStudents"></div><button class="primary" onclick="startTeaching()">ابدأ التعليم ▶️</button><button class="secondary" onclick="goBack()" style="width:100%;margin-top:6px">⬅️ رجوع</button></div></div>
 <div id="editor" class="screen"><div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><input type="text" id="eTitle" placeholder="اسم الدرس" oninput="autoSaveVisual()"></div>
+<div id="formatBar">
+<button onclick="formatSelected('bold')" id="fmtBoldBtn">B Bold</button>
+<button onclick="formatSelected('#0D5C3F')">🟢</button>
+<button onclick="formatSelected('#DC2626')">🔴</button>
+<button onclick="formatSelected('#2563EB')">🔵</button>
+<button onclick="formatSelected('#D97706')">🟠</button>
+<button onclick="formatSelected('clear')">✕ Clear</button>
+<button onclick="changeLineSize(-2)">A-</button>
+<button onclick="changeLineSize(2)">A+</button>
+<button onclick="showLineToolbar()" style="background:#0D5C3F;color:#fff">🎨 All Colors</button>
+</div>
 <div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="undoEdit()" style="background:#fff;color:#0D5C3F;border:0;padding:8px 10px;border-radius:10px;font-weight:900">↩️ Undo</button><button onclick="redoEdit()" style="background:#fff;color:#0D5C3F;border:0;padding:8px 10px;border-radius:10px;font-weight:900">↪️ Redo</button><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A-</button><b id="fontSizeLabel" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+</button></div><div id="pagesBox"></div></div>
 <div id="viewNote" class="screen"><div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><b id="vTitle" style="flex:1;text-align:center;color:#0D5C3F"></b></div>
 <div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A-</button><b id="fontSizeLabel2" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+</button></div>
@@ -159,11 +173,57 @@ function applyDirToEl(el,text){let d=getLineDir(text);el.dir=d;el.style.directio
 // ===== VISUAL EDITOR - ONE VERSION =====
 function getEditorLines(){let arr=[];document.querySelectorAll('#pagesBox .editLine').forEach(el=>{let bold=el.dataset.bold==='1',color=el.dataset.color||'',size=parseInt(el.dataset.size||'0')||0,text=el.innerText.replace(/\n/g,'');arr.push((!bold&&!color&&!size&&text==='')?'':buildLine(bold,color,text,size));});return arr;}
 function renderPages(){let isLearner=user?.role==='learner';let n=notes.find(x=>x.id===editingId);let fullText=n?(n.content||''):'';let allLines=fullText?fullText.split('\n'):[''];let allPages=[],cur=[],curLen=0;allLines.forEach(raw=>{let l=raw.length+1;if(curLen+l>500&&cur.length>0){allPages.push(cur);cur=[];curLen=0;}cur.push(raw);curLen+=l;});if(cur.length>0)allPages.push(cur);if(allPages.length===0)allPages=[['']];
- document.getElementById('pagesBox').innerHTML=allPages.map((pageLines,pi)=>{let inner=pageLines.map(raw=>{let p=parseLine(raw);let dir=getLineDir(p.text);let align=dir==='ltr'?'left':'right';let fs=p.size?p.size:(p.bold?currentFontSize+4:currentFontSize);let st='font-size:'+fs+'px;text-align:'+align+';direction:'+dir+';';if(p.bold)st+='font-weight:900;';if(p.color){if(dir==='ltr')st+='color:'+p.color+';border-left:4px solid '+p.color+';padding-left:8px;';else st+='color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;'}let safe=(p.text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');if(isLearner)return `<div class="vLine" dir="${dir}" style="${st}">${safe||'&nbsp;'}</div>`;return `<div class="vLine editLine" contenteditable="true" dir="${dir}" data-bold="${p.bold?1:0}" data-color="${p.color||''}" data-size="${p.size||0}" style="${st}min-height:28px;" oninput="onVisualInput(this)" onkeydown="onVisualKey(event,this)">${safe}</div>`;}).join('');return `<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${pi+1} - A4</b><span>${pageLines.join('\n').length} / 500</span>${pi>0?`<button onclick="deletePage(${pi})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr>${inner}</div>`;}).join('');
+ document.getElementById('pagesBox').innerHTML=allPages.map((pageLines,pi)=>{let inner=pageLines.map(raw=>{let p=parseLine(raw);let dir=getLineDir(p.text);let align=dir==='ltr'?'left':'right';let fs=p.size?p.size:(p.bold?currentFontSize+4:currentFontSize);let st='font-size:'+fs+'px;text-align:'+align+';direction:'+dir+';';if(p.bold)st+='font-weight:900;';if(p.color){if(dir==='ltr')st+='color:'+p.color+';border-left:4px solid '+p.color+';padding-left:8px;';else st+='color:'+p.color+';border-right:4px solid '+p.color+';padding-right:8px;'}let safe=(p.text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');if(isLearner)return `<div class="vLine" dir="${dir}" style="${st}">${safe||'&nbsp;'}</div>`;return `<div class="vLine editLine" contenteditable="true" dir="${dir}" data-bold="${p.bold?1:0}" data-color="${p.color||''}" data-size="${p.size||0}" style="${st}min-height:28px;" oninput="onVisualInput(this)" onkeydown="onVisualKey(event,this)" onclick="setActiveLine(this)">${safe}</div>`;}).join('');return `<div class="a4"><div style="display:flex;justify-content:space-between;color:#888;font-size:11px"><b>صفحة ${pi+1} - A4</b><span>${pageLines.join('\n').length} / 500</span>${pi>0?`<button onclick="deletePage(${pi})" style="border:0;background:transparent;color:red">🗑️</button>`:''}</div><hr>${inner}</div>`;}).join('');
  document.querySelectorAll('#pagesBox .editLine').forEach((el,idx)=>{attachLongPressToViewLine(el,idx);});
  setTimeout(applyFontSize,50);}
 function onVisualInput(el){applyDirToEl(el,el.innerText);autoSaveVisual();}
-function onVisualKey(e,el){if(e.key==='Enter'){e.preventDefault();let nxt=document.createElement('div');nxt.className='vLine editLine';nxt.contentEditable='true';nxt.dataset.bold='0';nxt.dataset.color='';nxt.dataset.size='0';nxt.style.minHeight='28px';nxt.style.fontSize=currentFontSize+'px';nxt.dir='rtl';nxt.style.textAlign='right';nxt.setAttribute('oninput','onVisualInput(this)');nxt.setAttribute('onkeydown','onVisualKey(event,this)');el.after(nxt);nxt.focus();autoSaveVisual();}if(e.key==='Backspace'&&el.innerText===''){e.preventDefault();let prev=el.previousElementSibling;if(prev&&prev.classList.contains('editLine')){prev.focus();let r=document.createRange();r.selectNodeContents(prev);r.collapse(false);let s=window.getSelection();s.removeAllRanges();s.addRange(r);}el.remove();autoSaveVisual();}}
+let activeLineEl=null;
+function setActiveLine(el){
+  activeLineEl=el;
+  currentLineTarget={type:'editor-visual',lineIndex:0,el:el};
+  document.querySelectorAll('.editLine').forEach(x=>x.style.outline='');
+  el.style.outline='2px solid #0D5C3F';
+  let b=document.getElementById('fmtBoldBtn');
+  if(b) b.classList.toggle('on', el.dataset.bold==='1');
+}
+function formatSelected(style){
+  if(!activeLineEl){ alert('Tap a line first - اضغط على السطر أولاً'); return; }
+  currentLineTarget={type:'editor-visual',lineIndex:0,el:activeLineEl};
+  applyLineStyle(style);
+  setActiveLine(activeLineEl);
+}
+function onVisualKey(e,el){
+  setActiveLine(el);
+  if(e.key==='Enter'){
+    e.preventDefault();
+    let sel=window.getSelection();
+    let range=sel.getRangeAt(0);
+    let afterRange=document.createRange();
+    afterRange.setStart(range.endContainer, range.endOffset);
+    afterRange.setEnd(el, el.childNodes.length);
+    let afterText=afterRange.toString();
+    afterRange.deleteContents();
+    let nxt=document.createElement('div');
+    nxt.className='vLine editLine'; nxt.contentEditable='true';
+    nxt.dataset.bold='0'; nxt.dataset.color=''; nxt.dataset.size='0';
+    nxt.style.minHeight='28px'; nxt.style.fontSize=currentFontSize+'px';
+    nxt.dir='rtl'; nxt.style.textAlign='right';
+    nxt.setAttribute('oninput','onVisualInput(this)');
+    nxt.setAttribute('onkeydown','onVisualKey(event,this)');
+    nxt.setAttribute('onclick','setActiveLine(this)');
+    nxt.innerText=afterText;
+    el.after(nxt);
+    let r=document.createRange(); r.setStart(nxt,0); r.collapse(true);
+    sel.removeAllRanges(); sel.addRange(r);
+    nxt.focus(); autoSaveVisual();
+  }
+  if(e.key==='Backspace'&&el.innerText.trim()===''){
+    e.preventDefault();
+    let prev=el.previousElementSibling;
+    el.remove(); if(prev) prev.focus();
+    autoSaveVisual();
+  }
+}
 function addVisualLine(pi){let page=document.querySelectorAll('#pagesBox .a4')[pi];if(!page)return;let div=document.createElement('div');div.className='vLine editLine';div.contentEditable='true';div.dataset.bold='0';div.dataset.color='';div.dataset.size='0';div.style.minHeight='28px';div.setAttribute('oninput','onVisualInput(this)');div.setAttribute('onkeydown','onVisualKey(event,this)');page.appendChild(div);div.focus();}
 function autoSaveVisual(){
   let n=notes.find(x=>x.id===editingId);
