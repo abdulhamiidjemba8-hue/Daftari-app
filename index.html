@@ -72,6 +72,11 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <button onclick="changeLineSize(2)">A+</button>
 <button onclick="showLineToolbar()" style="background:#0D5C3F;color:#fff">🎨 All Colors</button>
 </div>
+<div id="teachingPanel" style="display:none;background:#FFF7ED;border:2px solid #F59E0B;padding:10px;border-radius:12px;margin:6px 0">
+<b>👨‍🏫 Teaching Now: <span id="teachingCount">0</span></b>
+<div id="teachingNames" style="margin-top:6px;font-size:14px"></div>
+<button onclick="endTeaching()" style="background:#DC2626;color:#fff;border:0;padding:8px 14px;border-radius:8px;margin-top:6px">إنهاء End Teaching</button>
+</div>
 <div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="undoEdit()" style="background:#fff;color:#0D5C3F;border:0;padding:8px 10px;border-radius:10px;font-weight:900">↩️ Undo</button><button onclick="redoEdit()" style="background:#fff;color:#0D5C3F;border:0;padding:8px 10px;border-radius:10px;font-weight:900">↪️ Redo</button><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A-</button><b id="fontSizeLabel" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+</button></div><div id="pagesBox"></div></div>
 <div id="viewNote" class="screen"><div class="titleBar"><button class="menuBtn" onclick="openDrawer()">☰</button><b id="vTitle" style="flex:1;text-align:center;color:#0D5C3F"></b></div>
 <div style="display:flex;gap:6px;align-items:center;justify-content:center;background:#0D5C3F;padding:6px;border-radius:12px;margin:8px 0"><button onclick="changeFontStep(-2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A-</button><b id="fontSizeLabel2" style="color:#fff">Size: 18</b><button onclick="changeFontStep(2)" style="background:#fff;color:#0D5C3F;border:0;padding:8px 14px;border-radius:10px;font-weight:900">A+</button></div>
@@ -150,7 +155,7 @@ async function doLogin(){
   if(n==='IhsaanTech'&&p==='2026_Dev'){user={name:n,role:'admin'};}
   else{if(!n||!c)return alert('أدخل الاسم والتواصل');let tid=makeTeacherId(n,c);let saved=localStorage.getItem('daftar_pin_'+tid);if(!saved){if(!p)return alert('اختر PIN أول مرة');localStorage.setItem('daftar_pin_'+tid,p);saved=p;alert('تم حفظ PIN: '+p);}if(p!==saved)return alert('PIN خطأ');user={name:n,role:'admin',contact:c};localStorage.setItem('daftar_teacherId',tid);localStorage.setItem('daftar_teacherInfo',JSON.stringify({name:n,contact:c,teacherId:tid}));notes=JSON.parse(localStorage.getItem('daftar_notes_'+tid)||'[]');learners=JSON.parse(localStorage.getItem('daftar_learners_'+tid)||'[]');alert('أهلا '+n+'\nYour Teacher ID: '+tid);}
  }else{let n=document.getElementById('lName').value.trim(),c=document.getElementById('lContact').value.trim();if(!n||!c)return alert('أدخل الاسم');let tid=prompt('أدخل ID المعلم');if(!tid)return alert('ID مطلوب');tid=tid.toUpperCase();localStorage.setItem('daftar_teacherId',tid);notes=[];learners=learners.filter(l=>l.teacherId===tid);let ex=learners.find(l=>l.name===n&&l.contact===c);let isNew=false;if(!ex){ex={id:Date.now().toString(),name:n,contact:c,approved:false,teacherId:tid};learners.push(ex);saveAll();isNew=true;}if(isNew&&window._useFirebase&&window._db){try{window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",ex.id),{name:n,contact:c,approved:false,canSave:false,createdAt:window._fb.serverTimestamp()});}catch(e){}}user={name:n,role:'learner',id:ex.id,contact:c};}
- localStorage.setItem('daftar_user',JSON.stringify(user));document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';document.getElementById('loginScreen').classList.remove('on');startFirebaseListeners();setTimeout(()=>{restoreFromCloud();},1200);
+ localStorage.setItem('daftar_user',JSON.stringify(user));document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';document.getElementById('loginScreen').classList.remove('on');startFirebaseListeners();startLearnerHeartbeat(); startTeachingListener();setTimeout(()=>{restoreFromCloud();},1200);
  let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');document.getElementById('groupNameInput').value=g.name||'';document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;let pic=localStorage.getItem(getStorageKey('daftar_groupPic'));if(pic)document.getElementById('groupPicPreview').src=pic;show('groupScreen');
 }
 function doLogout(){if(!confirm('خروج؟'))return;localStorage.removeItem('daftar_user');localStorage.removeItem('daftar_notes');localStorage.removeItem('daftar_teacherId');location.reload();}
@@ -265,6 +270,63 @@ function toggleStudent(id,checked){if(checked){if(!selectedStudents.includes(id)
 function startTeaching(){if(!selectedStudents.length)return alert('اختر متعلم واحد على الأقل');let n=notes.find(x=>x.id===editingId);if(!n)return;n.visibleTo=[...selectedStudents];n.published=true;n.assignedAt=new Date().toISOString();saveAll();syncNoteToFirebase();let names=learners.filter(l=>selectedStudents.includes(l.id)).map(l=>l.name).join('، ');pushChat({type:'text',text:'📖 بدأ المعلم الدرس: '+n.title+' لـ: '+names});alert('تم إرسال الدرس ✅\n'+names);openEditor(editingId);}
 function renderLearners(){document.getElementById('learnersList').innerHTML=learners.map(l=>`<div class="card"><b>${l.name}</b> - ${l.contact||''}<br>${l.approved?'✅ مقبول':'⏳ بانتظار'} <button class="secondary" onclick="approveLearner('${l.id}')">موافقة</button><button class="secondary" onclick="toggleCanSave('${l.id}')">${l.canSave?'🔒 منع الحفظ':'✅ السماح بالحفظ'}</button><button class="secondary" onclick="joinLearner('${l.id}')">👁️ دخول</button><button class="secondary" style="background:#fee2e2;color:#991b1b" onclick="teacherRemoveLearner('${l.id}')">❌ Remove</button></div>`).join('')||'لا متعلمون';}
 async function teacherRemoveLearner(id){let l=learners.find(x=>x.id===id);if(!l)return;if(!confirm('Remove '+l.name+'?'))return;learners=learners.filter(x=>x.id!==id);saveAll();renderLearners();if(window._useFirebase&&window._db){let tid=localStorage.getItem('daftar_teacherId');try{await window._fb.deleteDoc(window._fb.doc(window._db,"teachers",tid,"learners",id));await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"blocked",id),{name:l.name,blockedAt:window._fb.serverTimestamp()});}catch(e){}}alert('Removed ✅');}
+let teachingPresence = {}; // { learnerId: lastSeenTime }
+let teachingTimer = null;
+
+function updateTeachingPanel(){
+  let panel=document.getElementById('teachingPanel');
+  if(!panel) return;
+  if(!activeTeachingLearnerId && !selectedStudents.length){ panel.style.display='none'; return; }
+  panel.style.display='block';
+  // List = selectedStudents from startTeaching, or single joinLearner
+  let ids = selectedStudents.length ? selectedStudents : (activeTeachingLearnerId ? [activeTeachingLearnerId] : []);
+  let now=Date.now();
+  let html='';
+  let stillCount=0;
+  ids.forEach(id=>{
+    let l=learners.find(x=>x.id===id);
+    let name=l?l.name:id;
+    let last=teachingPresence[id]||0;
+    let still = (now - last) < 35000; // 35 sec = still here
+    if(still) stillCount++;
+    html+=`<div style="padding:6px;background:${still?'#dcfce7':'#fee2e2'};border-radius:8px;margin:3px 0">${still?'🟢':'🔴'} ${name} - ${still?'Still with you':'Left / Closed'}</div>`;
+  });
+  document.getElementById('teachingCount').textContent=stillCount+' / '+ids.length;
+  document.getElementById('teachingNames').innerHTML=html||'No learners';
+}
+
+// Teacher: listen for learner heartbeat
+function startTeachingListener(){
+  if(!window._useFirebase||!window._db) return;
+  let tid=localStorage.getItem('daftar_teacherId');
+  if(!tid) return;
+  try{
+    let q=window._fb.query(window._fb.collection(window._db,"teachers",tid,"presence"));
+    window._fb.onSnapshot(q,snap=>{
+      snap.forEach(d=>{
+        teachingPresence[d.id]=d.data().lastSeen||Date.now();
+      });
+      updateTeachingPanel();
+    });
+  }catch(e){}
+  // Refresh every 10 sec to show who left
+  if(teachingTimer) clearInterval(teachingTimer);
+  teachingTimer=setInterval(updateTeachingPanel, 10000);
+}
+
+// Learner: send "I am here" every 10 sec
+function startLearnerHeartbeat(){
+  if(user?.role!=='learner') return;
+  if(!window._useFirebase||!window._db) return;
+  let tid=localStorage.getItem('daftar_teacherId');
+  if(!tid||!user.id) return;
+  setInterval(async ()=>{
+    // Only if learner is in a lesson (viewNote or editor) - not on home
+    if(currentScreen==='viewNote' || currentScreen==='editor'){
+      try{ await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"presence",user.id),{name:user.name,lastSeen:Date.now()}); }catch(e){}
+    }
+  },10000);
+}
 function joinLearner(id){
   let l=learners.find(x=>x.id===id);
   if(!l) return;
@@ -455,7 +517,8 @@ setTimeout(()=>{
     document.getElementById('topbar').style.display='block';
     document.getElementById('userName').textContent=user.name;
     document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';
-    startFirebaseListeners();
+        startFirebaseListeners();
+    startLearnerHeartbeat(); startTeachingListener();
     let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');
     document.getElementById('groupNameInput').value=g.name||'';
     document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;
