@@ -165,7 +165,17 @@ function renderPages(){let isLearner=user?.role==='learner';let n=notes.find(x=>
 function onVisualInput(el){applyDirToEl(el,el.innerText);autoSaveVisual();}
 function onVisualKey(e,el){if(e.key==='Enter'){e.preventDefault();let nxt=document.createElement('div');nxt.className='vLine editLine';nxt.contentEditable='true';nxt.dataset.bold='0';nxt.dataset.color='';nxt.dataset.size='0';nxt.style.minHeight='28px';nxt.style.fontSize=currentFontSize+'px';nxt.dir='rtl';nxt.style.textAlign='right';nxt.setAttribute('oninput','onVisualInput(this)');nxt.setAttribute('onkeydown','onVisualKey(event,this)');el.after(nxt);nxt.focus();autoSaveVisual();}if(e.key==='Backspace'&&el.innerText===''){e.preventDefault();let prev=el.previousElementSibling;if(prev&&prev.classList.contains('editLine')){prev.focus();let r=document.createRange();r.selectNodeContents(prev);r.collapse(false);let s=window.getSelection();s.removeAllRanges();s.addRange(r);}el.remove();autoSaveVisual();}}
 function addVisualLine(pi){let page=document.querySelectorAll('#pagesBox .a4')[pi];if(!page)return;let div=document.createElement('div');div.className='vLine editLine';div.contentEditable='true';div.dataset.bold='0';div.dataset.color='';div.dataset.size='0';div.style.minHeight='28px';div.setAttribute('oninput','onVisualInput(this)');div.setAttribute('onkeydown','onVisualKey(event,this)');page.appendChild(div);div.focus();}
-function autoSaveVisual(){let n=notes.find(x=>x.id===editingId);if(!n)return;let lines=getEditorLines();n.content=lines.join('\n');let t=document.getElementById('eTitle');if(t)n.title=t.value;saveAll();syncNoteToFirebase();}
+function autoSaveVisual(){
+  let n=notes.find(x=>x.id===editingId);
+  if(!n) return;
+  let lines=getEditorLines();
+  n.content=lines.join('\n');
+  let t=document.getElementById('eTitle');
+  if(t) n.title=t.value;
+  saveAll();
+  clearTimeout(window._saveTimer);
+  window._saveTimer=setTimeout(()=>syncNoteToFirebase(), 1500);
+}
 function autoSave(){autoSaveVisual();}
 function showLineToolbar(type,pageIndex,lineIndex,textarea){if(typeof type==='string')currentLineTarget={type,lineIndex:lineIndex||0,el:null};document.getElementById('lineToolbar').style.display='block';ensureLineSizeButtons();let t=currentLineTarget;let lbl=document.getElementById('lineSizeLabel');if(lbl&&t.el){let s=parseInt(t.el.dataset.size||'0')||0;lbl.textContent=s?'This line: '+s+'px':'This line: Normal ('+currentFontSize+'px)';}}
 function hideLineToolbar(){document.getElementById('lineToolbar').style.display='none';}
@@ -248,22 +258,136 @@ function playChatVoiceData(enc){let a=new Audio(decodeURIComponent(enc));a.play(
 async function toggleChatVoice(){if(isRecording){stopVoiceAndSend();return;}try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});mediaRec=new MediaRecorder(stream);audioChunks=[];mediaRec.ondataavailable=e=>audioChunks.push(e.data);mediaRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(audioChunks.length===0)return;let blob=new Blob(audioChunks,{type:'audio/webm'});let reader=new FileReader();reader.onload=()=>{pushChat({type:'voice',audio:reader.result});document.getElementById('recStatus').textContent='✅ تم إرسال الصوت';setTimeout(()=>document.getElementById('recStatus').textContent='',3000);};reader.readAsDataURL(blob);};mediaRec.start();isRecording=true;recSeconds=0;document.getElementById('recBar').style.display='flex';document.getElementById('recBtn').textContent='⏹️';document.getElementById('recBtn').style.background='#991b1b';document.getElementById('recBtn').style.animation='blink 0.8s infinite';document.getElementById('recStatus').textContent='🔴 يسجل الآن - اضغط ⏹️ للإرسال';recTimerInt=setInterval(()=>{recSeconds++;document.getElementById('recTimer').textContent=formatTime(recSeconds);if(navigator.vibrate&&recSeconds===1)navigator.vibrate(100);},1000);if(navigator.vibrate)navigator.vibrate(100);}catch(e){alert('اسمح بالميكروفون - Allow Microphone');}}
 function stopVoiceAndSend(){if(!isRecording)return;clearInterval(recTimerInt);isRecording=false;document.getElementById('recBar').style.display='none';document.getElementById('recBtn').textContent='🎙️';document.getElementById('recBtn').style.background='#dc2626';document.getElementById('recBtn').style.animation='none';if(mediaRec&&mediaRec.state==='recording')mediaRec.stop();}
 function cancelVoice(){if(!isRecording)return;clearInterval(recTimerInt);isRecording=false;document.getElementById('recBar').style.display='none';document.getElementById('recBtn').textContent='🎙️';document.getElementById('recBtn').style.background='#dc2626';document.getElementById('recBtn').style.animation='none';audioChunks=[];if(mediaRec&&mediaRec.state==='recording'){mediaRec.onstop=null;mediaRec.stop();}document.getElementById('recStatus').textContent='❌ تم الإلغاء';}
-// ===== FIREBASE SYNC - ONE VERSION =====
-async function syncNoteToFirebase(){if(!window._useFirebase||!window._db)return;try{let n=notes.find(x=>x.id===editingId);if(!n)return;await window._fb.setDoc(window._fb.doc(window._db,"notes",n.id),{title:n.title,content:n.content,pinned:n.pinned,published:n.published,visibleTo:n.visibleTo,assignedAt:n.assignedAt||'',teacherId:localStorage.getItem('daftar_teacherId')||'',updatedAt:window._fb.serverTimestamp()});}catch(e){}}
-function syncLearnerToFirebase(l){if(!window._useFirebase||!window._db)return;let tid=localStorage.getItem('daftar_teacherId');if(!tid)return;try{window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",l.id),{name:l.name,contact:l.contact||'',approved:!!l.approved,canSave:!!l.canSave},{merge:true});}catch(e){}}
-function startFirebaseListeners(){
- if(!window._useFirebase||!window._db)return;let tid=localStorage.getItem('daftar_teacherId');if(!tid)return;
- if(user?.role==='admin'){try{let q=window._fb.query(window._fb.collection(window._db,"teachers",tid,"learners"));window._fb.onSnapshot(q,snap=>{let changed=false;snap.forEach(d=>{let data=d.data();let ex=learners.find(l=>l.id===d.id);if(!ex){learners.push({id:d.id,name:data.name,contact:data.contact,approved:!!data.approved,canSave:!!data.canSave,teacherId:tid});changed=true;}else if(ex.approved!==data.approved||ex.canSave!==data.canSave){ex.approved=data.approved;ex.canSave=data.canSave;changed=true;}});if(changed){saveAll();renderLearners();renderNotes();}});}catch(e){}}
- if(user?.role==='learner'&&user.id){try{window._fb.onSnapshot(window._fb.doc(window._db,"teachers",tid,"learners",user.id),docSnap=>{if(!docSnap.exists())return;let data=docSnap.data();let me=learners.find(l=>l.id===user.id);if(!me){me={id:user.id,name:user.name,contact:user.contact||'',approved:!!data.approved,canSave:!!data.canSave,teacherId:tid};learners.push(me);}else{me.approved=!!data.approved;me.canSave=!!data.canSave;}saveAll();if(groupUnlocked)checkApproval(true);});}catch(e){}}
- try{let nq=window._fb.query(window._fb.collection(window._db,"notes"));if(unsubNotes)try{unsubNotes();}catch(e){}unsubNotes=window._fb.onSnapshot(nq,snap=>{let hasNew=false;snap.forEach(d=>{let v=d.data();if(user?.isJemba){}else if(v.teacherId&&v.teacherId!==tid)return;if(!v.teacherId)return;let ex=notes.find(n=>n.id===d.id);let newNote={id:d.id,title:v.title||'',content:v.content||'',pinned:!!v.pinned,published:!!v.published,visibleTo:v.visibleTo||[],assignedAt:v.assignedAt||'',createdAt:new Date().toISOString()};if(!ex){notes.push(newNote);hasNew=true;}else if(ex.content!==v.content||ex.published!==v.published||JSON.stringify(ex.visibleTo)!==JSON.stringify(newNote.visibleTo)){Object.assign(ex,newNote);hasNew=true;}});if(hasNew){saveAll();if(user?.role==='learner'&&groupUnlocked)checkApproval(true);if(currentScreen==='home')renderNotes();if(user?.role==='learner'&&currentScreen==='waiting'){let me=learners.find(l=>l.id===user.id);if(me&&me.approved&&groupUnlocked)show('home');}}});}catch(e){}
+// ===== FIREBASE SYNC - FIXED =====
+let lastLocalSaveAt = 0;
+let isTyping = false;
+
+async function syncNoteToFirebase(){
+  if(!window._useFirebase||!window._db) return;
+  try{
+    let n=notes.find(x=>x.id===editingId);
+    if(!n) return;
+    lastLocalSaveAt = Date.now();
+    await window._fb.setDoc(window._fb.doc(window._db,"notes",n.id),{title:n.title,content:n.content,pinned:n.pinned,published:n.published,visibleTo:n.visibleTo,assignedAt:n.assignedAt||'',teacherId:localStorage.getItem('daftar_teacherId')||'',updatedAt:window._fb.serverTimestamp()});
+  }catch(e){}
 }
+function syncLearnerToFirebase(l){
+  if(!window._useFirebase||!window._db) return;
+  let tid=localStorage.getItem('daftar_teacherId');
+  if(!tid) return;
+  try{ window._fb.setDoc(window._fb.doc(window._db,"teachers",tid,"learners",l.id),{name:l.name,contact:l.contact||'',approved:!!l.approved,canSave:!!l.canSave},{merge:true}); }catch(e){}
+}
+
+function startFirebaseListeners(){
+ if(!window._useFirebase||!window._db) return;
+ let tid=localStorage.getItem('daftar_teacherId');
+ if(!tid) return;
+
+ // 1. LEARNERS LIST - for teacher
+ if(user?.role==='admin'){
+   try{
+     let q=window._fb.query(window._fb.collection(window._db,"teachers",tid,"learners"));
+     window._fb.onSnapshot(q,snap=>{
+       let changed=false;
+       snap.forEach(d=>{
+         let data=d.data();
+         let ex=learners.find(l=>l.id===d.id);
+         if(!ex){ learners.push({id:d.id,name:data.name,contact:data.contact,approved:!!data.approved,canSave:!!data.canSave,teacherId:tid}); changed=true; }
+         else if(ex.approved!==data.approved||ex.canSave!==data.canSave){ ex.approved=data.approved; ex.canSave=data.canSave; changed=true; }
+       });
+       if(changed){ saveAll(); if(currentScreen==='learners') renderLearners(); if(currentScreen==='home') renderNotes(); }
+     });
+   }catch(e){}
+ }
+
+ // 2. LEARNER - FIX: DO NOT kick him out of editor
+ if(user?.role==='learner'&&user.id){
+   try{
+     window._fb.onSnapshot(window._fb.doc(window._db,"teachers",tid,"learners",user.id),docSnap=>{
+       if(!docSnap.exists()) return;
+       let data=docSnap.data();
+       let me=learners.find(l=>l.id===user.id);
+       if(!me){ me={id:user.id,name:user.name,contact:user.contact||'',approved:!!data.approved,canSave:!!data.canSave,teacherId:tid}; learners.push(me); }
+       else{ me.approved=!!data.approved; me.canSave=!!data.canSave; }
+       saveAll();
+       // FIX: Only change screen if he is on waiting screen. NEVER if he is reading/editing
+       if(currentScreen==='waiting' && me.approved && groupUnlocked){
+         show('home');
+       }
+       // If he is in editor/view, just update silently - don't call checkApproval()
+     });
+   }catch(e){}
+ }
+
+ // 3. NOTES - FIX: Don't overwrite while typing
+ try{
+   let nq=window._fb.query(window._fb.collection(window._db,"notes"));
+   if(unsubNotes) try{unsubNotes();}catch(e){}
+   unsubNotes=window._fb.onSnapshot(nq,snap=>{
+     // If I just saved < 2 seconds ago, ignore my own echo from Firebase
+     if(Date.now() - lastLocalSaveAt < 2000) return;
+     let hasNew=false;
+     snap.forEach(d=>{
+       let v=d.data();
+       if(user?.isJemba){} else if(v.teacherId && v.teacherId!==tid) return;
+       if(!v.teacherId) return;
+       // FIX: Don't overwrite the note I am currently editing
+       if(d.id===editingId && currentScreen==='editor') return;
+       let ex=notes.find(n=>n.id===d.id);
+       let newNote={id:d.id,title:v.title||'',content:v.content||'',pinned:!!v.pinned,published:!!v.published,visibleTo:v.visibleTo||[],assignedAt:v.assignedAt||'',createdAt:new Date().toISOString()};
+       if(!ex){ notes.push(newNote); hasNew=true; }
+       else if(ex.content!==v.content||ex.published!==v.published||JSON.stringify(ex.visibleTo)!==JSON.stringify(newNote.visibleTo)){
+         // Only update if I am NOT viewing this note, or if content is really different and I am on home
+         if(currentScreen==='home' || viewingId!==d.id){
+           Object.assign(ex,newNote); hasNew=true;
+         }
+       }
+     });
+     if(hasNew){
+       saveAll();
+       if(currentScreen==='home') renderNotes();
+       // FIX: Don't call checkApproval here - it closes learner screen
+       if(currentScreen==='waiting'){
+         let me=learners.find(l=>l.id===user.id);
+         if(me && me.approved && groupUnlocked) show('home');
+       }
+     }
+   });
+ }catch(e){}
+}
+
 // ===== DEV PANEL =====
 function showDevPanel(){show('home');let box=document.getElementById('pendingBox');box.style.display='block';box.innerHTML=`<h3>👑 JEMBA DEV MODE - All Groups</h3><div id="devGroups"></div>`;loadAllGroups();}
 async function loadAllGroups(){let html='';if(window._useFirebase&&window._db){try{let snap=await window._fb.getDocs(window._fb.collection(window._db,"notes"));let tids=new Set();snap.forEach(d=>{if(d.data().teacherId)tids.add(d.data().teacherId);});tids.forEach(tid=>{html+=`<div class="card"><b>Teacher: ${tid}</b><br><button class="secondary" onclick="deleteTeacherGroup('${tid}')">🗑️ Delete</button><button class="secondary" onclick="disableTeacherGroup('${tid}')">🚫 Disable</button></div>`;});}catch(e){}}let el=document.getElementById('devGroups');if(el)el.innerHTML=html||'No groups yet';}
 async function deleteTeacherGroup(tid){if(!confirm('Delete ALL for '+tid+'?'))return;if(!window._useFirebase)return;let snap=await window._fb.getDocs(window._fb.collection(window._db,"notes"));for(let d of snap.docs){if(d.data().teacherId===tid)await window._fb.deleteDoc(window._fb.doc(window._db,"notes",d.id));}alert('Deleted '+tid);loadAllGroups();}
 async function disableTeacherGroup(tid){if(!window._useFirebase)return;await window._fb.setDoc(window._fb.doc(window._db,"teachers",tid),{disabled:true},{merge:true});alert('Disabled 🚫');}
-// ===== STARTUP =====
-setTimeout(()=>{document.getElementById('splash').classList.remove('on');if(user){document.getElementById('topbar').style.display='block';document.getElementById('userName').textContent=user.name;document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';startFirebaseListeners();let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');document.getElementById('groupNameInput').value=g.name||'';document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;let pic=localStorage.getItem(getStorageKey('daftar_groupPic'));if(pic)document.getElementById('groupPicPreview').src=pic;groupUnlocked=false;document.getElementById('groupPassBox').style.display='block';updateGroupPassUI();show('groupScreen');}else document.getElementById('loginScreen').classList.add('on');loadMaleVoices();},800);
+
+// ===== STARTUP - FIX: Restore teaching session =====
+setTimeout(()=>{
+  document.getElementById('splash').classList.remove('on');
+  if(user){
+    document.getElementById('topbar').style.display='block';
+    document.getElementById('userName').textContent=user.name;
+    document.getElementById('drawerLearnersBtn').style.display=user.role==='admin'?'flex':'none';
+    startFirebaseListeners();
+    let g=JSON.parse(localStorage.getItem(getStorageKey('daftar_group'))||'{}');
+    document.getElementById('groupNameInput').value=g.name||'';
+    document.getElementById('groupVirtuesInput').value=g.virtues||document.getElementById('groupVirtuesInput').value;
+    let pic=localStorage.getItem(getStorageKey('daftar_groupPic'));
+    if(pic) document.getElementById('groupPicPreview').src=pic;
+    groupUnlocked=false;
+    document.getElementById('groupPassBox').style.display='block';
+    updateGroupPassUI();
+    // FIX: If teacher was teaching someone, remember him
+    let savedTeaching = localStorage.getItem('daftar_activeTeaching');
+    if(savedTeaching && user.role==='admin'){
+      activeTeachingLearnerId = savedTeaching;
+      console.log('Restored teaching:', savedTeaching);
+    }
+    show('groupScreen');
+  }else document.getElementById('loginScreen').classList.add('on');
+  loadMaleVoices();
+},800);
 </script>
 </body>
 </html>
