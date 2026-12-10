@@ -168,7 +168,18 @@ function createNote(){newNote();}
 function openEditor(id){if(user?.role==='learner'){viewNote(id);return;}editingId=id;viewingId=id;let n=notes.find(x=>x.id===id);if(!n)return;document.getElementById('eTitle').value=n.title;renderPages();document.getElementById('chatLessonName').textContent=n.title;show('editor');startChatListener();}
 function splitPages(txt){let a=[];for(let i=0;i<txt.length;i+=500)a.push(txt.substring(i,i+500));return a.length?a:[''];}
 function deletePage(i){let n=notes.find(x=>x.id===editingId);if(!n)return;let lines=(n.content||'').split('\n');lines.splice(i,1);n.content=lines.join('\n');saveAll();renderPages();}
-function saveNote(){if(user?.role==='learner'){let me=learners.find(l=>l.id===user.id);if(!me||!me.canSave)return alert('غير مسموح بالحفظ - اطلب إذن المعلم');}autoSaveVisual();show('home');alert('تم الحفظ ✅');}
+function saveNote(){
+  if(user?.role==='learner'){
+    let me=learners.find(l=>l.id===user.id);
+    if(!me||!me.canSave) return alert('غير مسموح بالحفظ - اطلب إذن المعلم');
+    // LEARNER IS IN VIEW MODE - DO NOT call autoSaveVisual() - it would clear content to ''
+    // Just keep original content, save as-is
+    saveAll(); syncNoteToFirebase();
+    show('home'); alert('تم الحفظ ✅ - تم حفظ عملك بدون حذف');
+    return;
+  }
+  autoSaveVisual(); show('home'); alert('تم الحفظ ✅');
+}
 function togglePublish(id){let n=notes.find(x=>x.id===id);n.published=!n.published;saveAll();syncNoteToFirebase();renderNotes();}
 async function deleteNote(id){if(confirm('حذف؟')){notes=notes.filter(x=>x.id!==id);saveAll();renderNotes();if(window._useFirebase&&window._db){try{await window._fb.deleteDoc(window._fb.doc(window._db,"notes",id));}catch(e){}}}}
 // ===== LINE FORMAT: @@B@@ + @@C:color@@ + @@S:size@@ =====
