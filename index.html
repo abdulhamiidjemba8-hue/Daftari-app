@@ -422,14 +422,17 @@ function playChatVoice(id, enc){
   if(a.paused){
     document.querySelectorAll('audio[id^="audio-"]').forEach(x=>{ if(x!==a) x.pause(); });
     a.play(); if(btn) btn.textContent='⏸️';
-    a.onended=()=>{ if(btn) btn.textContent='▶️'; markVoiceHeard(id); };
+    a.onended=()=>{ if(btn) btn.textContent='▶️'; let msgEl2=document.getElementById('btn-'+id)?.closest('.msg'); if(msgEl2 && !msgEl2.classList.contains('mine')) markVoiceHeard(id); };
     a.ontimeupdate=()=>{
       let seek=document.getElementById('seek-'+id);
       let tm=document.getElementById('time-'+id);
       if(seek) seek.value=Math.floor(a.currentTime);
       if(tm) tm.textContent=formatTime(Math.floor(a.currentTime))+' / '+formatTime(Math.floor(a.duration||0));
     };
-    setTimeout(()=>markVoiceHeard(id), 1000);
+    // Only mark Heard if listener is NOT sender - like WhatsApp
+    let msgEl=document.getElementById('btn-'+id)?.closest('.msg');
+    let isMine=msgEl && msgEl.classList.contains('mine');
+    if(!isMine) setTimeout(()=>markVoiceHeard(id), 1000);
   } else { a.pause(); if(btn) btn.textContent='▶️'; }
 }
 function seekChatVoice(id, val){ let a=document.getElementById('audio-'+id); if(a) a.currentTime=val; }
